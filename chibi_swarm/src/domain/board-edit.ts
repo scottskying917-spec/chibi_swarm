@@ -2,9 +2,12 @@ import { VENDORS, type Vendor } from '../contracts/activity.ts';
 import { accessOf, Board, EFFORTS, SEATS_MOST, VOICES_MOST, type Effort, type Pick, type Purpose, type Seat, type SeatKind, type TalkWays } from '../contracts/board.ts';
 import { plainLine } from '../contracts/plain-text.ts';
 import type { ModelChoice, VendorState } from '../contracts/vendor-state.ts';
-import { canFill, effortIn, FIRST_BOARD, isBlock, leadOf, TALK_SEATS, usable, usualEffort } from './board.ts';
+import { canFill, effortIn, FIRST_BOARD, isBlock, isGone, leadOf, TALK_SEATS, usable, usualEffort } from './board.ts';
 import { branchOf, childrenOf, placed, roomBeside, roomOver, type Point } from './board-tree.ts';
-import { readyBoard, readySeat } from './ready-boards.ts';
+import { fitted } from './fit-board.ts';
+import { readyBoard, readyFor, readySeat } from './ready-boards.ts';
+
+export { isGone };
 import { tr } from '../words/tr.ts';
 
 /**
@@ -78,14 +81,8 @@ function firstOf(seat: Seat, vendor: Vendor, usual: Effort): Pick | undefined {
   return readySeat(seat.id)?.picks.find(is) ?? (any && { ...any, effort: any.effort && usual });
 }
 const firstModel = (seat: Seat, vendor: Vendor): string | null | undefined => firstOf(seat, vendor, 'medium')?.model;
-/** What the ready board the seat is from has at this place of its row. */
-export const firstPick = (seat: Seat, index: number): Pick | null => readySeat(seat.id)?.picks[index] ?? null;
-
-/** Whether a model that is named is not in its vendor's list any more. A list that is empty says nothing. */
-export function isGone(pick: Pick, vendors: readonly VendorState[]): boolean {
-  const models = modelsOf(pick.vendor, vendors);
-  return pick.model !== null && models.length > 0 && !models.some((one) => one.id === pick.model);
-}
+/** What the ready board the seat is from has at this place of its row, for those who are there. */
+export const firstPick = (seat: Seat, index: number, vendors: readonly VendorState[]): Pick | null => readyFor(seat.id, vendors)?.picks[index] ?? null;
 
 /** How hard a model can be asked to think; none where it has no such setting or it is not known. */
 export const effortsOf = (pick: Pick, vendors: readonly VendorState[]): readonly Effort[] => modelsOf(pick.vendor, vendors).find((one) => one.id === pick.model)?.efforts ?? [];
@@ -150,7 +147,7 @@ export function ledBy(board: Board, vendor: Vendor, vendors: readonly VendorStat
 export function nextBackup(board: Board, seat: Seat, vendors: readonly VendorState[]): Pick | null {
   const index = seat.picks.length;
   if (index >= PICKS_MOST) return null;
-  const first = readySeat(seat.id)?.picks.find((pick) => !isGone(pick, vendors) && !seat.picks.some((one) => sameModel(one, pick)));
+  const first = readyFor(seat.id, vendors)?.picks.find((pick) => !isGone(pick, vendors) && !seat.picks.some((one) => sameModel(one, pick)));
   if (first !== undefined) return pickOf(board, seat, index, first.vendor, first.model, vendors);
   const fresh = VENDORS.filter((vendor) => !seat.picks.some((one) => one.vendor === vendor));
   const able = [...fresh, ...VENDORS].filter((vendor) => usable(vendors.find((one) => one.vendor === vendor)));
@@ -407,5 +404,5 @@ export function carriedOver(mine: Board, was: Board, now: Board): Board {
   return grouped(mine, [...seats, ...added]);
 }
 
-/** Everything as it was at the very first. */
-export const startedOver = (board: Board, of: Purpose = 'code'): Board => settled(board, readyBoard(of).seats);
+/** Everything as it was at the very first, for those who are there. */
+export const startedOver = (board: Board, of: Purpose, vendors: readonly VendorState[]): Board => settled(board, fitted(readyBoard(of).seats, vendors));

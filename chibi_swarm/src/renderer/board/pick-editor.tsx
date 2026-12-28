@@ -24,7 +24,7 @@ export type PickEditorProps = {
 export function PickEditor({ board, seat, index, known, acts, onPick }: PickEditorProps): React.JSX.Element {
   const { vendors } = known;
   const pick = seat.picks[index]!;
-  const first = firstPick(seat, index);
+  const first = firstPick(seat, index, vendors);
   const step = stepOf(pick.vendor, vendors, known.setups);
   const vendorChoice = (vendor: Vendor) => {
     const cannot = cannotWords(seat, vendor);

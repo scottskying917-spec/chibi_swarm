@@ -67,7 +67,8 @@ function atIt({ asks, voices, busy, answers, turn }: Talk, host: Vendor): AtTalk
   const others = VENDORS.filter((vendor) => spoke.some((voice) => voice.vendor === vendor));
   const speaks = turn === null ? null : (voices.get(turn.ask)?.vendor ?? null);
   const isReady = (vendor: Vendor): boolean => spoke.every((voice) => voice.vendor !== vendor || voice.state === 'done');
-  return [{ vendor: host, part: 'host', ready: false, stays: busy.includes(host) }, ...others.map((vendor): AtTalk => ({ vendor, part: 'voice', ready: isReady(vendor), stays: busy.includes(vendor), ...(turn !== null && { now: vendor === speaks ? ('speaks' as const) : ('hears' as const) }) }))];
+  // Whoever leads it can be one of those who speak in it.
+  return [{ vendor: host, part: 'host', ready: false, stays: busy.includes(host), ...(speaks === host && { now: 'speaks' as const }) }, ...others.map((vendor): AtTalk => ({ vendor, part: 'voice', ready: isReady(vendor), stays: busy.includes(vendor), ...(turn !== null && { now: vendor === speaks ? ('speaks' as const) : ('hears' as const) }) }))];
 }
 
 /** What each project's room is to show. `of`: the project a conversation is in, and who leads it; null for one of no project. */

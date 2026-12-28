@@ -565,6 +565,8 @@ export function troubleWords(why: Why, vendor: Vendor): Help {
       return { words: tr`現在連不上網路。看看網路有沒有通，再說一次。`, button: null };
     case 'version':
       return { words: tr`${name} 的程式版本不合。到右上角 ☰ 的「串接 AI」看看它有沒有新版，更新以後再說一次。`, button: null };
+    case 'no-model':
+      return { words: tr`這個 ${name} 帳號不能用選的模型，可能要付費方案才有。在輸入框下面換一個模型，再說一次。`, button: null };
     case 'updating':
       return { words: tr`${name} 正在換成新版。等它更新好，再說一次就可以。`, button: null };
     case 'folder-missing':
@@ -692,6 +694,7 @@ const PASSED: Readonly<Record<Mate['passedOver'][number]['why'], string>> = {
   offline: tr`連不上網路`,
   version: tr`程式版本不合`,
   updating: tr`正在更新`,
+  'no-model': tr`這個帳號沒有這個模型`,
   'folder-missing': tr`找不到資料夾`,
   'session-missing': tr`找不到之前的對話`,
   'all-busy': tr`現在太忙`,

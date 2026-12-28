@@ -35,7 +35,7 @@ const Line = (max: number) => z.string().max(max).refine((text) => plainLine(tex
  * brings settings that act by themselves, the person has not let them be used, and this one cannot be kept from them.
  * `updating`: its program is just making way for a newer one.
  */
-export const TROUBLES = ['not-installed', 'signed-out', 'no-quota', 'offline', 'version', 'folder-missing', 'session-missing', 'all-busy', 'in-use', 'own-settings', 'updating', 'crashed', 'unknown'] as const;
+export const TROUBLES = ['not-installed', 'signed-out', 'no-quota', 'offline', 'version', 'folder-missing', 'session-missing', 'all-busy', 'in-use', 'own-settings', 'updating', 'no-model', 'crashed', 'unknown'] as const;
 export type Trouble = (typeof TROUBLES)[number];
 
 /**
@@ -404,7 +404,7 @@ export const ChatCommand = z.discriminatedUnion('type', [
   /** `mode`: as in `set-mode`, the way the screen showed it when the message was sent; it holds from this message on. Left out: as it was.
    * `modeFor`: who was to lead then, as far as the screen knew: chosen for that one, `auto` holds though nobody checks its steps.
    * `lead`: the person has this one answer it, whoever the board has lead. `meeting`: the person calls these together to
-   * talk it over before the leading one puts together what they say (「開會」); the leading one is none of them.
+   * talk it over before the leading one puts together what they say (「開會」); the leading one may be one of them, and then says what it thinks like the others first.
    * `mutual`: they answer one another until they agree; otherwise each says once what it thinks.
    * `about`: what a meeting is to come to besides what they think: a proposed board, or a few changes to the one in use.
    * `instead`: the person's last message, which this one takes the place of; what went with that goes with this one as well, unless it is said what does (`attached`). */

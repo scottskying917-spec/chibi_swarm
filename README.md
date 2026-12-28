@@ -27,7 +27,7 @@ Windows only. Get it from [Releases](../../releases/latest), either way:
 
 The app is not signed, so Windows may warn you: choose **More info** → **Run anyway**. Removing the app keeps your conversations, boards and projects.
 
-The first time, the app takes you to **Connect AI**. Press **Install** or **Sign in** for each AI you want. One is enough to start. With two or more they can also hold meetings, check each other's work and take over when an allowance runs out.
+The first time, the app takes you to **Connect AI**. Press **Install** or **Sign in** for each AI you want. One is enough to start, and the board is arranged for the ones you connected. GPT and Gemini work with a free account; Claude needs a paid plan. With two or more they can also hold meetings, check each other's work and take over when an allowance runs out.
 
 **Updates**: when there is a new version, a small card appears at the bottom left of the office and says what changed. Nothing is installed until you press the button.
 
@@ -36,7 +36,7 @@ The first time, the app takes you to **Connect AI**. Press **Install** or **Sign
 | To use | You need |
 |---|---|
 | The try-out, the six rooms, the board, the sounds | Nothing else |
-| The chat | At least one of the official programs, installed and signed in (two or more for meetings): Claude Code, Codex, Antigravity (`agy`), Grok. **Connect AI** in the app walks you through it |
+| The chat | At least one of the official programs, installed and signed in (two or more for meetings): Claude Code, Codex, Antigravity (`agy`), Grok. A free account is enough for Codex and Antigravity, with less usage and fewer models; Claude Code needs a paid plan; a free Grok account may only get a small trial. **Connect AI** in the app walks you through it |
 | Usage left | The program of each AI you want to see |
 | Seeing what you do in your own terminal | Press **Link** for that AI in **Connect AI**. It shows you the lines it would add first, and you can take them out at any time |
 
@@ -54,7 +54,7 @@ The first time, the app takes you to **Connect AI**. Press **Install** or **Sign
 - Want it done later, or every morning at nine? Just say so, and confirm the card.
 - When they are done, a faint line in the input suggests what you may want to say next. Tab puts it in.
 - When another project is done, its tab twinkles until you look at it.
-- **Meetings**: they think on their own first, then answer each other and settle on one answer. You can join in.
+- **Meetings**: call any two or more. Nobody is in charge: everyone speaks, and they take turns summing up. They think on their own first, then answer each other and settle on one answer. You can join in.
 - See which files were changed, and put them back with a few clicks.
 - Turn the chat over into a real terminal and back. It stays the same conversation.
 - You choose what they may do without asking, for each conversation.

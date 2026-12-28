@@ -67,12 +67,12 @@ export const MEETING_SAYS: Readonly<Record<Vendor, { readonly thinks: string; re
   grok: { thinks: tr`別催，我在想啦`, ready: tr`哼，早就想好了`, speaks: tr`都給我聽好了`, hears: tr`哼，說來聽聽`, hosts: tr`一個一個說，別吵`, sums: tr`安靜，我在整理`, done: tr`喏，結論拿去` },
 };
 /** What the label says of one at a discussion, and the plate too where it has the room. */
-export const TALK_TEXTS = { thinks: tr`正在想`, ready: tr`想好了`, speaks: tr`正在回應`, hears: tr`在聽`, hosts: tr`主持討論`, meets: tr`主持會議`, sums: tr`整理大家的意見` } as const;
+export const TALK_TEXTS = { thinks: tr`正在想`, ready: tr`想好了`, speaks: tr`正在回應`, hears: tr`在聽`, hosts: tr`主持討論`, meets: tr`負責整理`, sums: tr`整理大家的意見` } as const;
 const SUMS_SHORT = tr`整理意見`;
 
 /** The tag of one at its place at a discussion: how far it is, and in a meeting also what it says over its head. */
 function talkTag(vendor: Vendor, { part, ready, now, meeting, summing }: NonNullable<Member['talk']>): NameTag {
-  const is = part === 'host' ? (summing ? 'sums' : 'hosts') : (now ?? (ready ? 'ready' : 'thinks'));
+  const is = part === 'host' ? (summing ? 'sums' : now === 'speaks' ? 'speaks' : 'hosts') : (now ?? (ready ? 'ready' : 'thinks'));
   const text = TALK_TEXTS[is === 'hosts' && meeting ? 'meets' : is];
   return { name: NAMES[vendor], doing: text, short: is === 'sums' ? SUMS_SHORT : text, tone: 'work', call: null, waiting: 0, ...(meeting && { says: MEETING_SAYS[vendor][is] }) };
 }

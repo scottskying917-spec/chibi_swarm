@@ -41,6 +41,7 @@ import type { Led } from './frame/led.ts';
 import { OfficeFrame } from './frame/office-frame.tsx';
 import { QuotaList, type QuotaRow } from './frame/quota-list.tsx';
 import { keepWhere, whereWas } from './frame/where.ts';
+import { keepHost } from './frame/meeting-turn.ts';
 import { MeetingButton, type Question } from './frame/meeting.tsx';
 import { DrawnNotice, ModelNotice } from './frame/model-notice.tsx';
 import { OfficeMenu } from './frame/office-menu.tsx';
@@ -411,7 +412,11 @@ function Office({ app, prefs, change }: { app: AppState; prefs: Prefs; change(pa
   /** Where the four could be called together just now. */
   const meetsIn = shown.project === null ? 'none' : playing ? 'tryout' : 'project';
   /** Calls them together in the project on show. */
-  const meet = ({ text, who, about, mutual }: Question) => chatRoom.meet(shown.project!, text, who, showChat, about, mutual);
+  const meet = async ({ text, who, about, mutual, led }: Question) => {
+    const why = await chatRoom.meet(shown.project!, text, who, showChat, about, mutual, led);
+    if (why === null) keepHost(led.host);
+    return why;
+  };
   /** The person has seen the result this one shows in the project on show: that one, whatever comes after it. */
   const seenAt = (vendor: Vendor, result = news?.desks[vendor]?.result ?? null) => {
     if (shown.project !== null && result !== null) void ask({ type: 'desk-seen', project: shown.project, vendor, result });

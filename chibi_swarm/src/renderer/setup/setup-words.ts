@@ -77,7 +77,7 @@ export function underWay(step: SetupStep, row: SetupRow, side: SetupSide | undef
   const { vendor } = row;
   if (step === 'updating') return tr`通常不到 3 分鐘，已經過 ${clockWords(spent)}。${NAMES[vendor]} 更新好才會再接工作。你可以先去做別的事，只要先別關掉 App。`;
   if (row.does === 'sign-in-code') return tr`按「打開登入頁」，確認代碼和下面畫面裡的一樣再登入，這裡會自己打勾。`;
-  const more = vendor === 'grok' ? tr`瀏覽器說好了卻沒打勾，就換一種方式。` : vendor === 'claude' ? tr`瀏覽器要你貼代碼的話，按「看細節」貼在那裡。` : '';
+  const more = vendor === 'grok' ? tr`瀏覽器說好了卻沒打勾，就換一種方式。` : vendor === 'claude' ? tr`跳到選方案的頁面，表示這個帳號是免費版，Claude Code 不能用。要你貼代碼的話，按「看細節」貼在那裡。` : '';
   return tr`瀏覽器會打開 ${NAMES[vendor]} 的登入頁。登入好，這裡會自己打勾。${more}`;
 }
 /** Why something could not even be begun. */
@@ -104,7 +104,8 @@ export function endsSoon({ signedIn, until }: Pick<VendorState, 'signedIn' | 'un
 export function afterTry(step: SetupStep, row: SetupRow | undefined): string | null {
   if (row === undefined || row.stands === 'going') return null;
   if (row.stands === 'never') return noStart('cannot', row.does);
-  return isOut(step) ? tr`剛才沒有登入成功。程式已經裝好了，不用重裝，再登入一次就好。` : null;
+  if (!isOut(step)) return null;
+  return row.vendor === 'claude' ? tr`沒有登入成功。Claude 的免費版不能用 Claude Code，要付費方案才行；沒有的話，先接 GPT 或 Gemini，免費版就能用。` : tr`剛才沒有登入成功。程式已經裝好了，不用重裝，再登入一次就好。`;
 }
 
 /** What is said over the screen of one, for a person who does not know what it is. */
@@ -175,8 +176,13 @@ export const newerOnes = (vendors: readonly VendorState[], setups: readonly Setu
 /** What the office says of them. */
 export const newerWords = (them: readonly VendorState[]): string => tr`${them.map(({ vendor }) => NAMES[vendor]).join(tr`、`)} 有新版${them.length === 1 ? ` ${them[0]!.newer}` : ''}`;
 
-/** The account each of them is signed in to with. */
-export const ACCOUNTS: Readonly<Record<Vendor, string>> = { claude: tr`Claude 付費方案`, gpt: tr`ChatGPT 付費方案`, gemini: tr`Google 帳號`, grok: tr`X Premium 或 SuperGrok` };
+/**
+ * The account each of them is signed in to with, and whether one that costs nothing will do: Claude Code is no part of the
+ * free plan, Codex and Antigravity are (their own pages, 2026-12-28). Of Grok's free one its pages say nothing for certain.
+ */
+/** What is said of a step where nothing was tried yet. Before signing in: with which account, for not every one will do. */
+export const stepWords = (step: SetupStep, vendor: Vendor): string => (step === 'signed-out' ? sentences(STEPS[step].words, tr`需要：${ACCOUNTS[vendor]}`) : STEPS[step].words);
+export const ACCOUNTS: Readonly<Record<Vendor, string>> = { claude: tr`Claude 付費方案，免費版不能用`, gpt: tr`ChatGPT 帳號，免費版也可以`, gemini: tr`Google 帳號，免費版也可以`, grok: tr`X 或 Grok 帳號，免費版可能只能少量試用` };
 /** Where the vendor itself says how it is done. */
 export const DOCS: Readonly<Record<Vendor, string>> = {
   claude: `https://code.claude.com/docs/${{ zh: 'zh-TW', en: 'en', ja: 'ja' }[languageNow()]}/setup`,

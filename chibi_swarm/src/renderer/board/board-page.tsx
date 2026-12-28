@@ -1,10 +1,10 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { NewModel, RoomNews, SeatsAtWork, SetupRow } from '../../contracts/app-api.ts';
-import { BOARDS_MOST, type Board, type BoardSet, type Purpose, type Seat } from '../../contracts/board.ts';
+import { BOARDS_MOST, DEFAULT_BOARD, type Board, type BoardSet, type Purpose, type Seat } from '../../contracts/board.ts';
 import type { Allowance, VendorState } from '../../contracts/vendor-state.ts';
 import { leadOf } from '../../domain/board.ts';
 import { canCopy, seatOf, startedOver } from '../../domain/board-edit.ts';
-import { addedTo, boardIn, confirmedSet, freeName, isFull, keptIn, onDefault, removedFrom, renamedIn, toldIn, usedIn, using } from '../../domain/board-set.ts';
+import { addedTo, boardIn, confirmedSet, freeName, isFull, isMadeOut, keptIn, onDefault, removedFrom, renamedIn, toldIn, usedIn, using } from '../../domain/board-set.ts';
 import type { Why } from '../../domain/chat-view.ts';
 import { NAMES } from '../../domain/name-tags.ts';
 import type { Theme } from '../../domain/prefs.ts';
@@ -384,7 +384,7 @@ export function BoardPage(props: BoardPageProps): React.JSX.Element {
   };
   const showReady = (purpose: Purpose) => {
     setAsks(false);
-    look({ proposal: readyProposal(purpose), chat: null, differ: null });
+    look({ proposal: readyProposal(purpose, vendors), chat: null, differ: null });
   };
   const more = () => {
     if (shown!.chat !== null) return props.onChat(shown!.chat);
@@ -436,7 +436,7 @@ export function BoardPage(props: BoardPageProps): React.JSX.Element {
               {tr`${work.words}，回辦公室看看`}
             </button>
           ) : (
-            (first ?? (outside === null && (page.open === null ? tr`點方塊可以設定，按住可以拖` : tr`Ctrl+C 複製、Ctrl+V 貼上、Delete 刪除、Ctrl+Z 復原`)))
+            (first ?? (outside === null && (page.open === null ? (page.base.used === DEFAULT_BOARD && isMadeOut(page.base, board.seats) ? tr`照你接好的 AI 排的，點方塊可以改` : tr`點方塊可以設定，按住可以拖`) : tr`Ctrl+C 複製、Ctrl+V 貼上、Delete 刪除、Ctrl+Z 復原`)))
           )}
         </span>
         {shown === null ? (
@@ -477,7 +477,7 @@ export function BoardPage(props: BoardPageProps): React.JSX.Element {
                 void put(boards, { drops: true, said: tr`已經新增，${inUse(boards)}` });
               }}
             />
-            <button type="button" className="btn btn-frame board-tool" disabled={locked} title={tr`把這份分工改回「${PURPOSE_NAMES[usedIn(page.base).of ?? 'code']}」原本的排法`} onClick={() => edit(startedOver(board, usedIn(page.base).of), tr`已經回到最初的排法`)}>
+            <button type="button" className="btn btn-frame board-tool" disabled={locked} title={tr`把這份分工改回「${PURPOSE_NAMES[usedIn(page.base).of ?? 'code']}」原本的排法`} onClick={() => edit(startedOver(board, usedIn(page.base).of ?? 'code', vendors), tr`已經回到最初的排法`)}>
               {tr`回到最初`}
             </button>
           </>

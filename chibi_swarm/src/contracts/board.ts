@@ -133,6 +133,8 @@ export const BoardSet = z
     eased: z.literal(true).optional(),
     /** One of the person's boards was changed by that, and they have not said yet that they know of it. */
     untold: z.literal(true).optional(),
+    /** Who does what on the one that is always there, as the app itself last made it out for those who are connected (`madeOf`): while it is still so, the app makes it anew when others are. */
+    made: z.string().max(20_000).optional(),
   })
   .superRefine(({ used, boards }, ctx) => {
     const wrong = (message: string) => ctx.addIssue({ code: 'custom', message });

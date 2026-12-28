@@ -1600,9 +1600,9 @@ export function createSession(parts: SessionParts, known: Known): Session {
     if (next !== 'auto' || isNotIts) keepChecked(checked, next === 'auto');
     if (next !== undefined && !isNotIts) turnTo(next);
     keepForLead(ledSoFar);
-    // A meeting needs something to talk about. It is one by what the person asked for: whoever leads is there anyway, and may by now be the only one they called.
+    // A meeting needs something to talk about. Whoever leads it speaks in it where the person called that one too, and may by now be the only one they called.
     const isCalled = text.trim() !== '' && meeting.length > 0;
-    let called = isCalled ? meeting.filter((one) => one !== vendor) : [];
+    let called: Vendor[] = isCalled && meeting.some((one) => one !== vendor) ? [...meeting] : [];
     let matters = isCalled ? (about ?? null) : null;
     // One that takes over from another that ran out at a meeting goes on with the meeting, by the app's word or the person's press.
     let left: LeftMeeting | null = null;
@@ -1680,14 +1680,14 @@ export function createSession(parts: SessionParts, known: Known): Session {
       const more = left?.shown === true ? shownAlreadyWords : of.counted !== null ? `${matter!.background}\n\n${betterMeetingWords()}` : of.about === 'board' ? boardMeetingWords(around) : '';
       if (left === null) {
         if (called.length === 0) return goOut(meetingAloneWords(more));
-        const said = await of.table.meet(text, meetingSeats(of.board, called), { about: matter, mutual: mutual === true });
-        if (said !== null) return goOut(meetingWords(said, more));
+        const said = await of.table.meet(text, meetingSeats(of.board, called, around.vendors), { about: matter, mutual: mutual === true });
+        if (said !== null) return goOut(meetingWords(said, called.includes(vendor), more));
       } else {
         const { from, topic, spoke, mutual: isMutual, over, puts, concluded } = left;
         if (concluded) return goOut(meetingWasOverWords(from, more === ''));
         const own = spoke.some(({ news }) => news.vendor === vendor);
         if (called.length === 0 && spoke.length === 0) return goOut(meetingGoesOnWords({ from, topic, opinions: null, own, more }));
-        const opinions = await of.table.meet(topic, meetingSeats(of.board, called), { about: matter, left: { mutual: isMutual, over, puts, spoke: spoke.map((one) => ({ ...one, seat: meetingSeats(of.board, [one.news.vendor])[0]! })) } });
+        const opinions = await of.table.meet(topic, meetingSeats(of.board, called, around.vendors), { about: matter, left: { mutual: isMutual, over, puts, spoke: spoke.map((one) => ({ ...one, seat: meetingSeats(of.board, [one.news.vendor], around.vendors)[0]! })) } });
         // Where none of those who were still to be asked can speak either, it says itself what it thinks.
         if (opinions !== null || (spoke.length === 0 && !of.stopping && !of.ending)) return goOut(meetingGoesOnWords({ from, topic, opinions, own, more }));
       }

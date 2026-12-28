@@ -21,6 +21,7 @@ export const WHY: Readonly<Record<PassedOver['why'], string>> = {
   offline: 'no connection',
   version: 'its version does not fit',
   updating: 'its program is just being updated',
+  'no-model': 'its account does not have this model',
   'folder-missing': 'the folder is gone',
   'session-missing': 'the conversation is gone',
   'all-busy': 'too many at work',

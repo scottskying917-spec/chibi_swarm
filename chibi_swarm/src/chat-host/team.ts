@@ -32,7 +32,7 @@ export const VOICE_TIME = 5 * 60_000;
 const TEXT_MOST = 200_000;
 const TASK_MOST = 20_000;
 /** What went wrong that another model may do better. */
-const GOES_ON: ReadonlySet<Why> = new Set<Why>(['not-installed', 'updating', 'signed-out', 'no-quota', 'offline', 'version', 'own-settings', 'crashed', 'timeout']);
+const GOES_ON: ReadonlySet<Why> = new Set<Why>(['not-installed', 'updating', 'signed-out', 'no-quota', 'offline', 'version', 'own-settings', 'no-model', 'crashed', 'timeout']);
 /** The calls that only look, or ask. */
 const HARMLESS: ReadonlySet<ToolKind> = new Set<ToolKind>(['read', 'search', 'web', 'ask']);
 /** Whether a call may change something: any that is not known to only look, and any of a tool server's, whatever it calls itself. */
@@ -204,6 +204,9 @@ export function createTeam(parts: TeamParts): Team {
     while (job.tried < job.picks.length) {
       const pick = job.picks[job.tried++]!;
       const why = outOf(parts.facts(), pick.vendor, parts.now());
+      // At a meeting one stands there twice, with the model the board names and with whichever its program takes: the second is for an account that has not got the first, and no other trouble is gone by it.
+      const before = job.seat.kind === 'voice' && pick.model === null ? job.passedOver.findLast((one) => one.vendor === pick.vendor) : undefined;
+      if (before !== undefined && before.why !== 'no-model') continue;
       if (why === null) return pick;
       job.now = pick;
       pass(job, pick, why);

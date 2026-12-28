@@ -6,7 +6,7 @@ import type { QueueAsk } from '../../contracts/queue.ts';
 import { follow, NO_LOG, onItsWay, openAsks, refused, underWay, type ChatLog, type ChatNews, type Note, type TurnLog, type Why } from '../../domain/chat-view.ts';
 import { canBeChanged, ranOutIn } from '../../domain/handover.ts';
 import type { LeftUntil } from '../../domain/late-mode.ts';
-import { meetingTitle } from '../../domain/meeting.ts';
+import { meetingTitle, type Led } from '../../domain/meeting.ts';
 import { losesCheck } from '../../domain/mode.ts';
 import { askOf } from '../../domain/pending.ts';
 import type { Unsent } from '../../domain/unsent.ts';
@@ -113,10 +113,10 @@ export type ChatRoom = {
   send(place: Place, opened: (chat: string) => void): Promise<void>;
   /**
    * Has `who` talk `question` over in a new conversation of the project, which is made for it and called after it. `about`:
-   * what is to come of it besides what they think. `opened` is told which it is, as soon as it is there. Null: the meeting has begun; else why not, and the same tried again goes
+   * what is to come of it besides what they think. `led`: who puts together what they say, where that is not to be whoever leads. `opened` is told which it is, as soon as it is there. Null: the meeting has begun; else why not, and the same tried again goes
    * on with the conversation that was made. While one is being begun there, asking again begins no other.
    */
-  meet(project: string, question: string, who: readonly Vendor[], opened: (chat: string) => void, about?: MeetsAbout | null, mutual?: boolean): Promise<Why | null>;
+  meet(project: string, question: string, who: readonly Vendor[], opened: (chat: string) => void, about?: MeetsAbout | null, mutual?: boolean, led?: Led): Promise<Why | null>;
   /** Says `text` in a conversation as the person's own words. What they have written there stays where it is. */
   choose(place: Place & { readonly chat: string }, text: string): Promise<void>;
   /** Has what is written there wait its turn, with what is to go with it: as `send` in all else. */
@@ -380,7 +380,7 @@ export function createChatRoom(parts: RoomParts): ChatRoom {
     // It has with it what is so now, whether the app has heard of that already or not.
     set(takenUp(chat));
     const lead = state.leads.get(chat);
-    const reply = await command({ type: 'send', chat, ...going, ...more, ...(lead !== undefined && { modeFor: lead }) });
+    const reply = await command({ type: 'send', chat, ...going, ...(lead !== undefined && { modeFor: lead }), ...more });
     settle();
     sent.delete(going.message);
     // In the conversation, taken or not, it holds its words itself.
@@ -553,19 +553,21 @@ export function createChatRoom(parts: RoomParts): ChatRoom {
     if (state.leads.get(key) !== vendor) set({ leads: new Map(state.leads).set(key, vendor) });
   }
 
-  async function beginMeeting(project: string, question: string, who: readonly Vendor[], opened: (chat: string) => void, about: MeetsAbout | null, mutual: boolean): Promise<Why | null> {
+  async function beginMeeting(project: string, question: string, who: readonly Vendor[], opened: (chat: string) => void, about: MeetsAbout | null, mutual: boolean, led: Led | undefined): Promise<Why | null> {
     const going = { message: parts.newId(), text: question.trim() };
     // Where it is called: the person may be somewhere else by the time there is a conversation for it.
     const { open: here, log } = state;
+    let leader = led?.lead;
     let chat = made.get(project);
     if (chat === undefined) {
-      const reply = await parts.ask({ type: 'chat-create', project, vendor: null });
+      const reply = await parts.ask({ type: 'chat-create', project, vendor: led?.host ?? null });
       if (!reply.ok) return reply.why;
       chat = reply.value.chat;
       made.set(project, chat);
-      // A meeting is begun from anywhere: who leads it is known only now.
-      for (const one of [null, here]) leads({ chat: one, project }, reply.value.vendor);
+      leader ??= reply.value.vendor;
     }
+    // A meeting is begun from anywhere: who leads it is known only now, and may be another one where it is tried again.
+    if (leader !== undefined) for (const one of [null, here, chat]) leads({ chat: one, project }, leader);
     const unnamed = await rename(chat, meetingTitle(about === null ? question : question.split('\n')[0]!));
     if (unnamed !== null) {
       // The one that was made is gone: the next try makes another.
@@ -579,10 +581,10 @@ export function createChatRoom(parts: RoomParts): ChatRoom {
     const lead = state.leads.get(from);
     const mode = left === 'auto' && here !== null && log.vendor === null && lead !== undefined && losesCheck('claude', lead) ? 'ask' : left;
     called.add(going.message);
-    set({ sending: new Map(state.sending).set(chat, { ...going, attached: [], meeting: true }), modes: here !== null ? withMode(chat, mode) : without(withMode(chat, mode), from) });
+    set({ sending: new Map(state.sending).set(chat, { ...going, attached: [], meeting: true }), modes: here !== null ? withMode(chat, mode) : without(withMode(chat, mode), from), ...(leader !== undefined && { leftTo: new Map(state.leftTo).set(chat, leader) }) });
     note(chat, null);
     opened(chat);
-    const why = await deliver(chat, going, { mode, meeting: [...who], ...(mutual && { mutual: true as const }), ...(about !== null && { about }) });
+    const why = await deliver(chat, going, { mode, ...(led !== undefined && { modeFor: led.lead, lead: led.host }), meeting: [...who], ...(mutual && { mutual: true as const }), ...(about !== null && { about }) });
     if (why === null || why === 'gone') made.delete(project);
     return why;
   }
@@ -698,8 +700,8 @@ export function createChatRoom(parts: RoomParts): ChatRoom {
       const instead = state.log.turns.at(-1)?.prompt;
       if (state.open === place.chat && instead?.message === message) await say(place, text, () => undefined, { apart: true, instead });
     },
-    meet(project, question, who, opened, about = null, mutual = false) {
-      const now = beginning.get(project) ?? beginMeeting(project, question, who, opened, about, mutual).finally(() => beginning.delete(project));
+    meet(project, question, who, opened, about = null, mutual = false, led) {
+      const now = beginning.get(project) ?? beginMeeting(project, question, who, opened, about, mutual, led).finally(() => beginning.delete(project));
       beginning.set(project, now);
       return now;
     },

@@ -1,5 +1,7 @@
 import { PURPOSES, type Board, type Proposal, type Purpose, type Seat } from '../contracts/board.ts';
 import { ASTRA, FIRST_BOARD, FIRST_LEAD, GROK, NEON, OPUS, SONNET, TALK_SEATS, usualSeat as seat } from './board.ts';
+import type { VendorState } from '../contracts/vendor-state.ts';
+import { fitted } from './fit-board.ts';
 import { tr } from '../words/tr.ts';
 
 /**
@@ -85,8 +87,15 @@ const SEATS: ReadonlyMap<string, Seat> = new Map([...PURPOSES].reverse().flatMap
 /** The seat of this id on the ready board that has it. */
 export const readySeat = (id: string): Seat | undefined => SEATS.get(id);
 
-/** The ready board as something to be looked at first and then taken, or not. */
-export function readyProposal(purpose: Purpose): Proposal {
-  const { seats } = readyBoard(purpose);
-  return { name: PURPOSE_NAMES[purpose], of: purpose, seats: [...seats], why: seats.flatMap(({ id }) => (WHY[id] === undefined ? [] : [{ seat: id, words: WHY[id] }])) };
+/** The same as those who are there can fill it (`fitted`). */
+export function readyFor(id: string, vendors: readonly VendorState[]): Seat | undefined {
+  const purpose = PURPOSES.find((one) => readyBoard(one).seats.some((seat) => seat.id === id));
+  return purpose && fitted(readyBoard(purpose).seats, vendors).find((seat) => seat.id === id);
+}
+
+/** The ready board, for those who are there, as something to be looked at first and then taken, or not. Why somebody was chosen is said only where it is them. */
+export function readyProposal(purpose: Purpose, vendors: readonly VendorState[]): Proposal {
+  const seats = fitted(readyBoard(purpose).seats, vendors);
+  const isAsMade = ({ id, picks, on }: Seat): boolean => on && JSON.stringify(picks) === JSON.stringify(readySeat(id)!.picks);
+  return { name: PURPOSE_NAMES[purpose], of: purpose, seats: [...seats], why: seats.flatMap((one) => (WHY[one.id] === undefined || !isAsMade(one) ? [] : [{ seat: one.id, words: WHY[one.id]! }])) };
 }

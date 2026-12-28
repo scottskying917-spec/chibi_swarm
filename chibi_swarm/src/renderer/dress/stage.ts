@@ -536,7 +536,8 @@ export function createStage(canvas: HTMLCanvasElement, { painter, images, loaded
   }
 
   function measure(): void {
-    const { width, height } = canvas.parentElement!.getBoundingClientRect();
+    // As it is laid out: while the page turns over it looks narrower than it is, and nobody says when that is past.
+    const { clientWidth: width, clientHeight: height } = canvas.parentElement!;
     const dots = Math.min(2, window.devicePixelRatio || 1);
     const [wide, high] = [Math.round(width * dots), Math.round(height * dots)];
     if (width < 10 || height < 10 || (wide === w && high === h)) return;

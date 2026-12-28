@@ -188,6 +188,8 @@ function given(play: Play, { vendor: who, since }: NonNullable<Play['speaks']>, 
   const came = play.there.find(({ vendor }) => vendor === who)?.at;
   const from = Math.max(since, came ?? since) + pause;
   if (came === undefined || now < from) return { turns: [], reactions };
+  // The host stands while it speaks, and has one pose for it.
+  if (who === play.host) return { turns: [{ who, from, to: Infinity, second: null }], reactions };
   const long = turn[1];
   const begun = from + Math.floor((now - from) / long) * long;
   return { turns: [{ who, from: begun, to: begun + long, second: begun + FIRST_PART }], reactions };

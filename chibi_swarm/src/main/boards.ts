@@ -18,7 +18,7 @@ export type Boards = {
 
 /** Beside the boards, by this name. */
 export const NOTED = 'boards-noted.json';
-const Noted = z.object({ v: z.literal(1), eased: z.literal(true).optional(), untold: z.literal(true).optional() });
+const Noted = z.object({ v: z.literal(1), eased: z.literal(true).optional(), untold: z.literal(true).optional(), made: z.string().max(20_000).optional().catch(undefined) });
 
 /** `old`: where the one board was kept before there were several. */
 export function createBoards({ file, old }: { file: string; old: string }): Boards {
@@ -31,9 +31,9 @@ export function createBoards({ file, old }: { file: string; old: string }): Boar
   let isShut = false;
 
   async function load(): Promise<BoardSet> {
-    const [kept, { eased, untold }] = await Promise.all([boardsFile.read(), notedFile.read()]);
+    const [kept, { eased, untold, made }] = await Promise.all([boardsFile.read(), notedFile.read()]);
     isShut = isUnread(file) || isUnread(noted);
-    if (kept !== null) return upToDate({ ...kept, ...((eased === true || isUnread(noted)) && { eased: true }), ...(untold === true && { untold }) });
+    if (kept !== null) return upToDate({ ...kept, ...((eased === true || isUnread(noted)) && { eased: true }), ...(untold === true && { untold }), ...(made !== undefined && { made }) });
     const first = await oldFile.read();
     isShut ||= isUnread(old);
     return setOf(first);
@@ -41,14 +41,14 @@ export function createBoards({ file, old }: { file: string; old: string }): Boar
 
   return {
     load,
-    async save({ eased, untold, ...boards }) {
+    async save({ eased, untold, made, ...boards }) {
       if (isShut) {
         const found = await load();
         if (isShut) throw new Error('the boards that are kept cannot be read just now');
         return found;
       }
       // The notes first: should the app go down between the two, nothing the person has set is taken for what the app had set.
-      await notedFile.write({ v: 1, ...(eased === true && { eased }), ...(untold === true && { untold }) });
+      await notedFile.write({ v: 1, ...(eased === true && { eased }), ...(untold === true && { untold }), ...(made !== undefined && { made }) });
       await boardsFile.write(boards);
       return null;
     },

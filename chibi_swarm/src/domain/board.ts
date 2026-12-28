@@ -91,6 +91,17 @@ export const leadOf = (board: Board): Seat => board.seats.find((one) => one.kind
 /** Whether a vendor's models can be used just now: its program is there and nobody said it is signed out. One not looked at yet cannot be. */
 export const usable = (state: VendorState | undefined): boolean => state !== undefined && state.installed && state.signedIn !== 'no' && state.checkedAt !== null;
 
+/** Whether a model that is named is not in its vendor's list, or not any more: not every account has all of them. A list that is empty says nothing. */
+export function isGone({ vendor, model }: Pick, vendors: readonly VendorState[]): boolean {
+  const models = vendors.find((one) => one.vendor === vendor)?.models ?? [];
+  return model !== null && models.length > 0 && !models.some((one) => one.id === model);
+}
+/** Who does it, with a model that can be had: where the account has none of that name, the one its program takes by itself. */
+export const offeredPick = (one: Pick, vendors: readonly VendorState[]): Pick => (isGone(one, vendors) ? pick(one.vendor, null, null) : one);
+
+/** Each model once, where it was named first. */
+export const each = (picks: readonly Pick[]): Pick[] => picks.filter((one, at) => picks.findIndex((other) => other.vendor === one.vendor && other.model === one.model) === at);
+
 /** Whether an allowance is known to be used up. An old figure says nothing of now: it keeps nobody from being asked. */
 export const usedUp = (allowance: Allowance | undefined): boolean => allowance !== undefined && allowance.state === 'known' && allowance.left !== null && allowance.left <= 0;
 
@@ -124,10 +135,12 @@ export function leadersOf(board: Board, vendors: readonly VendorState[]): readon
 /**
  * The board as the one who leads is told of it. With one vendor alone there is nobody of the others to call on: its own
  * models keep their seats, a seat that names none of them is work the leading one does itself, and what it has no tool
- * for, or needs others for, is left out. What the person has set up stays as it is.
+ * for, or needs others for, is left out. A model the account does not have makes way for one it has. What the person has
+ * set up stays as it is.
  */
-export function teamOf(board: Board, vendors: readonly VendorState[]): Board {
+export function teamOf(whole: Board, vendors: readonly VendorState[]): Board {
   const alone = aloneOf(vendors);
+  const board = whole.seats.some((one) => one.picks.some((named) => isGone(named, vendors))) ? { ...whole, seats: whole.seats.map((one) => ({ ...one, picks: each(one.picks.map((named) => offeredPick(named, vendors))) })) } : whole;
   if (alone === null) return board;
   const seats = board.seats.map((one): Seat => (one.kind === 'controller' || isBlock(one) ? one : one.kind === 'voice' || !canFill(one.kind, alone) ? { ...one, on: false } : { ...one, picks: one.picks.filter(({ vendor }) => vendor === alone) }));
   return { ...board, seats };

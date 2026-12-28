@@ -3,7 +3,7 @@ import type { Board, Pick } from '../contracts/board.ts';
 import type { Conclusion } from '../contracts/chat.ts';
 import { plainLine } from '../contracts/plain-text.ts';
 import type { Allowance, VendorState } from '../contracts/vendor-state.ts';
-import { aloneOf, atMeeting, leadersOf, leadPick, usedUp } from './board.ts';
+import { aloneOf, atMeeting, leadersOf, leadPick, offeredPick, usedUp } from './board.ts';
 import { NAMES } from './name-tags.ts';
 import { backAt, resetWords } from './quota-words.ts';
 import { inAll, tr } from '../words/tr.ts';
@@ -27,20 +27,29 @@ export function troubleOf(vendor: Vendor, { vendors, allowances, now }: Standing
   return { out: true, short: tr`額度用完`, whole: back === null ? tr`${NAMES[vendor]} 的額度用完了` : tr`${NAMES[vendor]} 的額度用完了，${resetWords(back, now)} 恢復` };
 }
 
-/** One who may come beside the one who leads, with the model it comes with. `trouble`: why it cannot. */
+/** One of the four who may come, with the model it comes with. `trouble`: why it cannot. */
 export type Guest = { readonly pick: Pick; readonly trouble: Trouble | null };
-export const guestsOf = (board: Board, host: Vendor, standing: Standing): readonly Guest[] => VENDORS.filter((vendor) => vendor !== host).map((vendor) => ({ pick: atMeeting(board, vendor), trouble: troubleOf(vendor, standing) }));
-/** Who leads a meeting on this board, and who may come beside that one. */
-export function calledOn(board: Board, standing: Standing): { readonly host: Pick; readonly guests: readonly Guest[] } {
-  const host = leadPick(board, standing.vendors, standing.allowances) ?? leadersOf(board, standing.vendors)[0]!;
-  return { host, guests: guestsOf(board, host.vendor, standing) };
+/** Who may come to a meeting on this board, always in the same order: whoever leads on it is one like the others there, and need not come (the person's word, 2026-12-28). */
+export function calledOn(board: Board, standing: Standing): { readonly lead: Vendor; readonly guests: readonly Guest[] } {
+  const lead = (leadPick(board, standing.vendors, standing.allowances) ?? leadersOf(board, standing.vendors)[0]!).vendor;
+  const guests = VENDORS.map((vendor) => ({ pick: offeredPick(atMeeting(board, vendor), standing.vendors), trouble: troubleOf(vendor, standing) }));
+  return { lead, guests };
 }
 /** Those who come: every one who can and whom the person has not left out. */
 export const comingOf = (guests: readonly Guest[], leftOut: ReadonlySet<Vendor>): readonly Vendor[] => guests.flatMap(({ pick, trouble }) => (trouble === null && !leftOut.has(pick.vendor) ? [pick.vendor] : []));
-/** Why there is no meeting where nobody can come: with one vendor alone that does not pass by itself. */
-export const nobodyWords = (vendors: readonly VendorState[]): string => (aloneOf(vendors) === null ? tr`現在除了主控沒有人能來` : tr`要兩家以上的 AI 才能一起討論。到「串接 AI」再接一家就可以了。`);
-/** Whether nobody can come, as far as is known: there is no meeting of the leading one alone. */
-export const nobodyComes = (guests: readonly Guest[]): boolean => guests.every(({ trouble }) => trouble?.out === true);
+/** Who of those who come puts together what was said. They take turns, for a meeting has no fixed lead (the person's word, 2026-12-28): the next of them after `last`, who did it the last time; null while nobody comes. */
+export function hostOf(coming: readonly Vendor[], last: Vendor | null): Vendor | null {
+  const after = last === null ? 0 : VENDORS.indexOf(last) + 1;
+  return [...VENDORS.slice(after), ...VENDORS.slice(0, after)].find((vendor) => coming.includes(vendor)) ?? null;
+}
+/** `host`: who of those who come puts together what they say; `lead`: whom the board has lead, who need not be there and is asked again once it is over. */
+export type Led = { readonly host: Vendor; readonly lead: Vendor };
+/** So many have to come: one alone has nobody to talk with. */
+export const COME_LEAST = 2;
+/** Why there is no meeting where too few can come: with one vendor alone that does not pass by itself. */
+export const tooFewWords = (vendors: readonly VendorState[]): string => (aloneOf(vendors) === null ? tr`現在能參加的不到兩位，開不成會` : tr`要兩家以上的 AI 才能一起討論。到「串接 AI」再接一家就可以了。`);
+/** Whether too few can come, as far as is known. */
+export const tooFew = (guests: readonly Guest[]): boolean => guests.filter(({ trouble }) => trouble?.out !== true).length < COME_LEAST;
 
 const TITLE_MOST = 40;
 /** No title of a conversation is longer, as a computer counts: one sign of several joined together counts for many. */

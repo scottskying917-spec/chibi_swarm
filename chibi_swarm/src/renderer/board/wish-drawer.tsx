@@ -3,10 +3,11 @@ import type { Vendor } from '../../contracts/activity.ts';
 import type { Board, Purpose } from '../../contracts/board.ts';
 import { readiness } from '../../domain/board.ts';
 import { noteWords, type Why } from '../../domain/chat-view.ts';
-import { calledOn, comingOf, nobodyComes, nobodyWords } from '../../domain/meeting.ts';
+import { calledOn, COME_LEAST, comingOf, hostOf, tooFew, tooFewWords } from '../../domain/meeting.ts';
 import { wishedFor, type Wish } from '../../domain/proposal.ts';
 import { NOT_READY } from '../chat/chat-panel.tsx';
-import { boardQuestion, costWords, MeetingWho, type Question } from '../frame/meeting.tsx';
+import { boardQuestion, costWords, MeetingWho, TURNS_WORDS, TWO_WORDS, type Question } from '../frame/meeting.tsx';
+import { lastHost } from '../frame/meeting-turn.ts';
 import { TalkSign } from '../frame/talk-sign.tsx';
 import { WishForm } from '../frame/wish-form.tsx';
 import { vendorAside, type Known } from './board-words.ts';
@@ -40,7 +41,7 @@ function whyNot({ board, known, place, meets }: Pick<WishDrawerProps, 'board' | 
   if (meets) return tr`他們正在開會，等這一場結束再請大家討論`;
   const { why } = readiness(board, known.vendors, known.allowances);
   if (why === 'not-saved') return tr`先把分工板儲存一次，才能請大家討論`;
-  if (nobodyComes(calledOn(board, known).guests)) return nobodyWords(known.vendors);
+  if (tooFew(calledOn(board, known).guests)) return tooFewWords(known.vendors);
   return why === null ? null : NOT_READY[why].whole;
 }
 
@@ -49,8 +50,10 @@ export function WishDrawer({ board, known, place, meets, wished, busy, refused, 
   const who = useId();
   useEffect(() => card.current!.focus({ preventScroll: true }), []);
   const { wish, leftOut } = wished;
-  const { host, guests } = calledOn(board, known);
+  const { lead, guests } = calledOn(board, known);
   const coming = comingOf(guests, leftOut);
+  const host = hostOf(coming, lastHost());
+  const enough = coming.length >= COME_LEAST;
   const not = whyNot({ board, known, place, meets });
   return (
     <aside ref={card} className="drawer" aria-label={tr`請大家幫我排`} tabIndex={-1}>
@@ -71,20 +74,20 @@ export function WishDrawer({ board, known, place, meets, wished, busy, refused, 
       <div className="drawer-body">
         <WishForm wish={wish} busy={busy} onWish={(next) => onWished({ ...wished, wish: next })} />
         <p className="drawer-label" id={who}>
-          {tr`參加討論`}<small>{tr`點一下可以不請他`}</small>
+          {tr`參加討論`}<small>{TURNS_WORDS}</small>
         </p>
         <MeetingWho host={host} guests={guests} leftOut={leftOut} busy={busy} aside={({ vendor }) => [vendorAside(vendor, known).short]} labelled={who} onLeftOut={(next) => onWished({ ...wished, leftOut: next })} />
         {refused !== null && (
           <p className="meeting-refused" role="alert">
-            {noteWords(refused, host.vendor)}
+            {noteWords(refused, host ?? lead)}
           </p>
         )}
       </div>
       <footer className="proposal-go">
-        <button type="button" className="btn btn-confirm" disabled={not !== null || busy || coming.length === 0 || wishedFor(wish) === ''} aria-busy={busy} onClick={() => onMeet(boardQuestion(wish, coming))}>
+        <button type="button" className="btn btn-confirm" disabled={not !== null || busy || !enough || wishedFor(wish) === ''} aria-busy={busy} onClick={() => onMeet(boardQuestion(wish, coming, { host: host!, lead }))}>
           {busy ? tr`準備中…` : tr`請大家討論（用你的額度）`}
         </button>
-        <p className="drawer-quiet">{not ?? costWords(coming.length, false)}</p>
+        <p className="drawer-quiet">{not ?? (enough ? costWords(coming.length, false) : TWO_WORDS)}</p>
         <button type="button" className="btn btn-plain" disabled={wish.purpose === 'other'} title={wish.purpose === 'other' ? tr`沒有這種用途的現成範本` : undefined} onClick={() => wish.purpose !== 'other' && onReady(wish.purpose)}>
           {tr`先用現成的範本（不花額度）`}
         </button>

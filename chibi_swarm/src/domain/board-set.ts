@@ -1,6 +1,8 @@
-import { BOARDS_MOST, BoardSet, DEFAULT_BOARD, type Board, type NamedBoard, type Purpose } from '../contracts/board.ts';
+import { BOARDS_MOST, BoardSet, DEFAULT_BOARD, type Board, type NamedBoard, type Purpose, type Seat } from '../contracts/board.ts';
 import { plainLine } from '../contracts/plain-text.ts';
+import type { VendorState } from '../contracts/vendor-state.ts';
 import { FIRST_BOARD } from './board.ts';
+import { connectedOf, fitted, madeOf } from './fit-board.ts';
 import { withEase } from './board-ease.ts';
 import { cutTo, freeAmong, NAME_MOST, talkAdded } from './board-edit.ts';
 import { tr } from '../words/tr.ts';
@@ -40,6 +42,25 @@ export const upToDate = (set: BoardSet): BoardSet => withEases(withTalks(set));
 /** The one board that was kept before there were several: it is the one that is always there. */
 export const setOf = (board: Board): BoardSet => upToDate({ v: 1, used: DEFAULT_BOARD, confirmed: board.confirmed, boards: [{ id: DEFAULT_BOARD, name: DEFAULT_NAME, seats: board.seats }] });
 export const FIRST_SET: BoardSet = setOf(FIRST_BOARD);
+
+/**
+ * The one that is always there, made out for those who are connected, as long as the person has not said otherwise about
+ * who does what on it; the very same set where nothing of that changes. Where a seat stands, and what they call it, is
+ * theirs and stays.
+ */
+export function refitted(set: BoardSet, vendors: readonly VendorState[]): BoardSet {
+  const [own, ...others] = set.boards as [NamedBoard, ...NamedBoard[]];
+  const now = madeOf(own.seats);
+  if (connectedOf(vendors) === null || now !== (set.made ?? madeOf(FIRST_BOARD.seats))) return set;
+  const fits = new Map(fitted(FIRST_BOARD.seats, vendors).map((seat) => [seat.id, seat]));
+  const seats = own.seats.map((seat) => ({ ...seat, ...(fits.has(seat.id) && { picks: fits.get(seat.id)!.picks, on: fits.get(seat.id)!.on }) }));
+  const made = madeOf(seats);
+  if (made === now) return set;
+  return settled(set, { made, boards: [{ ...own, seats }, ...others] });
+}
+
+/** Whether the one that is always there is just as the app made it out for those who are connected, where that is another way than for all four. */
+export const isMadeOut = ({ made }: BoardSet, seats: readonly Seat[]): boolean => made !== undefined && made !== madeOf(FIRST_BOARD.seats) && made === madeOf(seats);
 
 export const usedIn = (set: BoardSet): NamedBoard => set.boards.find((board) => board.id === set.used)!;
 /** The board the work goes by. */

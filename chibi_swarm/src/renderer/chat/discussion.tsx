@@ -68,8 +68,8 @@ const Row = ({ voice, meeting, replies = false }: { voice: Voice; meeting: boole
     </div>
   );
 
-/** The steps of it, and which of them it is at: `at` 1 while each thinks by itself, 2 while they answer one another, 3 while the leading one puts it together. */
-function Steps({ first, at, mutual }: { first: readonly Voice[]; at: 1 | 2 | 3; mutual: boolean }): React.JSX.Element {
+/** The steps of it, and which of them it is at: `at` 1 while each thinks by itself, 2 while they answer one another, 3 while it is put together: at a meeting by one of those who came, else by the one who leads. */
+function Steps({ first, at, mutual, meeting }: { first: readonly Voice[]; at: 1 | 2 | 3; mutual: boolean; meeting: boolean }): React.JSX.Element {
   const there = first.filter(({ state }) => state !== 'failed');
   const step = (is: 1 | 2 | 3, words: string): React.JSX.Element => (
     <li data-step={is < at ? 'done' : is === at ? 'now' : 'next'} aria-current={is === at ? 'step' : undefined}>
@@ -81,7 +81,7 @@ function Steps({ first, at, mutual }: { first: readonly Voice[]; at: 1 | 2 | 3; 
       <li data-step="done">{tr`✓ 出題`}</li>
       {step(1, tr`各自回答 ${there.filter(spoke).length} / ${there.length}`)}
       {mutual && step(2, tr`互相討論`)}
-      {step(3, tr`主控整理`)}
+      {step(3, meeting ? tr`整理結論` : tr`主控整理`)}
     </ol>
   );
 }
@@ -176,8 +176,8 @@ function Underway({ talk: { meeting, topic, state, voices, mutual, puts }, acts 
         {meeting ? tr`開會中` : tr`正在一起討論`}
       </h3>
       {!meeting && <p className="talk-topic">{topic}</p>}
-      <Steps first={first} at={summing ? 3 : answers ? 2 : 1} mutual={mutual} />
-      {!summing && <p className="talk-aside">{answers ? tr`一位一位說，聽過大家的話再回應。大家都同意同一個答案，或每一位都回應過 ${TURNS_EACH} 次，就交給主控整理` : mutual ? tr`先各自想一次，等一下再互相討論，免得一開始就互相附和` : tr`他們現在看不到彼此的答案，免得互相附和`}</p>}
+      <Steps first={first} at={summing ? 3 : answers ? 2 : 1} mutual={mutual} meeting={meeting} />
+      {!summing && <p className="talk-aside">{answers ? tr`一位一位說，聽過大家的話再回應。大家都同意同一個答案，或每一位都回應過 ${TURNS_EACH} 次，就整理成結論` : mutual ? tr`先各自想一次，等一下再互相討論，免得一開始就互相附和` : tr`他們現在看不到彼此的答案，免得互相附和`}</p>}
       {!mutual || !answers ? first.map((voice) => <Row key={voice.key} voice={voice} meeting={meeting} />) : <Firsts first={first} meeting={meeting} acts={acts} />}
       {mutual && <Exchange lines={linesOf({ voices, puts })} meeting={meeting} acts={acts} />}
       {mutual && state === 'talking' && !enough && !cancelled && puts.length < PUTS_MOST && <PutField onPutIn={acts.onPutIn} />}

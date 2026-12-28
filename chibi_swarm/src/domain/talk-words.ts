@@ -1,7 +1,8 @@
 import type { Vendor } from '../contracts/activity.ts';
 import type { Board, Pick, Seat, TalkWays } from '../contracts/board.ts';
 import type { Conclusion } from '../contracts/chat.ts';
-import { atMeeting, talkOf, voicesOf } from './board.ts';
+import type { VendorState } from '../contracts/vendor-state.ts';
+import { atMeeting, offeredPick, talkOf, voicesOf } from './board.ts';
 import { personsLanguage } from './person-language.ts';
 import { ANNOTATIONS, CONCLUDE_TOOL, TALK_TOOL, WAIT_TOOL, type ToolWords } from './team-tools.ts';
 import { nameOf, passed, type PassedOver } from './who-words.ts';
@@ -85,12 +86,13 @@ export function talkTools(board: Board, meets: boolean): readonly ToolWords[] {
   return voices.length === 0 && !meets ? [] : [...(voices.length === 0 ? [] : [talk]), conclude()];
 }
 
-/** The seats of those the person called together: each with what it is for in a discussion on this board, where it has a place there, and with nobody to take over for it. */
-export function meetingSeats(board: Board, vendors: readonly Vendor[]): Seat[] {
+/** The seats of those the person called together: each with what it is for in a discussion on this board, where it has a place there, and with nobody to take over for it. Its account may not have the model the board names: then it comes with the one its program takes. */
+export function meetingSeats(board: Board, vendors: readonly Vendor[], states: readonly VendorState[]): Seat[] {
   return vendors.map((vendor) => {
     const own = voicesOf(board).find((seat) => seat.picks[0]!.vendor === vendor);
     const { id, name, does } = own ?? { id: `meet-${vendor}`, name: tr`參加的人‖一位`, does: tr`從自己的角度看這個問題，看到什麼就說什麼` };
-    return { id, kind: 'voice', name, does, under: 'talk', picks: [atMeeting(board, vendor)], at: null, on: true };
+    const pick = offeredPick(atMeeting(board, vendor), states);
+    return { id, kind: 'voice', name, does, under: 'talk', picks: pick.model === null ? [pick] : [pick, { vendor, model: null, effort: null }], at: null, on: true };
   });
 }
 
@@ -193,9 +195,12 @@ export const noSecondWords = `Nobody could answer the others. Go by what they sa
 const ending = (more: string): string => `After ${CONCLUDE_TOOL}, ${more === '' ? `${UNDER}: ${WHOLE}` : 'end your turn with one short sentence at most.'}`;
 const byItself = (more: string): string => (more === '' ? 'Answer it yourself, every part of it that was asked for, and say what the biggest risk is.' : 'Say yourself what you think of it, in a few plain sentences, and what the biggest risk is.');
 
+/** `own`: whoever leads is one of those who spoke. */
+const asked = (own: boolean): string =>
+  own ? 'Everybody who came was asked already, you too: what stands under your own name you said yourself. You put it together now, and what you said has no more weight than what the others said. Do not ask them again.' : 'The others were asked already; you lead the meeting and have no vote of your own. Do not ask them again.';
 /** What goes to the leading one of a meeting with the person's question behind it. `more`: what else it is to do with what they said; '': the question is the person's own. */
-export const meetingWords = (opinions: string, more: string = ''): string =>
-  `[A note from the app, not the person's words: the person called a meeting on the question at the end of this message. The others were asked already; you lead the meeting and have no vote of your own. Do not ask them again.\n\n${opinions}\n\n${more === '' ? '' : `${more}\n\n`}${ending(more)} Change no files in this turn: the person decides first. What the person asks after this you answer yourself; call on others again only for work that belongs to their part, or when the person asks for it.]`;
+export const meetingWords = (opinions: string, own: boolean, more: string = ''): string =>
+  `[A note from the app, not the person's words: the person called a meeting on the question at the end of this message. ${asked(own)}\n\n${opinions}\n\n${more === '' ? '' : `${more}\n\n`}${ending(more)} Change no files in this turn: the person decides first. What the person asks after this you answer yourself; call on others again only for work that belongs to their part, or when the person asks for it.]`;
 
 /** The same where whoever leads is the only one the person called by now: one of the others came to lead since. */
 export const meetingAloneWords = (more: string = ''): string =>

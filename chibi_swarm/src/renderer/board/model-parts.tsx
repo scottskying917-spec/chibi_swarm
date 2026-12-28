@@ -24,7 +24,7 @@ export const RECOMMENDED = tr`（推薦）`;
 function Models({ board, seat, index, known, onPick }: ModelPartsProps) {
   const { vendors, newModels } = known;
   const pick = seat.picks[index]!;
-  const first = firstPick(seat, index);
+  const first = firstPick(seat, index, vendors);
   const all = offered(seat, index, pick.vendor, vendors);
   const its = vendors.find((one) => one.vendor === pick.vendor)?.models ?? [];
   const isNew = (model: string | null) => newModels.some((one) => one.vendor === pick.vendor && one.id === model);

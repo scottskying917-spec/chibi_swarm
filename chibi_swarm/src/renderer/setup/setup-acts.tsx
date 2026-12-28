@@ -4,7 +4,7 @@ import type { AppAsk, SetupRow } from '../../contracts/app-api.ts';
 import { NAMES } from '../../domain/name-tags.ts';
 import { useCopy } from '../use-copy.ts';
 import type { SetupSide } from './setup-screens.ts';
-import { afterTry, BY_CODE, DOCS, DOES_WORDS, isWaiting, needOf, noStart, STEPS, underWay, type NoStart, type SetupStep } from './setup-words.ts';
+import { afterTry, BY_CODE, DOCS, DOES_WORDS, isWaiting, needOf, noStart, STEPS, stepWords, underWay, type NoStart, type SetupStep } from './setup-words.ts';
 import { tr } from '../../words/tr.ts';
 
 /** What the person can have done about a vendor's program. */
@@ -108,7 +108,7 @@ export function CardActs({ vendor, step, row, side, now, acts, failing, onDetail
   return (
     <>
       <p className="setup-words" role={failed === null ? undefined : 'alert'}>
-        {failed ?? (going && isWaiting(step) ? underWay(step, row, side, now) : (afterTry(step, row) ?? STEPS[step].words))}
+        {failed ?? (going && isWaiting(step) ? underWay(step, row, side, now) : (afterTry(step, row) ?? stepWords(step, vendor)))}
       </p>
       <div className="setup-acts">
         <BeginButton vendor={vendor} step={step} begin={begin} />
@@ -199,7 +199,7 @@ export function SeatStep({ vendor, step, row, acts }: { vendor: Vendor; step: Se
   return (
     <>
       <p className="setup-words" role={failed === null ? undefined : 'alert'}>
-        {failed ?? afterTry(step, row) ?? STEPS[step].words}
+        {failed ?? afterTry(step, row) ?? stepWords(step, vendor)}
       </p>
       <div className="setup-acts">
         <BeginButton vendor={vendor} step={step} begin={begin} />

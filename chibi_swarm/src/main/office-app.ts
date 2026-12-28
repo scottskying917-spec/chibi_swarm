@@ -20,8 +20,8 @@ import { isNewer } from '../contracts/update.ts';
 import type { Allowance, VendorState } from '../contracts/vendor-state.ts';
 import { eventForPage, recordForPage } from '../domain/chat-log.ts';
 import { follow, NO_LOG } from '../domain/chat-view.ts';
-import { boardIn, FIRST_SET } from '../domain/board-set.ts';
-import { inOurs, leadersOf, leadOf, leadPick, nextLead, readiness } from '../domain/board.ts';
+import { boardIn, FIRST_SET, refitted } from '../domain/board-set.ts';
+import { atMeeting, inOurs, leadersOf, leadOf, leadPick, nextLead, offeredPick, readiness } from '../domain/board.ts';
 import { agentOf, placeOf, projectKey } from '../domain/from-hook.ts';
 import { cameBackWords, endedSpent, goOnWords, spareLead } from '../domain/handover.ts';
 import { isMore, lessOf } from '../domain/mode.ts';
@@ -656,6 +656,7 @@ export function createOfficeApp(deps: OfficeAppDeps): OfficeApp {
     if (next !== turns) {
       turns = next;
       sayAtWork();
+      void refit();
     }
     const heard = talksAfter(talking, event, (vendor) => hasOtherWork(event.chat, vendor));
     if (heard !== talking) {
@@ -801,11 +802,34 @@ export function createOfficeApp(deps: OfficeAppDeps): OfficeApp {
     if (told[vendor] === undefined) void tellOf([state]).catch(() => undefined);
     sayFacts();
     say({ vendors, newModels: newModels() });
+    if (state.models.length > 0) modelsOf.set(vendor, state.models);
+    void refit();
     queue.look();
     if (state.signedIn === 'yes') setups.get(vendor)?.done(state.until);
   }
 
   let finding: Promise<void> = Promise.resolve();
+  /** The models each was last known to have: a look that did not learn them says nothing against them. */
+  const modelsOf = new Map<Vendor, VendorState['models']>();
+  /** The board that is always there goes by who is connected, until the person has said otherwise on it (`refitted`). Not while somebody is at work by it: once they are done. */
+  function refit(): Promise<void> {
+    return inTurn(`boards:${places.boards}`, async () => {
+      const next = refitted(boards, vendors.map((one) => (one.models.length > 0 ? one : { ...one, models: modelsOf.get(one.vendor) ?? [] })));
+      if (next === boards || stopped || turns.size > 0) return;
+      const kept = await ownBoards.save(next);
+      putBoards(kept ?? next);
+    }).catch(() => undefined);
+  }
+  /** These are the person's boards from here on. */
+  function putBoards(now: BoardSet): void {
+    boards = now;
+    board = boardIn(boards);
+    say({ board, boards });
+    sayAtWork();
+    sayFacts();
+    queue.look();
+  }
+
   /** Looks for where the programs are. One time after the other: what an earlier one saw is not to be put in the place of what a later one did. */
   function find(): Promise<void> {
     const next = finding.then(async () => {
@@ -1220,7 +1244,9 @@ export function createOfficeApp(deps: OfficeAppDeps): OfficeApp {
   }
 
   /** Who leads a new conversation: the one asked for, as the board has it, else the first on the board that can. */
-  const leadFor = (vendor: Vendor | null): Pick | null => (vendor === null ? leadPick(board, vendors, allowances) : (leadersOf(board, vendors).find((one) => one.vendor === vendor) ?? { vendor, model: null, effort: null }));
+  const leadFor = (vendor: Vendor | null): Pick | null => (vendor === null ? leadPick(board, vendors, allowances) : (leadersOf(board, vendors).find((one) => one.vendor === vendor) ?? atMeeting(board, vendor)));
+  /** The same with a model its account has. */
+  const asOffered = (lead: Pick | null): Pick | null => lead && offeredPick(lead, vendors);
 
   type Reply = { ok: true; value: unknown } | { ok: false; why: string };
   const did: Reply = { ok: true, value: null };
@@ -1268,7 +1294,7 @@ export function createOfficeApp(deps: OfficeAppDeps): OfficeApp {
       if (given.type === 'send') {
         // Whoever the board has lead by now takes the conversation as it is: one that was begun with another goes on with this one.
         const { lead: wished, ...words } = given;
-        lead = wished === undefined ? nextLead(board, vendors, allowances, chats.get(given.chat)!.vendor) : leadFor(wished);
+        lead = asOffered(wished === undefined ? nextLead(board, vendors, allowances, chats.get(given.chat)!.vendor) : leadFor(wished));
         given = words;
       }
     }
@@ -1566,12 +1592,9 @@ export function createOfficeApp(deps: OfficeAppDeps): OfficeApp {
         return inTurn(`boards:${places.boards}`, async () => {
           if (ask.instead !== undefined && !isDeepStrictEqual(ask.instead, boards)) return { ok: false, why: 'gone' };
           const kept = await ownBoards.save(ask.boards);
-          boards = kept ?? ask.boards;
-          board = boardIn(boards);
-          say({ board, boards });
-          sayAtWork();
-          sayFacts();
-          queue.look();
+          putBoards(kept ?? ask.boards);
+          // Who is connected may have changed while they were being changed.
+          void refit();
           return kept === null ? did : { ok: false, why: 'gone' };
         });
       case 'voice-typing':
@@ -1608,7 +1631,7 @@ export function createOfficeApp(deps: OfficeAppDeps): OfficeApp {
         const still = await projects.still(project);
         if (still !== 'same') return still === 'gone' ? { ok: false, why: 'folder-missing' } : refused;
         if (projectOf(ask.project) === undefined || !readiness(board, vendors, allowances).ready) return refused;
-        const lead = leadFor(ask.vendor);
+        const lead = asOffered(leadFor(ask.vendor));
         if (lead === null) return { ok: false, why: 'no-lead' };
         const about: HostProject = { key: project.key, label: project.label, folder: project.folder };
         const made = await host.ask({ type: 'create', chat: deps.newId(), project: about, vendor: lead.vendor, model: lead.model, effort: lead.effort });
