@@ -1,0 +1,47 @@
+/* What is to be said at another time, in the conversation (later-card.tsx): a line for each, with its time before it. */
+.talk-card > .later-lines {
+  margin: 4px 0 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.later-lines > li {
+  display: grid;
+  grid-template-columns: minmax(auto, 9.2em) minmax(0, 1fr);
+  gap: 2px 10px;
+  padding: 7px 0;
+  border-top: 1.5px dashed var(--disabled-border);
+  font-size: calc(14px * var(--talk-size, 1));
+}
+
+.later-lines > li > span {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.later-lines > li > small {
+  grid-column: 2;
+  color: var(--text-muted);
+  font-size: calc(12.5px * var(--talk-size, 1));
+}
+
+.later-lines > li[data-off] > :is(b, span) {
+  text-decoration: line-through;
+}
+
+.later > .later-foot {
+  color: var(--text-muted);
+  font-size: calc(12.5px * var(--talk-size, 1));
+}
+
+.later-go {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-top: 8px;
+}
+
+.later-go:not(:has(button)) > span:empty {
+  display: none;
+}

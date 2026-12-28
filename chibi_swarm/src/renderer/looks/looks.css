@@ -1,0 +1,1501 @@
+/*
+ * The panel that gives the four their looks, over the chat like the one the room is arranged by. Pictures lie on the
+ * same quiet ground in every look of the app: a figure cut out badly shows on it.
+ */
+.looks-panel {
+  --look-ground: #E9E4EE;
+}
+
+.looks-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px 8px;
+}
+
+.looks-head > h2 {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.looks-who {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  padding: 0 14px 10px;
+  border-bottom: 2px solid var(--bg-card-alt);
+}
+
+.looks-one {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 7px 2px 5px;
+  border: 2px solid transparent;
+  border-radius: 13px;
+  background: none;
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.looks-one:hover {
+  background: var(--bg-card-alt);
+}
+
+.looks-one[aria-checked="true"] {
+  border-color: var(--vendor);
+  background: color-mix(in srgb, var(--vendor) 14%, var(--bg-card));
+}
+
+/* A figure in the square the poses are drawn in. */
+.pose-square {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--look-ground);
+}
+
+.pose-square > img {
+  position: absolute;
+  display: block;
+  max-width: none;
+  pointer-events: none;
+}
+
+.pose-square > img[data-example] {
+  opacity: 0.24;
+}
+
+.looks-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(94px, 1fr));
+  gap: 8px;
+  margin: 12px 0 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.look-card,
+.look-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 5px 5px 6px;
+  border: 2px solid color-mix(in srgb, var(--outline) 24%, var(--bg-card));
+  border-radius: 14px;
+  background: var(--bg-card);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.looks-list > li {
+  position: relative;
+}
+
+/* Over the corner of the picture, and always there: a finger has nothing to hover with. */
+.look-remove {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1.5px solid color-mix(in srgb, var(--outline) 30%, var(--bg-card));
+  border-radius: 50%;
+  background: var(--bg-card);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.look-give {
+  right: auto;
+  left: 9px;
+}
+
+.look-remove > svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.look-remove:hover,
+.look-remove[aria-expanded="true"] {
+  border-color: var(--pending);
+  background: var(--pending-soft);
+}
+
+.look-card > span:last-child,
+.look-cell > span:last-child {
+  width: 100%;
+}
+
+.look-card:hover:not(:disabled),
+.look-cell:hover {
+  border-color: var(--pending);
+  background: var(--pending-soft);
+}
+
+.look-card:active:not(:disabled),
+.look-cell:active {
+  transform: translateY(1px);
+}
+
+.look-card[aria-checked="true"] {
+  border-color: var(--pending);
+  box-shadow: 0 0 0 2px var(--pending);
+  font-weight: 700;
+}
+
+/* One that was just taken in, until something else is pressed. */
+.look-card[data-just] {
+  border-color: var(--pending);
+  background: var(--pending-soft);
+}
+
+.look-card-new,
+.look-cell:not([data-has]) {
+  border-style: dashed;
+}
+
+.look-card:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.look-plus {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  color: var(--text-muted);
+  font-size: 30px;
+}
+
+.look-plus > svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.looks-panel :is(.looks-one, .look-check-one, .look-way, .look-card, .look-cell, .look-drop, .look-link, .look-trial-press, input):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.looks-of {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  margin-top: 4px;
+}
+
+.looks-of > h3,
+.look-slot-head > h3 {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 15.5px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.looks-of > small {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.looks-of > .template-more {
+  position: relative;
+  top: 0;
+  right: 0;
+  margin-left: auto;
+  translate: none;
+}
+
+.look-rows {
+  display: grid;
+  gap: 8px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.look-row-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 190px);
+  align-items: center;
+  gap: 10px;
+}
+
+.look-row-name {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-weight: 700;
+}
+
+.look-row-name > small {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 400;
+}
+
+.look-row-slots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.look-cell {
+  font-size: 12.5px;
+}
+
+/* In the same room, whether it is a button or what is said where there is none. */
+.look-check-own {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 34px;
+  margin: 12px 0 0;
+}
+
+.look-note {
+  margin: 8px 0;
+  color: var(--text-muted);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.look-hint {
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: var(--pending-soft);
+  color: var(--text);
+}
+
+.look-why {
+  margin: 8px 0;
+  color: var(--reject-ink);
+  font-size: 13.5px;
+}
+
+.look-link {
+  margin-left: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.look-link > i {
+  display: inline-block;
+  margin-left: 3px;
+  font-style: normal;
+}
+
+.look-link:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* The steps to a new look, and the two ways to its picture. */
+.look-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0 0 0 auto;
+  padding: 0;
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  list-style: none;
+}
+
+.look-steps > li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* A line leads from each to the next. */
+.look-steps > li + li::before {
+  content: "";
+  width: 22px;
+  height: 2px;
+  margin-right: 6px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--outline) 26%, var(--bg-card));
+}
+
+.look-steps > :is([aria-current="step"], [data-done]) + li::before {
+  background: color-mix(in srgb, var(--outline) 26%, var(--bg-card));
+}
+
+.look-steps > li > span {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--bg-card-alt);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.look-steps > [aria-current="step"] {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.look-steps > :is([aria-current="step"], [data-done]) > span {
+  background: var(--pending-soft);
+  color: var(--text);
+  box-shadow: inset 0 0 0 2px var(--pending);
+}
+
+.look-ways {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.look-way {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 20px 16px 18px;
+  border: 2px solid color-mix(in srgb, var(--outline) 30%, var(--bg-card));
+  border-radius: 16px;
+  background: var(--bg-card);
+  color: var(--text);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+.look-way:hover:not(:disabled) {
+  border-color: var(--pending);
+  background: var(--pending-soft);
+}
+
+.look-way:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.look-made:focus {
+  outline: none;
+}
+
+.look-way > svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.look-way > strong {
+  font-family: var(--font-ui);
+  font-size: 16px;
+}
+
+.look-way > small {
+  color: var(--text-muted);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.look-made {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+}
+
+.look-made > p {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.look-made strong {
+  font-family: var(--font-ui);
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+.look-made span {
+  color: var(--text-muted);
+}
+
+/* On the way to a new one: something is being drawn, or was. */
+.look-card-new > small {
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.look-plus[data-doing] {
+  animation: look-draw-busy 1.1s ease-in-out infinite;
+}
+
+/* One picture, or a new look. */
+.look-new,
+.look-slot,
+.look-trial {
+  display: flex;
+  flex-direction: column;
+}
+
+.look-slot-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0 8px;
+}
+
+/* The picture, and beside it what is done with it: over it where there is no room for that. */
+.look-slot-set {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 14px 22px;
+}
+
+.look-slot-set > div {
+  flex: 1 1 290px;
+  max-width: 460px;
+}
+
+.look-slot-set .look-row + .look-note {
+  margin-top: 14px;
+}
+
+.look-slot-stage {
+  flex: 1 1 340px;
+  max-width: 440px;
+}
+
+.look-slider {
+  display: grid;
+  grid-template-columns: minmax(42px, max-content) minmax(0, 1fr) 46px;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* The line is filled from where nothing is changed, which has a mark of its own. */
+.look-slider > input {
+  --low: min(var(--from), var(--to));
+  --high: max(var(--from), var(--to));
+  box-sizing: border-box;
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  appearance: none;
+  border-radius: 12px;
+  background:
+    linear-gradient(var(--outline), var(--outline)) calc(9px + (100% - 18px) * var(--from)) 50% / 2px 14px no-repeat,
+    linear-gradient(to right, transparent calc(9px + (100% - 18px) * var(--low)), var(--pending) calc(9px + (100% - 18px) * var(--low)) calc(9px + (100% - 18px) * var(--high)), transparent calc(9px + (100% - 18px) * var(--high))) 0 50% / 100% 6px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--outline) 22%, var(--bg-card)), color-mix(in srgb, var(--outline) 22%, var(--bg-card))) 0 50% / 100% 6px no-repeat;
+  cursor: pointer;
+}
+
+.look-slider > input::-webkit-slider-thumb {
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  appearance: none;
+  border: 2.5px solid var(--outline);
+  border-radius: 50%;
+  background: var(--pending);
+}
+
+.look-slider > output {
+  color: var(--text-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.look-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.look-other {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 10px;
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.look-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 22px 14px;
+  border: 2px dashed color-mix(in srgb, var(--outline) 45%, var(--bg-card));
+  border-radius: 16px;
+  background: var(--bg-card-alt);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 15.5px;
+  cursor: pointer;
+}
+
+.look-drop:hover,
+.look-drop[data-over] {
+  border-color: var(--pending);
+  background: var(--pending-soft);
+}
+
+.look-drop > small {
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: 13px;
+}
+
+.look-drop > svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.look-ask {
+  margin-top: 16px;
+  padding: 10px 12px 12px;
+  border-radius: 13px;
+  background: var(--bg-card-alt);
+}
+
+.look-ask > h4 {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.look-ask > p {
+  margin: 4px 0 8px;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.look-trial-press {
+  position: relative;
+  align-self: center;
+  max-width: 100%;
+  border-radius: 12px;
+}
+
+/* Two greys in squares, as picture programs show that there is nothing there. */
+.look-trial-picture {
+  display: block;
+  max-width: 100%;
+  max-height: 320px;
+  border-radius: 12px;
+  background: repeating-conic-gradient(#D9D3E0 0 25%, #F3EFF6 0 50%) 0 0 / 20px 20px;
+  cursor: crosshair;
+}
+
+/* Where the keyboard would press: dark on a light edge, to be seen on whatever lies under it. */
+.look-trial-cross {
+  position: absolute;
+  overflow: visible;
+  transform: translate(-50%, -50%);
+  fill: none;
+  stroke: #FFFFFF;
+  stroke-width: 5;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.look-trial-cross > path + path {
+  stroke: #2B2140;
+  stroke-width: 2;
+}
+
+.look-faces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 8px;
+  padding: 0;
+  border: 0;
+}
+
+.look-faces > legend,
+.look-name > span {
+  margin-bottom: 5px;
+  padding: 0;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.look-faces > label {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 2px 6px;
+  padding: 5px 10px 5px 8px;
+  border: 2px solid color-mix(in srgb, var(--outline) 24%, var(--bg-card));
+  border-radius: 13px;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.look-faces > label:has(input:checked) {
+  border-color: var(--pending);
+  background: var(--pending-soft);
+}
+
+.look-faces .pose-square {
+  grid-column: 1 / -1;
+  width: 74px;
+}
+
+.look-name {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 6px;
+}
+
+.look-name > .template-field {
+  flex: none;
+}
+
+@container (max-width: 330px) {
+  .look-row-card { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .look-card:active:not(:disabled),
+  .look-cell:active { transform: none; }
+}
+
+/* The first of the two ways to a new look: any character, drawn anew in the four's own way. */
+.look-draw {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 4px 0;
+}
+
+.look-draw > h3 {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 15.5px;
+  font-weight: 700;
+}
+
+.look-draw > .look-note,
+.look-draw > .look-why {
+  margin: 0;
+}
+
+.look-draw-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.look-draw-two > figure {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+  min-width: 0;
+}
+
+.look-draw-two img,
+.look-draw-none {
+  box-sizing: border-box;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border: 2px solid color-mix(in srgb, var(--outline) 24%, var(--bg-card));
+  border-radius: 12px;
+  background: var(--look-ground);
+  object-fit: contain;
+}
+
+.look-draw-none {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px;
+  border-style: dashed;
+  color: #5B4B66;
+  font-size: 13px;
+  text-align: center;
+}
+
+.look-draw-none[data-doing] > :first-child,
+.look-draw-over > :first-child {
+  animation: look-draw-busy 1.1s ease-in-out infinite;
+}
+
+/* One that is being changed stays to be seen, with who is at it over it. */
+.look-draw-came {
+  position: relative;
+  display: block;
+}
+
+.look-draw-came > img {
+  display: block;
+}
+
+.look-draw-came[data-doing] > img {
+  opacity: 0.5;
+}
+
+.look-draw-over {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 16px);
+  box-sizing: border-box;
+  padding: 6px 14px 6px 8px;
+  border: 2px solid var(--outline);
+  border-radius: 999px;
+  background: var(--bg-card);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+  transform: translate(-50%, -50%);
+}
+
+@keyframes look-draw-busy {
+  50% {
+    transform: translateY(-5px) rotate(-3deg);
+  }
+}
+
+.look-draw-two figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 8px;
+  font-size: 13px;
+}
+
+.look-draw-to {
+  color: var(--text-muted);
+  font-size: 22px;
+}
+
+.look-draw-who {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 6px;
+}
+
+.looks-panel h4.look-who {
+  margin: 0 0 -4px;
+  font-size: 15px;
+}
+
+.look-draw-one {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 50px;
+  padding: 6px;
+  border: 2px solid color-mix(in srgb, var(--outline) 24%, var(--bg-card));
+  border-radius: 12px;
+  background: var(--bg-card);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 13.5px;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+}
+
+.look-draw-one small {
+  display: block;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.look-draw-one:hover:not(:disabled) {
+  background: var(--bg-card-alt);
+}
+
+.look-draw-one[aria-checked="true"] {
+  border-color: var(--vendor);
+  background: color-mix(in srgb, var(--vendor) 14%, var(--bg-card));
+  font-weight: 700;
+}
+
+.look-draw-one:disabled {
+  cursor: default;
+}
+
+.look-draw-one:disabled:not([aria-checked="true"]) > :first-child {
+  opacity: 0.45;
+}
+
+.look-draw .look-draw-wish {
+  margin: 0;
+}
+
+.look-draw-prompt {
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--bg-card-alt);
+  font-size: 13px;
+}
+
+.look-draw-prompt-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 10px;
+}
+
+/* What picture does well as a look, beside those that do not. */
+.look-like {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.look-like > li {
+  position: relative;
+  flex: 1 1 150px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px 6px 6px;
+  border: 2px solid color-mix(in srgb, var(--outline) 16%, var(--bg-card));
+  border-radius: 14px;
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+.look-like .pose-square {
+  flex: none;
+  width: 72px;
+}
+
+/* Cut off above the knees: it stands so low in the square, and so large. */
+.look-like > [data-is="cut"] .pose-square > img {
+  transform: translateY(26%) scale(1.2);
+}
+
+.look-like > li::before {
+  content: "✗";
+  position: absolute;
+  top: -7px;
+  left: -7px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--reject);
+  color: var(--reject-text);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.look-like > [data-is="good"]::before {
+  content: "✓";
+  background: var(--confirm);
+  color: var(--confirm-text);
+}
+
+.look-draw-prompt > textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 7px 0 5px;
+  padding: 8px;
+  border: 2px solid color-mix(in srgb, var(--outline) 24%, var(--bg-card));
+  border-radius: 10px;
+  background: var(--bg-card);
+  color: var(--text);
+  font: inherit;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.look-draw-change > label {
+  font-weight: 700;
+}
+
+.look-draw .look-row {
+  align-items: center;
+}
+
+.look-draw .look-draw-use {
+  justify-content: center;
+}
+
+.look-draw .look-row > .look-note {
+  flex: 1 1 12em;
+  margin: 0;
+}
+
+.look-draw-doing {
+  flex: 1 1 12em;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.look-draw-since {
+  margin-left: 6px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* What was drawn before: each with whoever drew it and when. */
+.look-drawn {
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 2px dashed var(--bg-card-alt);
+}
+
+.look-drawn > h4,
+.look-poses > h4 {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 14.5px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.look-drawn > h4 > small,
+.look-drawn .look-card small {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.look-drawn > .look-note {
+  margin: 4px 0 0;
+}
+
+.look-drawn .look-card small {
+  display: block;
+}
+
+.look-drawn .look-card[aria-pressed="true"] {
+  border-color: var(--vendor, var(--confirm-ink));
+  background: var(--pending-soft);
+}
+
+.look-drawn-picture {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border-radius: 10px;
+  background: var(--look-ground);
+  object-fit: contain;
+}
+
+/* The same, told of while another look or another page is on show. */
+/* Above whatever else is open: it never takes the place of that, and is scrolled by itself where it is long. */
+.look-elsewhere {
+  flex: 0 1 auto;
+  max-height: 60%;
+  overflow-y: auto;
+  margin: 8px 14px 0;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--pending-soft);
+}
+
+/* What a look does, drawn by one of theirs. */
+.look-poses {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 10px 0 14px;
+  padding: 12px;
+  border: 2px solid color-mix(in srgb, var(--outline) 20%, var(--bg-card));
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--bg-card-alt) 45%, var(--bg-card));
+}
+
+.look-poses > .look-note {
+  margin: 0;
+}
+
+.look-nature > label {
+  display: block;
+  margin-bottom: 4px;
+  font-family: var(--font-ui);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.look-nature > textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 7px 9px;
+  border: 2px solid color-mix(in srgb, var(--outline) 24%, var(--bg-card));
+  border-radius: 10px;
+  background: var(--bg-card);
+  color: var(--text);
+  font: inherit;
+  font-size: 13.5px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.look-natures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.look-nature-one {
+  padding: 3px 10px;
+  border: 1.5px solid color-mix(in srgb, var(--outline) 26%, var(--bg-card));
+  border-radius: var(--radius-pill);
+  background: var(--bg-card);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.look-nature-one:hover:not(:disabled) {
+  border-color: var(--pending);
+}
+
+.look-nature-one[aria-pressed="true"] {
+  border-color: var(--pending);
+  background: var(--pending-soft);
+  font-weight: 700;
+}
+
+.look-levels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.look-level {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 8px 7px;
+  border: 2px solid color-mix(in srgb, var(--outline) 24%, var(--bg-card));
+  border-radius: 12px;
+  background: var(--bg-card);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  line-height: 1.35;
+  text-align: center;
+  cursor: pointer;
+}
+
+.look-level > strong {
+  font-size: 14.5px;
+}
+
+.look-level > small {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.look-level > em {
+  margin-top: auto;
+  padding-top: 3px;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.look-level:hover:not(:disabled) {
+  border-color: var(--pending);
+}
+
+.look-level[aria-checked="true"] {
+  border-color: var(--pending);
+  background: var(--pending-soft);
+}
+
+.look-level:disabled,
+.look-nature-one:disabled {
+  cursor: default;
+}
+
+.look-poses .look-row {
+  align-items: center;
+}
+
+.look-poses-going > p,
+.look-poses-came {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.look-poses-going > progress {
+  display: block;
+  width: 100%;
+  height: 10px;
+  margin: 8px 0;
+  accent-color: var(--confirm-ink);
+}
+
+.look-poses-came {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--pending-soft);
+}
+
+.look-poses-came > p {
+  margin: 0;
+}
+
+.look-poses-came > .btn {
+  margin-top: 6px;
+}
+
+.look-cell[data-drawn] {
+  border-color: var(--pending);
+  background: var(--pending-soft);
+}
+
+.look-cell[data-drawn] > .pose-square {
+  animation: look-draw-busy 1.1s ease-in-out infinite;
+}
+
+.looks-panel :is(.look-level, .look-nature-one, textarea):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@container (max-width: 360px) {
+  .look-levels { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .look-cell[data-drawn] > .pose-square { animation: none; }
+}
+
+/* Drawing on Gemini's page on the web: who presses there, what that means, and how it goes. */
+.look-page {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--bg-card-alt);
+}
+
+.look-page-who {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.look-page-one {
+  padding: 8px;
+  border: 2px solid color-mix(in srgb, var(--outline) 24%, var(--bg-card));
+  border-radius: 12px;
+  background: var(--bg-card);
+  color: var(--text);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+.look-page-one > strong {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: 13.5px;
+}
+
+.look-page-one > small {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.look-page-one[aria-checked="true"] {
+  border-color: var(--confirm-ink);
+  background: var(--pending-soft);
+}
+
+.look-page-one:disabled {
+  cursor: default;
+}
+
+.look-page-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding-left: 1.2em;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.look-page-goes {
+  padding: 10px 12px 12px;
+  border-radius: 12px;
+  background: var(--pending-soft);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.look-page-goes > p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.look-page-goes > p:is([role], .look-page-asks) {
+  font-weight: 700;
+}
+
+.look-page-goes > ol {
+  margin: 8px 0 0;
+  padding-left: 1.4em;
+}
+
+.look-page-goes > ol > li {
+  margin-top: 6px;
+}
+
+.look-page-goes > ol .btn {
+  margin-left: 6px;
+}
+
+.look-page-found {
+  display: block;
+  box-sizing: border-box;
+  max-width: 100%;
+  max-height: 260px;
+  margin: 8px auto 0;
+  border: 2px solid color-mix(in srgb, var(--outline) 24%, var(--bg-card));
+  border-radius: 12px;
+  background: var(--look-ground);
+  object-fit: contain;
+}
+
+/* All a look does, looked at one after the other in a corner of the room. */
+.looks-trial {
+  flex: none;
+  margin: -4px 14px 8px;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.look-check-stage {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  background: var(--look-ground);
+}
+
+.look-check-now {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 10px;
+  margin: 8px 2px 0;
+}
+
+.look-check-now > strong {
+  font-size: 15.5px;
+}
+
+.look-check-now > small {
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.look-check-row > .look-check-wrong {
+  margin-left: auto;
+}
+
+.look-check-wrong {
+  background: var(--bg-card-alt);
+  color: var(--text);
+}
+
+.look-check-wrong[aria-pressed="true"] {
+  background: var(--reject);
+  color: var(--reject-text);
+}
+
+.look-check-heads {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 8px 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--pending-soft);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.look-check-heads > p {
+  flex: 1 1 12em;
+  margin: 0;
+}
+
+.look-check-heads > small {
+  flex: 1 0 100%;
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+/* Those of one kind stand together, with the name of it below. */
+.look-check-all {
+  --take: 76px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.look-check-all > li {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 1px;
+  box-sizing: border-box;
+  padding: 4px 4px 5px;
+  border: 1.5px solid color-mix(in srgb, var(--outline) 16%, var(--bg-card));
+  border-radius: 14px;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.look-check-all > li > div {
+  display: grid;
+  grid-template-columns: repeat(var(--takes), var(--take));
+}
+
+.look-check-one {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 2px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: none;
+  cursor: pointer;
+}
+
+.look-check-one:hover {
+  border-color: color-mix(in srgb, var(--pending) 50%, transparent);
+}
+
+.look-check-one[aria-current="true"] {
+  border-color: var(--pending);
+}
+
+.look-check-one[data-wrong]::after {
+  content: "✗";
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  display: grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: var(--reject);
+  color: var(--reject-text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.look-check-anew {
+  margin-top: 12px;
+}
+
+.look-check-anew .look-row {
+  align-items: center;
+}

@@ -1,0 +1,721 @@
+/*
+ * Arranging the room: the button at the room's corner, the row under the room, the two small buttons beside the piece
+ * that is picked, the two that go from piece to piece, and the list of furniture and of templates in the chat's place.
+ */
+.arrange-button[data-on] {
+  border-color: #6B4A05;
+  background: #FFC94D;
+  color: #2B1D02;
+}
+
+.frame-room-view[data-dark="true"] .arrange-button[data-on] {
+  border-color: #FFE7AE;
+  background: #FFC94D;
+  color: #2B1D02;
+}
+
+.arrange-button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.arrange-button > svg {
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.arrange-button[data-on] > svg {
+  stroke-width: 2.8;
+}
+
+/* Something waits for the person meanwhile. */
+.arrange-waits {
+  position: absolute;
+  top: -8px;
+  right: -7px;
+  box-sizing: border-box;
+  width: 19px;
+  height: 19px;
+  border: 1.5px solid var(--outline);
+  border-radius: var(--radius-pill);
+  background: var(--reject);
+  color: var(--reject-text);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 16px;
+  text-align: center;
+}
+
+/* The row under the room. */
+.arrange-bar .btn-frame:disabled {
+  border-color: transparent;
+  background: none;
+  color: var(--text-muted-frame);
+  opacity: 0.45;
+}
+
+.arrange-step {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: var(--tools-btn);
+  min-height: var(--tools-btn);
+  padding: 0 11px 0 9px;
+  font-size: 14px;
+}
+
+.arrange-said {
+  flex: 1;
+  min-width: 0;
+  margin: 0 0 0 6px;
+  overflow: hidden;
+  color: var(--text-muted-frame);
+  font-size: 13.5px;
+  text-overflow: ellipsis;
+}
+
+.arrange-said > span {
+  color: var(--text-on-frame);
+  font-weight: 700;
+}
+
+.arrange-said > small {
+  font-size: inherit;
+}
+
+/* Under what was said: two lines, in a row that has the height for them. */
+.arrange-said > small[data-under] {
+  display: block;
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+}
+
+@container room-tools (max-width: 430px) {
+  .arrange-step {
+    padding: 0 8px;
+    font-size: 0;
+    gap: 0;
+  }
+}
+
+/* The two small buttons beside the piece that is picked: over it, or under it where there is no room. */
+.piece-buttons {
+  position: absolute;
+  top: var(--at-y);
+  left: clamp(84px, var(--at-x), calc(100% - 84px));
+  /* Over the card of the allowances: beside a piece behind it they are still seen and pressed. */
+  z-index: 3;
+  display: flex;
+  gap: 6px;
+  transform: translate(-50%, 12px);
+}
+
+.piece-buttons[data-over="true"] {
+  transform: translate(-50%, calc(-100% - 12px));
+}
+
+/* From piece to piece, at the room's lower right: the notices come at the left. */
+.piece-steps {
+  position: absolute;
+  right: 12px;
+  bottom: 14px;
+  z-index: 1;
+  display: flex;
+  gap: 6px;
+}
+
+.piece-steps > button,
+.piece-buttons > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  box-sizing: border-box;
+  height: 32px;
+  padding: 0 11px 0 9px;
+  border: 2px solid #2A2438;
+  border-radius: var(--radius-pill);
+  box-shadow: 0 2px 0 rgba(15, 16, 30, 0.45);
+  background: #FFFDF7;
+  color: #2A2438;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* A narrow room: the arrows alone, the words still their names. */
+@container room-view (max-width: 540px) {
+  .piece-steps > button {
+    gap: 0;
+    padding: 0 9px;
+    font-size: 0;
+  }
+}
+
+.piece-steps > button:hover,
+.piece-buttons > button:hover {
+  background: #FFF0C2;
+}
+
+.piece-steps > button:active,
+.piece-buttons > button:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 rgba(15, 16, 30, 0.45);
+}
+
+.piece-steps > button:focus-visible,
+.piece-buttons > button:focus-visible,
+.piece-card:focus-visible,
+.shell-colours > button:focus-visible,
+.shell-sizes > button:focus-visible,
+.room-panel-tabs > button:focus-visible,
+.template-field:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.piece-steps svg,
+.piece-buttons svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* In the chat's place, over all of it. */
+.room-panel {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  container: room-panel / inline-size;
+  background: var(--bg-card);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: var(--size-body);
+  animation: room-panel-in 160ms ease-out;
+}
+
+@keyframes room-panel-in {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+.room-panel-tabs {
+  flex: none;
+  display: flex;
+  gap: 2px;
+  padding: 12px 14px 0;
+  border-bottom: 2px solid var(--bg-card-alt);
+}
+
+.room-panel-tabs > button {
+  min-width: 0;
+  height: 36px;
+  padding: 0 12px;
+  overflow: hidden;
+  border: 0;
+  border-bottom: 4px solid transparent;
+  border-radius: 9px 9px 0 0;
+  background: none;
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 15.5px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* The four of them stay in one row. */
+@container room-panel (max-width: 500px) {
+  .room-panel-tabs {
+    padding-inline: 8px;
+  }
+
+  .room-panel-tabs > button {
+    padding: 0 8px;
+    font-size: 14px;
+  }
+}
+
+.room-panel-tabs > button:hover {
+  background: var(--bg-card-alt);
+}
+
+.room-panel-tabs > button[aria-selected="true"] {
+  border-bottom-color: var(--pending);
+  color: var(--text);
+}
+
+.room-panel-page {
+  flex: 1;
+  min-height: 0;
+  padding: 4px 14px 18px;
+  overflow-y: auto;
+}
+
+.piece-group > h3 {
+  margin: 14px 0 7px;
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.piece-group > ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.piece-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 6px 4px 7px;
+  border: 1.5px solid color-mix(in srgb, var(--outline) 24%, var(--bg-card));
+  border-radius: 13px;
+  background: var(--bg-card);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.25;
+  /* A finger that goes up or down scrolls the list; one that goes to the room takes the piece along. */
+  touch-action: pan-y;
+  user-select: none;
+  cursor: pointer;
+}
+
+/* Never wider than its card: a long name goes on in a second line. */
+.piece-card-name {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+:lang(ja) > body .piece-card-name {
+  font-size: 11.5px;
+}
+
+.piece-card[data-carried] {
+  cursor: grabbing;
+}
+
+/* The small picture that goes along with the pointer, until the piece itself is seen in the room. */
+.piece-carried {
+  position: fixed;
+  z-index: 60;
+  width: 80px;
+  height: 60px;
+  object-fit: contain;
+  translate: -50% -50%;
+  filter: drop-shadow(0 5px 5px rgba(15, 16, 30, 0.35));
+  pointer-events: none;
+}
+
+.piece-card:hover {
+  border-color: var(--pending);
+  background: var(--pending-soft);
+}
+
+.piece-card:active {
+  transform: translateY(1px);
+}
+
+/* The pictures were drawn for a room, lighter or darker: behind them the same quiet ground in every look. */
+.piece-card-picture {
+  display: grid;
+  place-items: center;
+  width: 80px;
+  max-width: 100%;
+  height: 60px;
+  border-radius: 9px;
+  background: #E9E4EE;
+}
+
+.piece-card-picture > img {
+  display: block;
+  width: 80px;
+  max-width: 100%;
+  height: 60px;
+  object-fit: contain;
+}
+
+/* The colours of the walls and of the floor, and the size of the room. */
+.shell-part > h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 18px 0 9px;
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.shell-part > h3 > span {
+  color: var(--text-muted);
+  font-size: 13.5px;
+  font-weight: 400;
+}
+
+.shell-colours {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.shell-colours > button {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 2px solid color-mix(in srgb, var(--outline) 45%, var(--bg-card));
+  border-radius: 50%;
+  background: var(--paint);
+  cursor: pointer;
+}
+
+.shell-colours > button:hover {
+  border-color: var(--pending);
+}
+
+/* The one that is taken has a ring, and a tick on a disc of its own, which is seen on every colour. */
+.shell-colours > button[aria-checked="true"] {
+  border-color: var(--outline);
+  box-shadow: 0 0 0 2px var(--bg-card), 0 0 0 5px var(--pending);
+}
+
+.shell-colours svg {
+  box-sizing: border-box;
+  padding: 2px;
+  border-radius: 50%;
+  background: #2A2438;
+  fill: none;
+  stroke: #FFFDF7;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  visibility: hidden;
+}
+
+.shell-colours > button[aria-checked="true"] > svg {
+  visibility: visible;
+}
+
+.shell-sizes {
+  display: flex;
+  gap: 8px;
+}
+
+.shell-sizes > button {
+  min-width: 68px;
+  height: 38px;
+  padding: 0 14px;
+  border: 1.5px solid color-mix(in srgb, var(--outline) 24%, var(--bg-card));
+  border-radius: var(--radius-pill);
+  background: var(--bg-card);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.shell-sizes > button:hover {
+  border-color: var(--pending);
+  background: var(--pending-soft);
+}
+
+.shell-sizes > button[aria-checked="true"] {
+  border-color: var(--outline);
+  background: #FFC94D;
+  color: #2B1D02;
+}
+
+.template-new {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 10px;
+}
+
+.template-note {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13.5px;
+}
+
+.template-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.template-field {
+  flex: 1 1 120px;
+  box-sizing: border-box;
+  min-width: 0;
+  height: 34px;
+  padding: 0 10px;
+  border: 1.5px solid var(--outline);
+  border-radius: 9px;
+  background: var(--bg-card);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 14.5px;
+}
+
+.template-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.template-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 8px;
+  border: 1.5px solid color-mix(in srgb, var(--outline) 24%, var(--bg-card));
+  border-radius: 14px;
+  background: var(--bg-card);
+}
+
+.template-picture {
+  display: block;
+  width: 100%;
+  aspect-ratio: 320 / 232;
+  border-radius: 9px;
+  background: var(--bg-card-alt);
+  object-fit: cover;
+}
+
+.template-name,
+.template-style,
+.template-why {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.template-name {
+  font-family: var(--font-ui);
+  font-weight: 700;
+}
+
+.template-style {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.template-why {
+  color: var(--reject-ink);
+  font-size: 12.5px;
+}
+
+.template-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: auto;
+}
+
+.template-row > .template-more {
+  position: relative;
+  top: 0;
+  right: 0;
+  translate: none;
+}
+
+/* 「AI 幫我排」: the rooms that came, and under them what one of the four is asked by (dress/ask-form.css). */
+.room-ask {
+  gap: 16px;
+  padding-top: 10px;
+}
+
+.room-ask-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.room-ask-head > p {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-weight: 700;
+}
+
+.room-ask-head > button {
+  flex: none;
+}
+
+/* What came ends here, and the form begins. */
+.room-ask > div:first-child:has(.asked-list) {
+  padding-bottom: 16px;
+  border-bottom: 2px dashed var(--bg-card-alt);
+}
+
+/* All of them side by side, however narrow the panel is. */
+.room-ask .look-draw-who {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.asked-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.asked-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, min(46%, 320px)) minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  gap: 8px 12px;
+  align-items: start;
+  padding: 8px;
+  border: 1.5px solid color-mix(in srgb, var(--outline) 24%, var(--bg-card));
+  border-radius: 14px;
+  background: var(--bg-card);
+}
+
+.asked-card > .template-picture {
+  grid-row: 1 / 3;
+}
+
+.asked-words {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.asked-words > p {
+  margin: 0;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+/* What the person wrote, to know it again by among the others: whole in its tip. */
+.asked-words > .asked-wish {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* The one that is on. */
+.asked-card[data-on] {
+  border-color: var(--confirm);
+  box-shadow: 0 0 0 1.5px var(--confirm);
+}
+
+/* The button that throws it away lies in this corner. */
+.asked-words > .template-name {
+  padding-right: 26px;
+  font-size: 15.5px;
+}
+
+.asked-words > .asked-not {
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.asked-row {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.asked-drop {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.asked-drop:hover {
+  background: var(--bg-card-alt);
+  color: var(--text);
+}
+
+.asked-drop:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 0;
+}
+
+.asked-drop > svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+/* A narrow panel: the two buttons under all of the card, and what is said beside the one that asks under it. */
+@container room-panel (max-width: 500px) {
+  .asked-card > .template-picture {
+    grid-row: 1;
+  }
+
+  .asked-row {
+    grid-column: 1 / -1;
+  }
+
+  .room-ask .look-row > .btn-confirm + .look-draw-doing {
+    flex-basis: 100%;
+  }
+}
+
+/* The place a picture is dropped into is one of several things here, and no page of its own. */
+.room-ask .look-drop {
+  padding: 12px 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .room-panel { animation: none; }
+  .piece-buttons > button:active,
+  .piece-card:active { transform: none; }
+}

@@ -1,0 +1,73 @@
+/*
+ * The two looks of the frame, as the designer gave them: version 1 《掌機小社長》 and version 2 《奶油工作日誌》.
+ * Every colour of the frame is here and only here; the rest reads these variables.
+ */
+[data-theme="v1"] {
+  --bg-frame: #23263B; --bg-bar: #2B2F4A; --bg-card: #FCFBF8; --bg-card-alt: #EFEAE0;
+  --outline: #2E2938; --outline-w: 2.5px; --focus: #3B82F6;
+  --text: #262430; --text-muted: #575366; --text-on-frame: #F5F2EA; --text-muted-frame: #B9BDDD;
+  --vendor-claude: #E66E26; --vendor-gpt: #E04E88; --vendor-gemini: #8A5EE0; --vendor-grok: #C98E12;
+  --pending: #FFB636; --pending-soft: #FFF4DC; --pending-text: #262430;
+  --confirm: #1B7F60; --confirm-hover: #156A4F; --confirm-text: #FFFFFF;
+  --reject: #C43645; --reject-hover: #A62B38; --reject-text: #FFFFFF;
+  --confirm-ink: #1B7F60; --reject-ink: #C43645; --gloss: #FCFBF8; --shade: #262430; --frame-edge: #2E2938;
+  --confirm-edge: #0F4D39; --reject-edge: #7A1B26; --ack-bg: #EFE7D8; --ack-hover: #E5D9C4; --ack-edge: #6E6254;
+  --quota-track: #171A2B; --quota-ring-bg: #FCFBF8; --quota-low-text: #FFB636; --quota-zero-text: #FF7A87;
+  --disabled-bg: #E7E3DC; --disabled-border: #C5BEB4; --disabled-text: #6E6A78;
+  --radius-card: 18px; --radius-btn: 12px; --radius-pill: 999px;
+  --shadow-btn: 0 3px 0 #2E2938; --shadow-card: 0 4px 0 rgba(46, 41, 56, 0.28);
+  --term-bg: #1B1D2D; --term-text: #ECE9F5; --term-cursor: #FFB636; --term-select: #4A4F78;
+  --space: 4px;
+  --font-ui: "GenSenRounded2 TW", "Microsoft JhengHei UI", "Microsoft JhengHei", "Segoe UI", sans-serif;
+  --font-body: "GenSenRounded2 TW", "Microsoft JhengHei", "Microsoft JhengHei UI", "Segoe UI", sans-serif;
+  --size-title: 17px; --size-body: 15px; --size-small: 13px;
+}
+
+[data-theme="v2"] {
+  --bg-frame: #EDE3D4; --bg-bar: #E3D5C1; --bg-card: #FFFDF9; --bg-card-alt: #F5EDE1;
+  --outline: #4A3B32; --outline-w: 2px; --focus: #2E7A61;
+  --text: #362B25; --text-muted: #61544B; --text-on-frame: #362B25; --text-muted-frame: #61544B;
+  --vendor-claude: #E66E26; --vendor-gpt: #E04E88; --vendor-gemini: #8A5EE0; --vendor-grok: #C98E12;
+  --pending: #F2A365; --pending-soft: #FFF1E4; --pending-text: #362B25;
+  --confirm: #2E7A61; --confirm-hover: #24634E; --confirm-text: #FFFFFF;
+  --reject: #B23E42; --reject-hover: #943034; --reject-text: #FFFFFF;
+  --confirm-ink: #2E7A61; --reject-ink: #B23E42; --gloss: #FFFDF9; --shade: #362B25; --frame-edge: #4A3B32;
+  --confirm-edge: #1B4F3E; --reject-edge: #6E2024; --ack-bg: #F3E8D7; --ack-hover: #E9D9C2; --ack-edge: #7A6352;
+  --quota-track: #D6C6B0; --quota-ring-bg: #FFFDF9; --quota-low-text: #9C4E12; --quota-zero-text: #B23E42;
+  --disabled-bg: #ECE5DB; --disabled-border: #CBBFAC; --disabled-text: #7A6E63;
+  --radius-card: 14px; --radius-btn: 10px; --radius-pill: 999px;
+  --shadow-btn: 0 2px 0 #4A3B32; --shadow-card: 0 3px 0 rgba(74, 59, 50, 0.16);
+  --term-bg: #2B221D; --term-text: #F7EFE6; --term-cursor: #F2A365; --term-select: #5F4B3F;
+  --space: 4px;
+  --font-ui: "GenSenRounded2 TW", "Microsoft JhengHei UI", "Microsoft JhengHei", "Segoe UI", sans-serif;
+  --font-body: "GenSenRounded2 TW", "Microsoft JhengHei", "Microsoft JhengHei UI", "Segoe UI", sans-serif;
+  --size-title: 17px; --size-body: 15px; --size-small: 13px;
+}
+
+/*
+ * The chat in the dark, for each look: only the surfaces, the lines and the words of the chat's side change. The
+ * colours of the four are the look's own, so that each of them is told by the same colour as everywhere else.
+ */
+[data-theme="v1"] .frame-chat[data-dark] {
+  --bg-card: #1D2032; --bg-card-alt: #2D3149; --outline: #5E648E;
+  --text: #ECEBF5; --text-muted: #B3B6D3;
+  --pending-soft: #3A3222; --confirm-ink: #62D2AC; --reject-ink: #FF929C;
+  --ack-bg: #3A3F5E; --ack-hover: #464C70; --ack-edge: #6A7099;
+  --disabled-bg: #2A2D41; --disabled-border: #474C69; --disabled-text: #A0A3BF;
+  --shadow-btn: 0 3px 0 #464B70; --shadow-card: 0 4px 0 rgba(8, 9, 18, 0.45);
+}
+
+[data-theme="v2"] .frame-chat[data-dark] {
+  --bg-card: #2B221D; --bg-card-alt: #3F332B; --outline: #8C7563;
+  --text: #F7EFE6; --text-muted: #D0BFAF;
+  --pending-soft: #45321F; --confirm-ink: #7ACBAE; --reject-ink: #F59A98;
+  --ack-bg: #4F4035; --ack-hover: #5C4B3E; --ack-edge: #947D6A;
+  --disabled-bg: #3A302A; --disabled-border: #5E4F44; --disabled-text: #B5A495;
+  --shadow-btn: 0 2px 0 #6B584A; --shadow-card: 0 3px 0 rgba(15, 10, 7, 0.45);
+}
+
+/* Its scroll bars and fields are the system's dark ones; its edge stays that of the frame around it. */
+.frame-chat[data-dark] {
+  color-scheme: dark;
+  border-color: var(--frame-edge);
+}

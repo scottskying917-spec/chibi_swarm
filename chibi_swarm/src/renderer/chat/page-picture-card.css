@@ -1,0 +1,50 @@
+/* Under a turn that could not make its picture: Gemini's page on the web can. Pictures lie on the ground they have in every look of the app. */
+.page-picture {
+  --look-ground: #E9E4EE;
+}
+
+.page-picture > .page-picture-aside {
+  margin-top: 4px;
+  color: var(--text-muted);
+  font-size: calc(13px * var(--talk-size, 1));
+}
+
+.page-picture-shapes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.page-picture > .page-picture-with {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.page-picture-with label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 4px;
+  font-size: calc(13px * var(--talk-size, 1));
+  cursor: pointer;
+}
+
+.page-picture-with input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--confirm);
+}
+
+.page-picture .look-page-goes {
+  margin-top: 9px;
+}
+
+.page-picture :is(.look-page-one, .look-link):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}

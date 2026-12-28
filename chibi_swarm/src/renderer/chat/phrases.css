@@ -1,0 +1,194 @@
+/* The sentences the person says often: the button at the input, and the list over it (phrases.tsx). Every colour is the theme's. */
+.btn.phrases-button > svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.phrases-button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.popover.phrases {
+  width: 340px;
+  max-width: calc(100vw - 16px);
+  overflow: hidden;
+}
+
+.phrases-head {
+  flex: none;
+  margin: 3px 10px 6px;
+  font-weight: 800;
+}
+
+.phrases-head > small {
+  display: block;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.phrases-list {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: 380px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.phrase {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  border-radius: 9px;
+}
+
+.phrase + .phrase {
+  margin-top: 1px;
+}
+
+.phrase:hover,
+.phrase:focus-within {
+  background: var(--bg-card-alt);
+}
+
+.phrase-put {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 36px;
+  padding: 6px 4px 6px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 13.5px;
+  line-height: 1.45;
+  text-align: left;
+  cursor: pointer;
+}
+
+.phrase-put > span {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.phrase-act {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.phrase-act > svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.phrase-act:hover {
+  background: color-mix(in srgb, var(--outline) 14%, transparent);
+  color: var(--text);
+}
+
+.phrase-put:focus-visible,
+.phrase-act:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+
+/* One that is being changed, or that the person is asked about before it goes. */
+.phrase-change,
+.phrase-sure {
+  margin: 3px 2px;
+  padding: 8px;
+  border: 1.5px dashed color-mix(in srgb, var(--outline) 40%, transparent);
+  border-radius: 11px;
+}
+
+.phrase-change > textarea {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  max-height: 150px;
+  padding: 7px 10px;
+  field-sizing: content;
+  resize: none;
+  border: 2px solid var(--outline);
+  border-radius: 10px;
+  background: var(--bg-card);
+  color: var(--text);
+  font: inherit;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.phrase-change > textarea:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 0;
+}
+
+.phrase-sure > p {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-size: 13.5px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.phrase-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.phrase-row > b {
+  margin-right: auto;
+  font-size: 13px;
+}
+
+.popover-item.phrases-keep {
+  margin-top: 6px;
+  border: 1.5px dashed color-mix(in srgb, var(--outline) 40%, transparent);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.popover-item.phrases-keep:disabled {
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.phrases > .popover-note {
+  flex: none;
+}
+
+.popover-note.phrases-failed {
+  color: var(--reject-ink);
+  font-weight: 700;
+}

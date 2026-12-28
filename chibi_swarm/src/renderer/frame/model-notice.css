@@ -1,0 +1,75 @@
+/* A new model is there (model-notice.tsx): a small card at the room's bottom left. */
+.model-notice {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  max-width: min(340px, calc(100% - 24px));
+  border: var(--outline-w) solid var(--outline);
+  border-radius: var(--radius-card);
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--vendor) 60%, var(--outline)), 0 8px 20px rgba(15, 16, 30, 0.3);
+  background: var(--bg-card);
+  color: var(--text);
+  font-family: var(--font-ui);
+}
+
+[data-effects="on"] .model-notice { animation: notice-in 420ms cubic-bezier(0.34, 1.5, 0.64, 1); }
+@keyframes notice-in {
+  from { opacity: 0; transform: translateY(26px) scale(0.92); }
+}
+
+.model-notice-go {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 8px 4px 8px 10px;
+  border: 0;
+  border-radius: calc(var(--radius-card) - 3px);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: left;
+  cursor: pointer;
+}
+
+.model-notice-go > .head-picture { --head: 42px; }
+
+.model-notice-go strong {
+  margin: 0 2px;
+  color: color-mix(in srgb, var(--focus) 82%, #000000);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.model-notice-go:hover strong { filter: brightness(1.25); }
+
+.model-notice-close {
+  flex: none;
+  align-self: flex-start;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin: 4px 4px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.model-notice-close:hover { background: var(--bg-card-alt); }
+.model-notice-close > svg { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+
+.model-notice button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -2px;
+}

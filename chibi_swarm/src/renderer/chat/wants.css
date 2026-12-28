@@ -1,0 +1,94 @@
+/* What a card of the chat asks for, and the form for its questions (wants.tsx). Every colour is the theme's. */
+.wants-line {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+
+.wants-warning,
+.wants .file-outside {
+  color: var(--reject-ink);
+  font-weight: 700;
+}
+
+.wants-files {
+  padding-left: 9px;
+  list-style: none;
+}
+
+/* The command or the address, whole: it wraps, and scrolls when it is long. */
+.wants-box {
+  box-sizing: border-box;
+  max-height: 120px;
+  margin: 6px 0 0;
+  padding: 6px 9px;
+  overflow: auto;
+  border: 1.5px solid var(--disabled-border);
+  border-radius: 8px;
+  background: var(--bg-card-alt);
+  color: var(--text);
+  font: 12.5px/1.5 Consolas, var(--font-body);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* So few files that all of them are seen before the answer. */
+.wants-box.wants-whole {
+  max-height: none;
+}
+
+.question {
+  min-width: 0;
+  margin: 6px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.question-text {
+  padding: 0;
+  font-weight: 700;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.question-choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 2px 6px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.question-choice:hover {
+  background: var(--bg-card-alt);
+}
+
+.question-choice > input {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--confirm);
+}
+
+.question-field {
+  box-sizing: border-box;
+  width: 100%;
+  height: 34px;
+  margin-top: 4px;
+  padding: 0 10px;
+  border: 1.5px solid var(--outline);
+  border-radius: 9px;
+  background: var(--bg-card);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
+
+.wants-box:focus-visible,
+.question-field:focus-visible,
+.question-choice:has(:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: -1px;
+}

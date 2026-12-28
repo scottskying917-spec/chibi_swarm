@@ -1,0 +1,254 @@
+/* The button that calls a meeting, beside the room's menu, and its card (meeting.tsx). */
+.meeting-button {
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* The sign keeps its own thinner line beside the menu's. */
+.office-menu > .talk-sign {
+  stroke-width: 1.9;
+}
+
+.popover.meeting {
+  width: 426px;
+  max-width: calc(100vw - 16px);
+  padding: 16px;
+  border-radius: 18px;
+}
+
+.meeting > :is(h2, p) {
+  margin: 0;
+}
+
+.meeting > h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+}
+
+.meeting > .meeting-lead {
+  margin: 2px 0 10px;
+  color: var(--text-muted);
+  font-size: 13.5px;
+}
+
+.meeting-field,
+.meeting > .meeting-label {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.meeting-field > textarea {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: 74px;
+  margin-top: 5px;
+  padding: 9px 12px;
+  resize: none;
+  field-sizing: content;
+  max-height: 200px;
+  border: 1.5px solid var(--outline);
+  border-radius: 12px;
+  background: var(--bg-card);
+  color: var(--text);
+  font: 400 14px/1.55 var(--font-ui);
+}
+
+.meeting-field > textarea:focus-visible,
+.meeting-one:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.meeting > .meeting-label {
+  margin-top: 10px;
+}
+
+.meeting-label > small {
+  margin-left: 8px;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 400;
+}
+
+.meeting-who {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  margin-top: 5px;
+}
+
+.meeting-one {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 7px 2px 5px;
+  border: 1.5px solid var(--vendor);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--vendor) 8%, var(--bg-card));
+  color: var(--text);
+  font: 700 12.5px/1.4 var(--font-ui);
+  text-align: center;
+}
+
+.meeting-one > .head-picture {
+  --head: 28px;
+}
+
+.meeting-one > small {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+button.meeting-one {
+  cursor: pointer;
+}
+
+button.meeting-one:disabled {
+  cursor: default;
+}
+
+/* Left out: told by the tick that is gone and by the dashed edge, not by its colour alone. */
+.meeting-one[aria-pressed="false"] {
+  border-color: var(--disabled-border);
+  border-style: dashed;
+  background: var(--bg-card);
+}
+
+.meeting-one[aria-pressed="false"] > .head-picture {
+  opacity: 0.6;
+}
+
+.meeting-one[data-absent] {
+  color: var(--text-muted);
+}
+
+.meeting-one[data-absent] > .head-picture {
+  filter: grayscale(1);
+}
+
+/* The two ways to hold it, side by side: what each is, and what it takes. */
+.meeting-ways {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 5px 0 8px;
+}
+
+.meeting-way {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 11px 9px;
+  border: 1.5px solid var(--disabled-border);
+  border-radius: 12px;
+  background: var(--bg-card);
+  color: var(--text);
+  font: 400 12.5px/1.5 var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+}
+
+.meeting-way > b {
+  font-size: 14px;
+}
+
+.meeting-way > small {
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.meeting-way[aria-checked="true"] {
+  border-color: var(--confirm);
+  background: color-mix(in srgb, var(--confirm) 7%, var(--bg-card));
+  box-shadow: inset 0 0 0 1px var(--confirm);
+}
+
+.meeting-way:disabled {
+  cursor: default;
+}
+
+.meeting-way:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.meeting-refused {
+  margin-top: 10px;
+  color: var(--reject-ink);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.meeting-go {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.meeting-go > span {
+  color: var(--text-muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.meeting-go > .btn {
+  flex: none;
+  min-height: 40px;
+  margin-left: auto;
+  padding: 0 20px;
+  font-size: 15px;
+}
+
+/* Why there can be no meeting, in place of the field. */
+.meeting > .meeting-not {
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+
+.meeting-why {
+  margin: 6px 0 0;
+  padding-left: 21px;
+  color: var(--text-muted);
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+
+.meeting > .btn {
+  align-self: flex-start;
+  margin-top: 12px;
+}
+
+/* What is talked about: a question of one's own over the whole width, and under it the two that are about the team. */
+.meeting-topics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.meeting-topics > :first-child {
+  grid-column: 1 / -1;
+}
+
+.meeting-topics > .setting-choice {
+  min-height: 36px;
+  font-size: 13.5px;
+}
+
+/* What they will be told of, before the person asks them. */
+.meeting > .meeting-seen {
+  margin-bottom: 9px;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.55;
+}

@@ -1,0 +1,97 @@
+/* The menu's button at the room's top right corner (office-menu.tsx), in the colours of the line beside them. */
+.office-menu {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 34px;
+  height: 30px;
+  padding: 0 8px;
+  border: 1.5px solid var(--outline);
+  border-radius: 10px;
+  box-shadow: 0 2px 0 rgba(15, 16, 30, 0.35);
+  background: color-mix(in srgb, var(--bg-card) 95%, transparent);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--summary-size);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.frame-room-view[data-dark="true"] .office-menu {
+  border-color: color-mix(in srgb, var(--text-muted-frame) 60%, var(--bg-frame));
+  background: color-mix(in srgb, var(--bg-frame) 90%, transparent);
+  color: var(--text-on-frame);
+}
+
+[data-theme="v2"] .frame-room-view[data-dark="true"] .office-menu {
+  border-color: var(--text-muted);
+  background: color-mix(in srgb, var(--text) 90%, transparent);
+  color: var(--bg-card);
+}
+
+.office-menu:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.1);
+}
+
+.office-menu:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 rgba(15, 16, 30, 0.35);
+}
+
+.office-menu:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.office-menu > svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.3;
+  stroke-linecap: round;
+}
+
+/* The last line of the menu: which version this is. */
+.popover-version {
+  margin: 6px 10px 3px;
+  padding-top: 6px;
+  border-top: 1.5px solid color-mix(in srgb, var(--outline) 18%, transparent);
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+/* Four little tiles in the colours of the four: a list is what the conversations on the other side are. */
+.office-menu > .office-menu-sign {
+  stroke: none;
+}
+
+.office-menu-sign > rect {
+  fill: var(--vendor);
+}
+
+.office-menu > .office-menu-star {
+  position: absolute;
+  top: -6px;
+  right: -5px;
+  fill: #FFB636;
+  stroke: #3A2710;
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+  animation: tab-breathe 1800ms ease-in-out infinite;
+  transform-origin: center;
+}
+
+[data-effects="off"] .office-menu-star {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .office-menu,
+  .office-menu:hover,
+  .office-menu:active { transform: none; }
+  .office-menu > .office-menu-star { animation: none; }
+}

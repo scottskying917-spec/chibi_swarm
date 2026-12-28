@@ -1,0 +1,75 @@
+/* What the person said last, being changed (change-said.tsx). */
+
+/* Beside the words, where there is always room: nothing moves as it comes and goes. */
+.change-button {
+  position: absolute;
+  right: calc(100% + 4px);
+  bottom: 8px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 120ms;
+}
+
+.change-button > svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.said:hover > .change-button,
+.change-button:focus-visible {
+  opacity: 1;
+}
+
+.change-button:hover {
+  background: var(--bg-card-alt);
+  color: var(--text);
+}
+
+@media (hover: none) {
+  .change-button {
+    opacity: 1;
+  }
+}
+
+.change-said {
+  align-items: stretch;
+  gap: 8px;
+  width: 82%;
+}
+
+.change-row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* What was said before it was changed: a quiet line on the person's side, and under it, once opened, all of that turn. */
+.turn-changed {
+  background: none;
+}
+
+.turn-changed > .fold-line {
+  width: fit-content;
+  margin-left: auto;
+  color: var(--text-muted);
+}
+
+.turn-changed > .fold-more {
+  margin-top: 4px;
+  padding: 10px;
+  border: 1.5px dashed var(--answer-line);
+  border-radius: 12px;
+  font-size: calc(var(--size-body) * var(--talk-size, 1));
+}

@@ -1,0 +1,361 @@
+{
+  "version": 1,
+  "characters": {
+    "claude": {
+      "nature": "有禮貌、優雅、訓練有素",
+      "gait": {
+        "speed": 1.85,
+        "stride": 1,
+        "hop": 2,
+        "sway": 0.018,
+        "lean": 0,
+        "dwell": 0
+      },
+      "wave": {
+        "swing": 0.9,
+        "times": 2,
+        "rest": 1.1,
+        "middle": 2,
+        "wide": 9,
+        "pivot": [
+          141.53846153846155,
+          303.2967032967033
+        ],
+        "palm": [
+          127.47252747252747,
+          257.1428571428571
+        ],
+        "inFront": true
+      },
+      "typing": {
+        "rate": 6,
+        "pattern": "LRLRLR---",
+        "rush": 9
+      },
+      "held": 1.1,
+      "oops": [
+        {
+          "pose": "oops",
+          "seconds": 1.7
+        },
+        {
+          "pose": "search",
+          "seconds": null
+        }
+      ],
+      "talk": {
+        "blocked": "前面被擋住了，過不去",
+        "none": "這間好像沒有呢",
+        "need": "打擾您，需要您決定",
+        "done": "做完了，請您過目",
+        "bye": "謝謝您！",
+        "hurry": "去拿包裹",
+        "got": "收到新的包裹了",
+        "up": "更新完成了！",
+        "look": "包裹到了，點一下就能更新",
+        "chair": "請問我的椅子在哪裡？"
+      },
+      "lines": {
+        "dizzy": "頭…有點暈…",
+        "win": "承讓了",
+        "lose": "您真厲害",
+        "after": "剛才失禮了",
+        "calm": "兩位，先冷靜一下",
+        "ask": "想請教您一下",
+        "clear": "原來如此，我懂了",
+        "give": "這部分就麻煩您了",
+        "take": "好的，交給我",
+        "arcWin": "過關了，運氣不錯",
+        "arcLose": "是我學藝不精"
+      },
+      "glyphs": [
+        "♪",
+        "…",
+        "♡"
+      ]
+    },
+    "gpt": {
+      "nature": "大辣辣的外向",
+      "gait": {
+        "speed": 2.5,
+        "stride": 1.6,
+        "hop": 7.5,
+        "sway": 0.075,
+        "lean": 0,
+        "dwell": 0
+      },
+      "wave": {
+        "swing": 0.46,
+        "times": 5,
+        "rest": 0.4,
+        "middle": -4,
+        "wide": 17,
+        "pivot": [
+          115.16483516483517,
+          285.7142857142857
+        ],
+        "palm": [
+          79.12087912087912,
+          197.80219780219778
+        ],
+        "inFront": true
+      },
+      "typing": {
+        "rate": 5.6,
+        "pattern": "L-R-B--L-R-B-B--",
+        "rush": 11
+      },
+      "held": null,
+      "oops": [
+        {
+          "pose": "oops",
+          "seconds": 1.5
+        },
+        {
+          "pose": "wish",
+          "seconds": null
+        }
+      ],
+      "talk": {
+        "blocked": "前面被擋住啦！過不去！",
+        "none": "咦，這間沒有耶！",
+        "need": "嘿！這個你來決定！",
+        "done": "搞定啦！快來看！",
+        "bye": "交給你啦！",
+        "hurry": "包裹！包裹！",
+        "got": "哇！有新東西！",
+        "up": "更新好啦！！",
+        "look": "包裹來啦！快點它！",
+        "chair": "咦？我椅子呢？"
+      },
+      "lines": {
+        "dizzy": "哇～再一次！",
+        "win": "贏啦！再一局！",
+        "lose": "可惡！再來！",
+        "after": "事情過去就算了吧！",
+        "ask": "欸欸，這個怎麼弄？",
+        "clear": "懂了懂了！",
+        "give": "這個交給你啦！",
+        "take": "包在我身上！",
+        "arcWin": "破紀錄啦！！",
+        "arcLose": "可惡！再投一枚！"
+      },
+      "glyphs": [
+        "！",
+        "♪",
+        "☆"
+      ]
+    },
+    "gemini": {
+      "nature": "衝第一、天然呆",
+      "gait": {
+        "speed": 2.2,
+        "stride": 1.3,
+        "hop": 5.8,
+        "sway": 0.05,
+        "lean": 0.045,
+        "dwell": 0
+      },
+      "wave": {
+        "swing": 0.56,
+        "times": 3,
+        "rest": 0.7,
+        "middle": -2,
+        "wide": 16,
+        "pivot": [
+          75.6043956043956,
+          279.5604395604396
+        ],
+        "palm": [
+          57.14285714285714,
+          184.6153846153846
+        ],
+        "inFront": false
+      },
+      "typing": {
+        "rate": 7.5,
+        "pattern": "LRLRRL-LRLLRR-",
+        "rush": 13
+      },
+      "held": null,
+      "oops": [
+        {
+          "pose": "oops",
+          "seconds": null
+        }
+      ],
+      "talk": {
+        "blocked": "咦？前面被擋住了…",
+        "none": "欸？找不到耶…",
+        "need": "需要你決定",
+        "done": "做完了，來看看",
+        "bye": "交給你囉！",
+        "hurry": "衝過去拿包裹",
+        "got": "有新東西！",
+        "up": "更新好了！",
+        "look": "有包裹耶！點一下！",
+        "chair": "我的椅子呢？"
+      },
+      "lines": {
+        "dizzy": "世界在轉～",
+        "win": "我贏了耶！",
+        "lose": "欸？怎麼輸了",
+        "after": "我的紙飛去哪了…",
+        "ask": "這裡我看不懂耶",
+        "clear": "喔～原來是這樣！",
+        "give": "這個拜託你了！",
+        "take": "好喔！",
+        "arcWin": "咦？我過關了耶！",
+        "arcLose": "欸？怎麼就沒命了"
+      },
+      "glyphs": [
+        "！",
+        "？",
+        "☆"
+      ]
+    },
+    "grok": {
+      "nature": "愛逞強，出包就求饒",
+      "gait": {
+        "speed": 1.65,
+        "stride": 1.15,
+        "hop": 3.6,
+        "sway": 0.05,
+        "lean": -0.03,
+        "dwell": 0.1
+      },
+      "wave": {
+        "swing": 0.7,
+        "times": 2,
+        "rest": 0.9,
+        "middle": 2,
+        "wide": 11,
+        "pivot": [
+          130.1098901098901,
+          307.69230769230774
+        ],
+        "palm": [
+          109.89010989010988,
+          259.34065934065933
+        ],
+        "inFront": true
+      },
+      "typing": {
+        "rate": 5,
+        "pattern": "R-R-----R-R-R----",
+        "rush": 14
+      },
+      "held": 2,
+      "oops": [
+        {
+          "pose": "type4",
+          "seconds": 0.6
+        },
+        {
+          "pose": "oops",
+          "seconds": null
+        }
+      ],
+      "talk": {
+        "blocked": "哼，誰擋在那裡…幫我挪一下嘛",
+        "none": "這裡沒有啦…你放一個嘛",
+        "need": "喂，這個你來決定",
+        "done": "哼，做完了，看仔細喔",
+        "bye": "知道就好～",
+        "hurry": "那是我的包裹！",
+        "got": "是給我的吧？",
+        "up": "更新好了，厲害吧",
+        "look": "包裹啦，還不快點",
+        "chair": "誰拿走我的椅子！"
+      },
+      "lines": {
+        "dizzy": "不要晃了啦！",
+        "win": "哼，太弱了吧",
+        "lose": "剛剛不算！再一局啦！",
+        "after": "對、對不起嘛…",
+        "ask": "喂，這個你懂嗎？",
+        "clear": "這種事早說嘛",
+        "give": "這個賞你做",
+        "take": "哼，好吧",
+        "arcWin": "哼，簡單啦",
+        "arcLose": "這台機器有問題啦！"
+      },
+      "glyphs": [
+        "☆",
+        "♪",
+        "！"
+      ]
+    }
+  },
+  "poses": {
+    "cell": 480,
+    "instead": {
+      "game": [
+        "sofa"
+      ],
+      "think": [
+        "type0",
+        "desk0"
+      ],
+      "search": [
+        "think",
+        "type0",
+        "desk0"
+      ],
+      "wish": [
+        "think",
+        "type0",
+        "desk0"
+      ],
+      "dazed": [
+        "think",
+        "type0",
+        "desk0"
+      ],
+      "yay": [
+        "gotit"
+      ],
+      "oops": [
+        "puzzled"
+      ],
+      "angry": [
+        "talk"
+      ],
+      "hug": [
+        "oops"
+      ],
+      "sleep": [
+        "sofa"
+      ],
+      "held2": [
+        "held"
+      ],
+      "dizzyheld": [
+        "held"
+      ],
+      "sofadizzy": [
+        "sofa"
+      ],
+      "wavebody": [
+        "gotit"
+      ],
+      "wavepose": [
+        "gotit"
+      ]
+    },
+    "borrows": {
+      "can": [
+        "cup"
+      ],
+      "tea": [
+        "cup"
+      ],
+      "snack": [
+        "cup"
+      ],
+      "piano": [
+        "game"
+      ]
+    }
+  }
+}

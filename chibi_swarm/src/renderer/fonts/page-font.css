@@ -1,0 +1,23 @@
+/*
+ * The round type of the whole page but the board and the words over the heads: GenSenRounded2 TW (源泉圓體) 2.100, by
+ * But Ko, after Adobe's Source Han Sans, under the SIL Open Font License 1.1. The files are the two released .otf, each
+ * packed as WOFF2 with nothing in it changed (tools/pack-font.ts); the licence is beside them (GenSenRounded2TW-OFL.txt)
+ * and goes into the packaged app's resources/licenses (electron-builder.yml).
+ * Everything bold is of the one bold weight. The page asks for both as it opens (index.html), so that nothing is shown
+ * in another type first.
+ */
+@font-face {
+  font-family: "GenSenRounded2 TW";
+  src: url("./GenSenRounded2TW-R.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "GenSenRounded2 TW";
+  src: url("./GenSenRounded2TW-B.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: block;
+}

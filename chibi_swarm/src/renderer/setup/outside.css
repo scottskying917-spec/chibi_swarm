@@ -1,0 +1,206 @@
+/* Which of the four the office also sees at work in the person's own windows (outside.tsx): a cell under each one's card. */
+.outside {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1136px;
+}
+
+.outside > p {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 4px 7px;
+  color: var(--text-muted-frame);
+  font-size: 13.5px;
+}
+
+.outside > p > strong {
+  color: var(--text-on-frame);
+  font-size: 15.5px;
+  font-weight: 800;
+}
+
+.outside > ul {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.outside-cell {
+  box-sizing: border-box;
+  display: grid;
+  grid-template: 34px 1fr / 1fr auto;
+  align-items: center;
+  gap: 4px 8px;
+  min-height: 82px;
+  padding: 9px 12px 10px;
+  border: var(--outline-w) solid var(--outline);
+  border-left: 7px solid var(--vendor);
+  border-radius: 14px;
+  background: var(--bg-card);
+  color: var(--text);
+}
+
+.outside-cell > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.outside-cell strong {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.outside-cell > p {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  align-self: start;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.outside-cell > p[role="alert"] { color: var(--reject); }
+
+.outside-cell[data-state="missing"] { background: var(--bg-card-alt); }
+.outside-cell[data-state="missing"] > p { grid-row: 1 / -1; align-self: center; }
+
+.outside-chip {
+  padding: 0 9px;
+  border: 1.5px solid var(--outline);
+  border-radius: var(--radius-pill);
+  background: var(--bg-card-alt);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.outside-cell[data-state="on"] .outside-chip {
+  border-color: var(--confirm-edge);
+  background: color-mix(in srgb, var(--confirm) 16%, #FFFFFF);
+  color: var(--confirm-edge);
+}
+
+.outside-cell[data-state="old"] .outside-chip {
+  border-color: var(--pending);
+  background: var(--pending-soft);
+  color: var(--pending-text);
+}
+
+.outside-acts {
+  display: flex;
+  gap: 6px;
+}
+
+.setup[data-details] .outside { display: none; }
+
+/* With these under them the cards are as high as what is on them, so that all of it is in sight in the smallest window. */
+.setup-cards:has(+ .outside) > .setup-card { min-height: 366px; }
+
+/* What is asked before anything is written in a file of the person's. */
+.outside-over {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(20, 14, 30, 0.5);
+}
+
+.outside-card {
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  width: min(640px, 100%);
+  max-height: 100%;
+  padding: 20px 24px 20px 14px;
+  overflow-y: auto;
+  border: var(--outline-w) solid var(--outline);
+  border-radius: var(--radius-card);
+  box-shadow: 0 6px 0 color-mix(in srgb, var(--vendor) 60%, var(--outline)), 0 18px 40px rgba(0, 0, 0, 0.4);
+  background: radial-gradient(circle at 16% 88%, color-mix(in srgb, var(--vendor) 24%, var(--bg-card)), var(--bg-card) 42%);
+  color: var(--text);
+}
+
+[data-effects="on"] .outside-card { animation: outside-comes 200ms ease-out; }
+@keyframes outside-comes {
+  from { transform: translateY(14px) scale(0.98); opacity: 0; }
+}
+
+.outside-card > img {
+  flex: none;
+  width: 142px;
+  height: 178px;
+  object-fit: contain;
+  object-position: bottom;
+  pointer-events: none;
+}
+
+.outside-card > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.outside-card h2 {
+  margin: 0 0 10px;
+  font-size: 18.5px;
+  font-weight: 800;
+  text-wrap: balance;
+}
+
+.outside-card code {
+  display: block;
+  padding: 7px 11px;
+  overflow-wrap: anywhere;
+  border: 1.5px solid var(--outline);
+  border-radius: 9px;
+  background: var(--bg-card-alt);
+  font-size: 13px;
+}
+
+.outside-card ul {
+  display: grid;
+  gap: 5px;
+  margin: 11px 0 0;
+  padding-left: 19px;
+  font-size: 14px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.outside-card li::marker { color: var(--vendor); }
+
+.outside-card p {
+  margin: 10px 0 0;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.outside-then {
+  padding: 7px 11px;
+  border-radius: 9px;
+  background: var(--pending-soft);
+  color: var(--pending-text);
+  font-weight: 700;
+}
+
+.outside-card p[role="alert"] {
+  color: var(--reject);
+  font-weight: 700;
+}
+
+.outside-card-acts {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 14px;
+}

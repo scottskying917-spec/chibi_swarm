@@ -1,0 +1,411 @@
+/* A question talked over by several (discussion.tsx), on the chat's own light or dark ground. */
+.talk-card {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 14px 16px;
+  border: 1.5px solid var(--disabled-border);
+  border-radius: 16px;
+  background: var(--bg-card);
+  color: var(--text);
+  line-height: 1.6;
+}
+
+/* Inside an answer of the one who leads there is an edge already. */
+.answer > .talk-card {
+  padding: 11px 12px;
+}
+
+.talk-card > :is(h3, h4, p),
+.differ > p {
+  margin: 0;
+}
+
+.talk-card > :is(h3, h4),
+.talk-stopped {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-ui);
+  font-weight: 700;
+}
+
+.talk-card > h3 {
+  font-size: calc(16.5px * var(--talk-size, 1));
+}
+
+.talk-card > h4 {
+  margin: 13px 0 5px;
+  font-size: calc(14px * var(--talk-size, 1));
+}
+
+.talk-card > h4:first-child {
+  margin-top: 0;
+}
+
+.talk-card .talk-sign,
+.talk-stopped > .talk-sign {
+  flex: none;
+}
+
+.talk-stopped {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: calc(14px * var(--talk-size, 1));
+}
+
+.talk-card > .talk-topic {
+  margin-top: 4px;
+  font-size: calc(14px * var(--talk-size, 1));
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* How far it is: a line for each step, with a tick on what is done. */
+.talk-steps {
+  display: flex;
+  gap: 6px;
+  margin: 10px 0 4px;
+  padding: 0;
+  list-style: none;
+}
+
+.talk-steps > li {
+  flex: 1 1 0;
+  padding: 6px 6px 5px;
+  border-top: 4px solid var(--disabled-border);
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: calc(12.5px * var(--talk-size, 1));
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.talk-steps > [data-step="done"] {
+  border-color: var(--confirm);
+  color: var(--confirm-ink);
+}
+
+.talk-steps > [data-step="now"] {
+  border-color: var(--pending);
+  color: var(--text);
+}
+
+.talk-card > .talk-aside {
+  margin: 6px 0;
+  color: var(--text-muted);
+  font-size: calc(13px * var(--talk-size, 1));
+  line-height: 1.55;
+}
+
+/* One of those who speak. */
+.talker,
+.talker-opens > button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.talker {
+  box-sizing: border-box;
+  margin: 0 0 6px;
+  padding: 8px 11px;
+  border: 1.5px solid color-mix(in srgb, var(--vendor) 40%, var(--disabled-border));
+  border-left: 5px solid var(--vendor);
+  border-radius: 12px;
+  font-size: calc(14px * var(--talk-size, 1));
+}
+
+.talker:last-child {
+  margin-bottom: 0;
+}
+
+.talker .head-picture {
+  --head: 28px;
+}
+
+.talker b,
+.talker-seat {
+  flex: none;
+}
+
+.talker-seat {
+  max-width: 8em;
+  overflow: hidden;
+  font-size: calc(12.5px * var(--talk-size, 1));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.talker-says {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.talker-end {
+  flex: none;
+  margin-left: auto;
+  color: var(--text-muted);
+  font-size: calc(12.5px * var(--talk-size, 1));
+  font-variant-numeric: tabular-nums;
+}
+
+.talker[data-absent] {
+  border-color: var(--disabled-border);
+  color: var(--text-muted);
+}
+
+.talker[data-absent] > .head-picture {
+  filter: grayscale(1);
+}
+
+/* Why it is not there is read whole. */
+.talker[data-absent] > .talker-says {
+  white-space: normal;
+}
+
+.talker-opens {
+  display: block;
+  padding: 0;
+}
+
+.talker-opens > button {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 11px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.talker-opens > button:hover {
+  background: color-mix(in srgb, var(--vendor) 8%, transparent);
+}
+
+.talker-opens > button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.talker-opens > [aria-expanded="true"] > .fold-arrow {
+  transform: rotate(180deg);
+}
+
+.talker-more {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 2px 12px 10px;
+}
+
+.talker-round {
+  margin: 0 0 2px;
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: calc(12.5px * var(--talk-size, 1));
+  font-weight: 700;
+}
+
+/* What one says to the others, read whole. */
+.talker-spoke {
+  display: block;
+}
+
+.talker-who {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 4px;
+}
+
+/* The person's own word among theirs. */
+.talker-person {
+  align-items: baseline;
+  border: 1.5px solid color-mix(in srgb, var(--pending) 55%, var(--disabled-border));
+  border-left: 5px solid var(--pending);
+}
+
+.talker-person > p {
+  min-width: 0;
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.talk-put {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.talk-put > input {
+  box-sizing: border-box;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 7px 11px;
+  border: 1.5px solid var(--outline);
+  border-radius: 11px;
+  background: var(--bg-card);
+  color: var(--text);
+  font: 400 calc(14px * var(--talk-size, 1)) / 1.5 var(--font-ui);
+}
+
+.talk-put > input:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.talk-put > .btn {
+  flex: none;
+  padding: 0 14px;
+  font-size: calc(14px * var(--talk-size, 1));
+}
+
+.talk-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.talk-acts > .btn {
+  padding: 0 14px;
+  font-size: calc(14px * var(--talk-size, 1));
+}
+
+/* What it came to. */
+.talk-card > .talk-advice {
+  margin-top: 5px;
+  font-size: calc(14.5px * var(--talk-size, 1));
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.talk-card > ul {
+  margin: 0;
+  padding-left: 21px;
+  font-size: calc(14.5px * var(--talk-size, 1));
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.talk-tag {
+  padding: 0 8px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-card-alt);
+  color: var(--text-muted);
+  font-size: calc(12.5px * var(--talk-size, 1));
+}
+
+.differ + .differ {
+  margin-top: 12px;
+}
+
+.differ > p {
+  margin-bottom: 5px;
+  font-size: calc(14px * var(--talk-size, 1));
+  overflow-wrap: anywhere;
+}
+
+/* Side by side as long as each has room to be read, else one under another. */
+.ways {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+  gap: 9px;
+}
+
+.way {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1.5px solid var(--disabled-border);
+  border-radius: 13px;
+  font-size: calc(13.5px * var(--talk-size, 1));
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.way > b {
+  font-size: calc(15px * var(--talk-size, 1));
+}
+
+.way[data-best],
+.way[data-chosen] {
+  border-color: var(--confirm);
+}
+
+.way[data-best] {
+  background: color-mix(in srgb, var(--confirm) 7%, var(--bg-card));
+}
+
+label.way {
+  cursor: pointer;
+}
+
+label.way > b {
+  padding-right: 26px;
+}
+
+.way > input {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--confirm);
+}
+
+label.way:has(:checked) {
+  border-color: var(--confirm);
+  box-shadow: inset 0 0 0 1.5px var(--confirm);
+}
+
+label.way:has(:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.way-who {
+  display: inline-flex;
+}
+
+.way-who > .head-picture {
+  --head: 28px;
+}
+
+.way-who > .head-picture + .head-picture {
+  margin-left: -13px;
+}
+
+/* A second line of the same thing stands under its words, not under its sign. */
+.way-line {
+  padding-left: 1.4em;
+  text-indent: -1.4em;
+}
+
+.way > .btn {
+  margin-top: auto;
+  padding: 4px 10px;
+  font-size: calc(14px * var(--talk-size, 1));
+}
+
+.way-chosen {
+  margin-top: auto;
+  color: var(--confirm-ink);
+  font-weight: 700;
+}
+
+.talk-chosen {
+  margin-top: 12px;
+}

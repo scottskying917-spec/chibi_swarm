@@ -1,0 +1,80 @@
+/* What a board is wanted for (wish-form.tsx), in the board's drawer and in the card of a meeting. */
+.wish {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-family: var(--font-ui);
+}
+
+.wish-label {
+  margin: 5px 0 0;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.wish-label:first-child {
+  margin-top: 0;
+}
+
+.wish-label > small {
+  margin-left: 8px;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 400;
+}
+
+.wish-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.wish-chip {
+  min-height: 32px;
+  padding: 2px 13px;
+  border: 1.5px solid color-mix(in srgb, var(--outline) 35%, transparent);
+  border-radius: var(--radius-pill);
+  background: var(--bg-card);
+  color: var(--text);
+  font: 500 13.5px/1.4 var(--font-ui);
+  cursor: pointer;
+}
+
+.wish-chip:hover:not(:disabled, [aria-checked="true"]) {
+  background: var(--bg-card-alt);
+}
+
+.wish-chip[aria-checked="true"] {
+  border-color: var(--confirm-edge);
+  background: var(--confirm);
+  color: var(--confirm-text);
+  font-weight: 700;
+}
+
+.wish-chip:disabled {
+  cursor: default;
+}
+
+.wish-field {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 11px;
+  resize: none;
+  field-sizing: content;
+  max-height: 160px;
+  border: 1.5px solid var(--outline);
+  border-radius: 12px;
+  background: var(--bg-card);
+  color: var(--text);
+  font: 400 14px/1.55 var(--font-ui);
+}
+
+textarea.wish-field {
+  min-height: 62px;
+}
+
+.wish-chip:focus-visible,
+.wish-field:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}

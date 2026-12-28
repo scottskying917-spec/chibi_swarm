@@ -1,0 +1,95 @@
+/*
+ * The light over a change of project (sweep.tsx), and what the bar's scenery does under it: the old scenery sinks
+ * away, and once the new room is there its scenery grows from the bar's foot, the farthest layer first. The colours
+ * are the new room's (bar-scene.css). 680 ms, with 40 more for the last layer to come to rest.
+ */
+.sweep {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sweep-band {
+  /* How far to the side it begins and ends: wholly out of the window at its slant, so that it neither starts nor stops in sight. */
+  --aside: calc(52vw + 70vh + max(248px, 20vw));
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(420px, 34vw);
+  height: 260vmax;
+  margin: -130vmax 0 0 calc(max(420px, 34vw) / -2);
+  background: linear-gradient(90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--sweep-a) 40%, transparent) 26%,
+    var(--sweep-core) 48%,
+    var(--sweep-core) 54%,
+    color-mix(in srgb, var(--sweep-b) 45%, transparent) 74%,
+    transparent 100%);
+  animation: sweep-over 680ms cubic-bezier(0.25, 0.4, 0.5, 0.75) both;
+  will-change: transform;
+}
+
+@keyframes sweep-over {
+  from { transform: translate3d(var(--aside), -62vh, 0) rotate(32deg); }
+  to { transform: translate3d(calc(-1 * var(--aside)), 62vh, 0) rotate(32deg); }
+}
+
+.sweep[data-room="gaming"] > .sweep-band::after,
+.sweep[data-room="loft"] > .sweep-band::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.sweep[data-room="gaming"] > .sweep-band::after {
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.12) 0 2px, transparent 2px 26px);
+  mask-image: linear-gradient(90deg, transparent, #000 50%, transparent);
+}
+.sweep[data-room="loft"] > .sweep-band::after {
+  background: linear-gradient(90deg, transparent 70%, rgba(255, 244, 214, 0.75) 78%, transparent 86%);
+}
+
+.sweep-rider {
+  position: absolute;
+  top: calc(50% + var(--along));
+  left: calc(50% + var(--across));
+  width: var(--size);
+  height: var(--size);
+  overflow: visible;
+  animation: sweep-ride 640ms ease-out both;
+}
+
+@keyframes sweep-ride {
+  from { opacity: 0; transform: rotate(-32deg) scale(0.4); }
+  35% { opacity: 1; }
+  to { opacity: 0.2; transform: rotate(60deg) scale(1.1); }
+}
+
+/* The bar's scenery under the light. */
+.frame[data-change="out"] .bar-scene > g {
+  animation: scene-sink 150ms ease-in 90ms both;
+}
+
+@keyframes scene-sink {
+  to { transform: translateY(16px); opacity: 0; }
+}
+
+.frame[data-change="in"] .bar-scene > g {
+  animation: scene-grow 300ms cubic-bezier(0.22, 1.25, 0.36, 1) both;
+}
+.frame[data-change="in"] .bar-scene > .scene-back { animation-delay: 60ms; }
+.frame[data-change="in"] .bar-scene > .scene-middle { animation-delay: 130ms; }
+.frame[data-change="in"] .bar-scene > .scene-moving,
+.frame[data-change="in"] .bar-scene > .scene-front { animation-delay: 200ms; }
+
+@keyframes scene-grow {
+  from { transform: translateY(22px); opacity: 0; }
+}
+
+.frame[data-change] .frame-bar,
+.frame[data-change],
+.frame[data-change] .frame-room,
+.frame[data-change] .bar-chip {
+  transition: background-color 260ms ease-out, color 260ms ease-out, border-color 260ms ease-out;
+}

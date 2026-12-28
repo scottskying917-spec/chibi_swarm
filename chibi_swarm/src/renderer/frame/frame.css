@@ -1,0 +1,669 @@
+/*
+ * The frame around the room (office-frame.tsx, top-bar.tsx, room-toolbar.tsx) and the buttons every part of the app
+ * shares. Every colour comes from theme.css; the sizes are the designer's for a window of 1280 and, from 1600 pixels
+ * of width on, the larger ones.
+ */
+.frame {
+  --bar-height: 52px;
+  --frame-gap: 12px;
+  --card-pad: 14px;
+  --head-toolbar: 28px;
+  --head-card: 36px;
+  --tools-row: 50px;
+  --tools-btn: 30px;
+  --plate-height: 38px;
+  --plate-name: 12px;
+  --plate-words: 11px;
+  --summary-size: 12px;
+
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg-frame);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: var(--size-body);
+}
+
+/* Japanese has no spaces to break a line at: it is broken between phrases then, not in the middle of a word. */
+:lang(ja) > body .frame {
+  word-break: auto-phrase;
+}
+
+@media (min-width: 1600px) {
+  .frame {
+    --bar-height: 56px;
+    --frame-gap: 16px;
+    --card-pad: 18px;
+    --head-toolbar: 34px;
+    --head-card: 42px;
+    --tools-row: 56px;
+    --tools-btn: 34px;
+    --plate-height: 44px;
+    --plate-name: 13px;
+    --plate-words: 12px;
+    --summary-size: 13px;
+  }
+}
+
+.frame-bar {
+  flex: none;
+  box-sizing: border-box;
+  height: var(--bar-height);
+  padding: 0 var(--frame-gap);
+  border-bottom: var(--outline-w) solid var(--outline);
+  position: relative;
+  overflow: hidden;
+  /* The colour is what the window's own buttons go by (window-colour.ts); the sky is painted over it. */
+  background: var(--bar-sky) var(--scene-sky);
+}
+
+/* The two cards and the divider between them. Their widths are set by office-frame.tsx; the frame never scrolls. */
+.frame-main {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+
+.frame-side {
+  box-sizing: border-box;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: var(--outline-w) solid var(--outline);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.frame-room {
+  gap: 8px;
+  padding: 8px;
+  background: var(--bg-bar);
+}
+
+.frame-room-view {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--radius-btn);
+  background: var(--bg-frame);
+}
+
+.frame-room-tools {
+  flex: none;
+}
+
+.frame-chat {
+  position: relative;
+  background: var(--bg-card);
+}
+
+.frame-divider {
+  flex: none;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 12px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.frame-divider::before {
+  content: "";
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
+  border-radius: var(--radius-pill);
+  background: var(--text-muted-frame);
+  opacity: 0.35;
+}
+
+.frame-divider:hover::before,
+.frame-divider:focus-visible::before {
+  background: var(--focus);
+  opacity: 1;
+}
+
+.frame-divider:focus-visible {
+  outline: none;
+}
+
+.frame-divider-fixed {
+  cursor: default;
+}
+
+.frame-divider-fixed::before {
+  display: none;
+}
+
+.btn.frame-fold {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 22px;
+  min-height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+
+/* The folded chat: one button the height of the card, 「聊天」 written upright, and how many things wait. */
+.frame-strip {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--space) * 2);
+  padding: var(--card-pad) 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--size-body);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.frame-strip:hover {
+  background: var(--bg-card-alt);
+}
+
+.frame-strip:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -5px;
+}
+
+.frame-strip-words {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  letter-spacing: 4px;
+}
+
+.frame-strip-badge {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border: var(--outline-w) solid var(--outline);
+  border-radius: var(--radius-pill);
+  background: var(--pending);
+  color: var(--pending-text);
+  font-size: var(--size-small);
+}
+
+/* The shared buttons. */
+.btn {
+  box-sizing: border-box;
+  min-height: 36px;
+  padding: 0 calc(var(--space) * 4);
+  border: var(--outline-w) solid var(--outline);
+  border-radius: var(--radius-btn);
+  box-shadow: var(--shadow-btn);
+  background: var(--bg-card);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--size-body);
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 80ms ease-out, box-shadow 80ms ease-out;
+}
+
+.btn svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.btn:hover:not(:disabled) {
+  filter: brightness(0.94);
+}
+
+.frame-chat[data-dark] .btn:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+
+.btn:active:not(:disabled),
+.btn[aria-pressed="true"]:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--outline);
+}
+
+.btn:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.btn:disabled {
+  border-color: var(--disabled-border);
+  box-shadow: none;
+  background: var(--disabled-bg);
+  color: var(--disabled-text);
+  cursor: not-allowed;
+}
+
+.btn-confirm {
+  background: var(--confirm);
+  color: var(--confirm-text);
+}
+
+.btn-confirm:hover:not(:disabled) {
+  filter: none;
+  background: var(--confirm-hover);
+}
+
+.btn-reject {
+  background: var(--reject);
+  color: var(--reject-text);
+}
+
+.btn-reject:hover:not(:disabled) {
+  filter: none;
+  background: var(--reject-hover);
+}
+
+.btn-plain {
+  background: var(--bg-card-alt);
+}
+
+.btn-frame {
+  background: var(--bg-bar);
+  color: var(--text-on-frame);
+}
+
+/* On: what it opens is open. Its colours change places, so that it is told from off by more than its two points' drop. */
+.btn-frame[aria-pressed="true"]:not(:disabled) {
+  background: var(--text-on-frame);
+  color: var(--bg-frame);
+}
+
+.btn-icon {
+  width: 36px;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+}
+
+/* Each tool's colour, for whatever names it. */
+.vendor-claude { --vendor: var(--vendor-claude); }
+.vendor-gpt { --vendor: var(--vendor-gpt); }
+.vendor-gemini { --vendor: var(--vendor-gemini); }
+.vendor-grok { --vendor: var(--vendor-grok); }
+
+/* The top bar, over its scenery. */
+.bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--space) * 2);
+  height: 100%;
+  font-family: var(--font-ui);
+  color: var(--tab-on-text);
+}
+
+/* What can be pressed at the bar's far end: a small pill of the room's own dark or light, so that it reads on any sky. */
+.bar-chip {
+  flex: none;
+  box-sizing: border-box;
+  display: inline-grid;
+  place-items: center;
+  height: 32px;
+  padding: 0 14px;
+  border: 1.5px solid color-mix(in srgb, var(--bar-sign) 34%, transparent);
+  border-radius: var(--radius-pill);
+  background: var(--bar-chip);
+  color: var(--bar-sign);
+  font-family: var(--font-ui);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bar-chip:hover {
+  border-color: color-mix(in srgb, var(--bar-sign) 70%, transparent);
+}
+
+/* On: what it opens is open. */
+.bar-chip[aria-pressed="true"],
+.bar-chip[aria-expanded="true"] {
+  border-color: var(--bar-sign);
+  background: var(--bar-sign);
+  color: var(--bar-sky);
+}
+
+.bar-chip:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.bar-gear {
+  width: 32px;
+  padding: 0;
+}
+
+.bar-chip svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.3;
+  stroke-linecap: round;
+}
+
+/*
+ * The row under the room. It is a container by its width, so that the plates can drop their words when the room is
+ * dragged narrow; its height is its own and does not follow what is in it.
+ */
+.room-tools {
+  container: room-tools / inline-size;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--space) * 1.5);
+  box-sizing: border-box;
+  height: var(--tools-row);
+  min-width: 0;
+  color: var(--text-on-frame);
+  font-family: var(--font-ui);
+  white-space: nowrap;
+}
+
+.room-tools .btn-icon {
+  flex: none;
+  width: var(--tools-btn);
+  height: var(--tools-btn);
+  min-height: var(--tools-btn);
+}
+
+.room-tools-rule {
+  flex: none;
+  align-self: stretch;
+  width: 2px;
+  margin: 8px var(--space);
+  border-radius: var(--radius-pill);
+  background: var(--text-muted-frame);
+  opacity: 0.35;
+}
+
+/* The four plates share the rest of the row, each at most 235 pixels wide. */
+.room-plates {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: var(--space);
+}
+
+/* A plate at rest is a box a little lighter than the row; hovered, a step lighter again. */
+.room-plate {
+  --plate-bg: color-mix(in srgb, var(--bg-card) 4%, var(--bg-bar));
+  --plate-hover: color-mix(in srgb, var(--bg-card) 9%, var(--bg-bar));
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 235px;
+  box-sizing: border-box;
+  height: var(--plate-height);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 6px;
+  border: 1.5px solid color-mix(in srgb, var(--text-muted-frame) 30%, var(--bg-bar));
+  border-radius: var(--radius-btn);
+  background: var(--plate-bg);
+  color: var(--text-on-frame);
+  font-family: var(--font-ui);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+[data-theme="v2"] .room-plate {
+  --plate-bg: color-mix(in srgb, var(--bg-card) 42%, var(--bg-bar));
+  --plate-hover: color-mix(in srgb, var(--bg-card) 62%, var(--bg-bar));
+}
+
+.room-plate:hover {
+  background: var(--plate-hover);
+}
+
+.room-plate:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Picked: an edge of 2.5 pixels in the character's colour (the border and a ring inside it) and a faint wash of it. */
+.room-plate[aria-checked="true"] {
+  border-color: var(--vendor);
+  box-shadow: inset 0 0 0 1px var(--vendor);
+  background: color-mix(in srgb, var(--vendor) 14%, var(--plate-bg));
+}
+
+.room-plate[aria-checked="true"]:hover {
+  background: color-mix(in srgb, var(--vendor) 14%, var(--plate-hover));
+}
+
+/* Failing: the edge in the reject colour, and dashed, so that it is told by more than its colour; still so when picked. */
+.room-plate[data-state="fail"] {
+  border-color: var(--reject);
+  border-style: dashed;
+}
+
+.room-plate-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.15;
+}
+
+.room-plate-name {
+  font-size: var(--plate-name);
+  font-weight: 700;
+}
+
+.room-plate-words {
+  font-size: var(--plate-words);
+  color: var(--text-muted-frame);
+}
+
+.room-plate[data-state="need"] .room-plate-words {
+  color: var(--pending);
+  font-weight: 700;
+}
+
+/* On the light plate of the second look the pending colour is too pale to read: the words are dark and bold, the badge says the rest. */
+[data-theme="v2"] .room-plate[data-state="need"] .room-plate-words {
+  color: var(--pending-text);
+}
+
+/* The badge at the top right corner of a plate that wants the person: 「!」 on the pending colour, a tick on the confirm colour. */
+.room-plate-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid var(--outline);
+  border-radius: 50%;
+}
+
+.room-plate-badge svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.room-plate[data-state="need"] .room-plate-badge {
+  background: var(--pending);
+  color: var(--pending-text);
+}
+
+.room-plate[data-state="done"] .room-plate-badge {
+  background: var(--confirm);
+  color: var(--confirm-text);
+}
+
+/*
+ * A narrow row: the name and the state's words go together, and the head and the badge stay. Nothing wraps or is cut:
+ * the step is where the longest text (four characters of the state, "Gemini" in bold) still has a few pixels to
+ * spare beside the head and what the music takes at the end of the row, at this size and at the larger one of a wide window. (The name alone would fit only a dozen
+ * pixels longer than the words: not worth a step of its own.)
+ */
+@container room-tools (width < 610px) {
+  .room-plate {
+    justify-content: center;
+  }
+
+  .room-plate-text {
+    display: none;
+  }
+}
+
+@media (min-width: 1600px) {
+  @container room-tools (width < 660px) {
+    .room-plate {
+      justify-content: center;
+    }
+
+    .room-plate-text {
+      display: none;
+    }
+  }
+}
+
+/*
+ * A head: the square at the top of the standing picture, 58 % of the picture's height wide, centred across and
+ * starting 3 % of the height from the top, scaled so that the square is the circle's diameter.
+ */
+.head-picture {
+  --head: var(--head-toolbar);
+  position: relative;
+  display: flex;
+  flex: none;
+  justify-content: center;
+  width: var(--head);
+  height: var(--head);
+  overflow: hidden;
+  border-radius: 50%;
+  background-color: var(--quota-ring-bg);
+}
+
+/* Whole, and cut off by the circle: one cut by itself (`object-fit`) is drawn with jagged lines again. */
+.head-picture > img {
+  flex: none;
+  height: calc(var(--head) / 0.58);
+  margin-top: calc(var(--head) * -0.03 / 0.58);
+  pointer-events: none;
+}
+
+/* The ring, over the picture. */
+.head-picture::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 3px var(--vendor);
+}
+
+.head-picture-card {
+  --head: var(--head-card);
+}
+
+/*
+ * The line over the room, in a capsule at its top right (the allowances are at its top left). Its ground is a layer of its own under the words, so that it
+ * can be see-through while the words are not; the pointer goes through it to the room.
+ */
+/* The room's top right corner: how the whole room stands, and the way to the board of who does what. */
+.room-corner {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  /* The faces of the allowances stand at the left. */
+  max-width: calc(100% - 92px);
+  pointer-events: none;
+}
+
+.room-corner > :is(button, .popover) {
+  pointer-events: auto;
+}
+
+/* An open menu is over the allowances, which are over the rest of the corner where the room is narrow. */
+.room-corner:has(> .popover) {
+  z-index: 3;
+}
+
+.room-summary {
+  --summary-bg: var(--bg-card);
+  --summary-text: var(--text);
+  --summary-edge: var(--outline);
+  --summary-alpha: 0.92;
+  position: relative;
+  z-index: 0;
+  box-sizing: border-box;
+  height: 26px;
+  min-width: 0;
+  margin: 0;
+  padding: 0 10px;
+  overflow: hidden;
+  border: 1.5px solid var(--summary-edge);
+  border-radius: var(--radius-pill);
+  color: var(--summary-text);
+  font-family: var(--font-ui);
+  font-size: var(--summary-size);
+  line-height: 23px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.room-summary::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--summary-bg);
+  opacity: var(--summary-alpha);
+}
+
+.frame-room-view[data-dark="true"] .room-summary {
+  --summary-bg: var(--bg-frame);
+  --summary-text: var(--text-on-frame);
+  --summary-edge: color-mix(in srgb, var(--text-muted-frame) 40%, var(--bg-frame));
+  --summary-alpha: 0.86;
+}
+
+[data-theme="v2"] .frame-room-view[data-dark="true"] .room-summary {
+  --summary-bg: var(--text);
+  --summary-text: var(--bg-card);
+  --summary-edge: var(--text-muted);
+}
+
+/* Under "reduce motion" nothing moves: a pressed button changes only its shadow. */
+@media (prefers-reduced-motion: reduce) {
+  .btn {
+    transition: none;
+  }
+
+  .btn:active:not(:disabled),
+  .btn[aria-pressed="true"]:not(:disabled) {
+    transform: none;
+  }
+}

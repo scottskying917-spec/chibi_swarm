@@ -1,0 +1,14 @@
+/*
+ * The round type of the words over the heads and of the board: jf open 粉圓 (jf open huninn) 2.1, by justfont, under the SIL Open
+ * Font License 1.1. The file is the one justfont released, unchanged; its licence is beside it
+ * (jf-openhuninn-OFL.txt) and goes into the packaged app's resources/licenses (electron-builder.yml).
+ * It has one weight: no bold is declared, and the tags and the board ask for no synthesized one; the bubbles'
+ * words, and what is bold on the board, are given a little more ink by a thin stroke (room-tags.css, board.css).
+ */
+@font-face {
+  font-family: "jf-openhuninn";
+  src: url("./jf-openhuninn-2.1.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}

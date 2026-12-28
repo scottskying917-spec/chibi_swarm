@@ -1,0 +1,511 @@
+/* Getting the four ready (setup-page.tsx), with what their programs say themselves (setup-drawer.tsx); and what is to be done next where a seat is given to one that is not (setup-acts.tsx). */
+.setup-ground {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.setup-body {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: 18px;
+  padding: 18px 24px 22px;
+  overflow-y: auto;
+  background: radial-gradient(circle, var(--board-dot) 1.6px, transparent 2px) 0 0 / 20px 20px;
+}
+
+.setup-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.setup-title > strong {
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.setup-title > span {
+  color: var(--text-muted-frame);
+  font-size: 14px;
+}
+
+.setup-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 272px));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.setup-card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 414px;
+  padding: 0 14px 14px;
+  overflow: hidden;
+  border: var(--outline-w) solid var(--outline);
+  border-radius: var(--radius-card);
+  box-shadow: 0 5px 0 color-mix(in srgb, var(--vendor) 60%, var(--outline));
+  background: var(--bg-card);
+  color: var(--text);
+  text-align: center;
+}
+
+/* The one the person came for from the board. */
+.setup-card[data-came-for] {
+  outline: 4px solid color-mix(in srgb, var(--vendor) 75%, #FFFFFF);
+  outline-offset: 3px;
+}
+
+/* The light the character stands in: its own colour, and grey while it sleeps. */
+.setup-stage {
+  position: relative;
+  align-self: stretch;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 176px;
+  margin: 0 -14px;
+  border-bottom: 2px solid color-mix(in srgb, var(--vendor) 45%, var(--bg-card));
+  background: radial-gradient(ellipse 62% 16% at 50% 92%, color-mix(in srgb, var(--vendor) 42%, transparent), transparent), radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--vendor) 26%, var(--bg-card)), color-mix(in srgb, var(--vendor) 9%, var(--bg-card)) 72%);
+}
+
+.setup-stage > img {
+  height: 160px;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: bottom;
+  pointer-events: none;
+}
+
+/* One in a look of the person's own: a single picture, rocked about its feet while the others wave. */
+.setup-stage > .waving-look {
+  transform-origin: 50% 100%;
+  animation: waving-look 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes waving-look {
+  from { transform: rotate(-3deg); }
+  to { transform: rotate(3deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .setup-stage > .waving-look { animation: none; }
+}
+
+/* One who waves (waving.tsx): its pictures are placed from the middle under its feet. */
+.waving {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 0;
+  height: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.waving[data-ready] {
+  visibility: visible;
+}
+
+.waving > img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  transform-origin: 0 0;
+}
+
+.waving[data-moves] > img {
+  will-change: transform;
+}
+
+.setup-card[data-step="missing"] > .setup-stage {
+  background: radial-gradient(ellipse 62% 16% at 50% 92%, rgba(60, 60, 80, 0.2), transparent), var(--bg-card-alt);
+}
+
+.setup-zzz {
+  position: absolute;
+  top: 14px;
+  right: 40px;
+  color: var(--text-muted);
+  font-size: 20px;
+  font-weight: 800;
+  transform: rotate(-8deg);
+}
+
+[data-effects="on"] .setup-zzz { animation: setup-doze 2600ms ease-in-out infinite; }
+@keyframes setup-doze {
+  0%, 100% { transform: translateY(3px) rotate(-8deg); opacity: 0.55; }
+  50% { transform: translateY(-4px) rotate(4deg); opacity: 1; }
+}
+
+.setup-card > h2 {
+  margin: 10px 0 6px;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.setup-chip {
+  margin: 0;
+  padding: 1px 14px;
+  border: 1.5px solid var(--pending);
+  border-radius: var(--radius-pill);
+  background: var(--pending-soft);
+  color: var(--pending-text);
+  font-size: 13.5px;
+  font-weight: 800;
+}
+
+.setup-card[data-step="ready"] > .setup-chip,
+.setup-card[data-step="unsure"] > .setup-chip {
+  border-color: var(--confirm-edge);
+  background: color-mix(in srgb, var(--confirm) 16%, #FFFFFF);
+  color: var(--confirm-edge);
+}
+
+.setup-account {
+  margin: 8px 0 0;
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.setup-sentence { display: inline-block; }
+
+.setup-words {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.setup-acts {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: stretch;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 10px;
+}
+
+.setup-acts > .btn {
+  align-self: stretch;
+}
+
+/* There is a newer one of its program: at the card's foot, below whatever else there is to do. */
+.setup-newer {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 10px;
+}
+
+.setup-acts + .setup-newer { margin-top: 0; }
+
+.setup-docs {
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 12.5px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.setup-docs:hover { color: var(--text); }
+
+.setup-docs:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.setup-on {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--text-muted-frame);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* Something goes on: its words come and go. */
+[data-effects="on"] [data-blinks] { animation: setup-blink 1100ms ease-in-out infinite; }
+@keyframes setup-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+/* The two things there are to do, and how each stands. */
+.setup-steps {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 800;
+  list-style: none;
+}
+
+.setup-steps > li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.setup-steps > li + li::before {
+  content: "";
+  width: 20px;
+  height: 2px;
+  margin-right: 1px;
+  background: var(--text-muted);
+  opacity: 0.5;
+}
+
+.setup-steps span {
+  display: grid;
+  box-sizing: border-box;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  font-size: 11px;
+  line-height: 1;
+}
+
+.setup-steps > [data-mark="now"] { color: var(--text); }
+.setup-steps > [data-mark="now"] > span { border-color: var(--vendor); background: var(--vendor); }
+.setup-steps > [data-mark="now"] > span::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #FFFFFF; }
+.setup-steps > [data-mark="done"] { color: var(--confirm-edge); }
+.setup-steps > [data-mark="done"] > span { border-color: var(--confirm-edge); background: var(--confirm); color: #FFFFFF; }
+.setup-steps > [data-mark="bad"] { color: var(--reject); }
+.setup-steps > [data-mark="bad"] > span { border-color: var(--reject); background: var(--reject); color: #FFFFFF; }
+
+/* How long it still takes nobody knows: something goes by, and that is all it says. */
+.setup-bar {
+  box-sizing: border-box;
+  align-self: stretch;
+  height: 10px;
+  margin: 10px 6px 0;
+  overflow: hidden;
+  border: 1.5px solid var(--outline);
+  border-radius: var(--radius-pill);
+  background: var(--bg-card-alt);
+}
+
+.setup-bar > i {
+  display: block;
+  width: 46%;
+  height: 100%;
+  margin-left: 27%;
+  border-radius: var(--radius-pill);
+  background: repeating-linear-gradient(-45deg, var(--vendor) 0 8px, color-mix(in srgb, var(--vendor) 65%, #FFFFFF) 8px 16px);
+}
+
+[data-effects="on"] .setup-bar > i { animation: setup-goes-by 1700ms ease-in-out infinite alternate; }
+@keyframes setup-goes-by {
+  from { transform: translateX(-59%); }
+  to { transform: translateX(59%); }
+}
+
+.setup-card[data-step="failed"] > .setup-chip,
+.setup-card[data-step="not-updated"] > .setup-chip {
+  border-color: var(--reject);
+  background: color-mix(in srgb, var(--reject) 14%, #FFFFFF);
+  color: var(--reject-edge);
+}
+
+.setup-row {
+  display: flex;
+  align-self: stretch;
+  gap: 8px;
+}
+
+.setup-row > .btn {
+  flex: 1;
+  min-height: 36px;
+  padding-inline: 6px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+/* What the programs say themselves (setup-drawer.tsx): the four stay in sight over it, with how each stands. */
+.setup-drawer {
+  position: absolute;
+  right: 18px;
+  bottom: 0;
+  left: 18px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  height: clamp(300px, 50%, 480px);
+  overflow: hidden;
+  border: var(--outline-w) solid var(--outline);
+  border-bottom: 0;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  box-shadow: 0 -8px 26px rgba(0, 0, 0, 0.45);
+  background: var(--term-bg);
+  color: var(--text);
+}
+
+[data-effects="on"] .setup-drawer { animation: setup-drawer-up 240ms ease-out; }
+@keyframes setup-drawer-up {
+  from { transform: translateY(100%); }
+}
+
+.setup-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--bg-card);
+}
+
+.setup-tabs {
+  display: flex;
+  gap: 6px;
+}
+
+.setup-tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 12px 3px 9px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.setup-tab > i {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--vendor);
+}
+
+.setup-tab > b {
+  padding: 0 7px;
+  border-radius: var(--radius-pill);
+  background: var(--pending);
+  color: var(--text);
+  font-size: 11.5px;
+}
+
+.setup-tab:hover { background: var(--bg-card-alt); }
+
+.setup-tab[aria-selected="true"] {
+  border-color: var(--vendor);
+  background: color-mix(in srgb, var(--vendor) 16%, #FFFFFF);
+  color: var(--text);
+}
+
+.setup-tab:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.setup-say {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 24px;
+  padding: 6px 16px;
+  border-block: 1.5px solid var(--pending);
+  background: var(--pending-soft);
+  color: var(--pending-text);
+  font-size: 13.5px;
+  font-weight: 800;
+}
+
+.setup-say-acts {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+
+.setup-say .btn {
+  flex: none;
+  min-height: 30px;
+  font-size: 13px;
+}
+
+.setup-drawer-head > .btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.setup-drawer-head svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.setup[data-details] .setup-body {
+  bottom: clamp(300px, 50%, 480px);
+  justify-content: safe center;
+  gap: 12px;
+  padding-block: 10px;
+}
+
+.setup[data-details] .setup-card {
+  min-height: 0;
+  padding-bottom: 12px;
+}
+
+.setup[data-details] .setup-stage { height: 104px; overflow: hidden; }
+.setup[data-details] .setup-stage > img { align-self: flex-start; height: 170px; margin-top: 4px; }
+.setup[data-details] .waving { bottom: -66px; }
+.setup[data-details] .setup-card > h2 { margin: 6px 0 4px; }
+.setup[data-details] :is(.setup-words, .setup-acts, .setup-newer, .setup-on, .setup-bar) { display: none; }
+
+/* In the settings of a seat, under the four. */
+.setup-seat {
+  padding: 9px 11px 10px;
+  border: 1.5px solid var(--pending);
+  border-radius: 12px;
+  background: var(--pending-soft);
+  color: var(--pending-text);
+}
+
+.setup-seat > .setup-words { margin: 0; }
+
+.setup-seat > .setup-acts {
+  flex-direction: row;
+  align-items: center;
+  margin-top: 8px;
+  padding: 0;
+}
+
+.setup-seat > .setup-acts > .btn {
+  align-self: auto;
+  min-height: 32px;
+  font-size: 13.5px;
+}

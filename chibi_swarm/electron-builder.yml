@@ -1,0 +1,66 @@
+# Windows packaging. `npm run pack` builds release/<version>/win-unpacked, which the packaged test starts, and `npm run
+# installer` the program that installs it, beside that. Each version has a folder of its own: packing empties the folder
+# first, and the person may have the last version open. It is not signed. How it looks for a newer one is its
+# own (src/main/updates.ts), so nothing of electron-builder's for that is made (`publish`).
+appId: com.chibi-swarm.app
+productName: Chibi Swarm
+directories:
+  output: release/${version}
+# Vite bundles the page and everything it uses (PixiJS, React) into dist/renderer, which is why those are
+# devDependencies; the main process is dist/node, and what it imports at run time is what `dependencies` lists.
+# The app's icon is build/icon.ico, drawn once for it: the four with all they wear, and up to 40 pixels their faces alone
+# (build/icon.png is the same one, large). The heads beside it are for the notifications, cut from the characters' own pictures.
+files:
+  - dist/**
+  - build/faces/**
+  - package.json
+  # The terminal in the chat (node-pty) comes with its sources, debug files and builds for other computers: 60 MB, of which 3 are used.
+  - "!node_modules/node-addon-api"
+  - "!node_modules/node-pty/{binding.gyp,build,deps,scripts,src,third_party,typings}"
+  - "!node_modules/node-pty/prebuilds/{darwin-arm64,darwin-x64,win32-arm64}"
+  - "!node_modules/node-pty/**/*.{pdb,map,test.js}"
+# Windows starts these from a real folder only.
+asarUnpack:
+  - node_modules/node-pty/**
+# The licences of what is passed on with the app and has to go with it: those of the two round types of the page
+# (src/renderer/fonts), and in one file all the others (tools/licences.ts, as part of `npm run build`).
+extraResources:
+  - from: src/renderer/fonts/jf-openhuninn-OFL.txt
+    to: licenses/jf-openhuninn-OFL.txt
+  - from: src/renderer/fonts/GenSenRounded2TW-OFL.txt
+    to: licenses/GenSenRounded2TW-OFL.txt
+  - from: release/licences/third-party-licenses.txt
+    to: licenses/third-party-licenses.txt
+  # The app's own: what may be done with the code, and what with the pictures.
+  - from: ../LICENSE
+    to: licenses/Chibi-Swarm-LICENSE.txt
+  - from: ../LICENSE-ART.md
+    to: licenses/Chibi-Swarm-LICENSE-ART.md
+electronDist: node_modules/electron/dist
+# Chromium's own words (a menu's 「複製」) in these only: all 55 of its languages are 49 MB.
+electronLanguages:
+  - zh-TW
+  - zh-CN
+  - en-US
+  - ja
+npmRebuild: false
+win:
+  icon: build/icon.ico
+  target:
+    - nsis
+# One press and it is there, for this person alone, with no administrator asked: in a folder of its own that nobody
+# chooses, for taking it off again empties that folder. What the app keeps for the person stays then.
+nsis:
+  oneClick: true
+  perMachine: false
+  packElevateHelper: false
+  deleteAppDataOnUninstall: false
+  # In the language of the person's Windows, and in the first of these where that is none of them.
+  installerLanguages:
+    - en_US
+    - zh_TW
+    - ja_JP
+  uninstallDisplayName: Chibi Swarm
+  artifactName: Chibi-Swarm-Setup-${version}.${ext}
+  differentialPackage: false
+publish: null

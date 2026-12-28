@@ -1,0 +1,1060 @@
+/*
+ * The board of who does what (board-page.tsx, board-map.tsx, board-block.tsx): the head line, the ground with its dots,
+ * the lines and the blocks. What the ground and the lines are coloured with is only here; the rest is the look's own,
+ * from theme.css.
+ */
+[data-theme="v1"] {
+  --board-ground: #1E2136; --board-dot: rgba(255, 255, 255, 0.07); --board-line: #6D759E;
+}
+
+[data-theme="v2"] {
+  --board-ground: #F3ECE0; --board-dot: rgba(74, 59, 50, 0.1); --board-line: #A89786;
+}
+
+.board {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: clip;
+  background: var(--bg-bar);
+  color: var(--text-on-frame);
+  font-family: var(--font-ui);
+}
+
+/*
+ * The board's own type is 粉圓, the one over the heads (../fonts/tag-font.css). It has one weight: what is bold has a
+ * thin line of its own colour around it instead, and never a made-up bold. The page of the four, which shares these
+ * styles (`.setup`), has the type of the rest, with its real bold.
+ */
+.board {
+  --ink: 0;
+}
+
+.board:not(.setup) {
+  --font-ui: "jf-openhuninn", "Microsoft JhengHei UI", "Microsoft JhengHei", "Segoe UI", sans-serif;
+  --font-body: "jf-openhuninn", "Microsoft JhengHei", "Microsoft JhengHei UI", "Segoe UI", sans-serif;
+  --ink: 0.02em;
+  font-synthesis: none;
+}
+
+/* What is bold here by itself or by the styles it shares with the rest. */
+.board :is(.btn, .setting, .setting-choice, .popover-title, .popover-two, .popover-strong, .setup-chip, .setup-say, strong, .wish-label, .wish-chip[aria-checked="true"], .meeting-one, .meeting-refused, .change > b, .change-differ > b) {
+  -webkit-text-stroke-width: var(--ink);
+}
+
+.board :is(.setting-words, .popover-two, .wish-label, .meeting-one) > small {
+  -webkit-text-stroke-width: 0;
+}
+
+.board-head {
+  flex: none;
+  position: relative;
+  z-index: 3;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 54px;
+  padding: 0 14px;
+  border-bottom: var(--outline-w) solid var(--outline);
+  white-space: nowrap;
+}
+
+.board-head h1 {
+  margin: 0 2px;
+  font-size: var(--size-title);
+  font-weight: 800;
+  -webkit-text-stroke-width: var(--ink);
+}
+
+.btn.board-tool {
+  flex: none;
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: 13.5px;
+}
+
+.btn.btn-icon.board-tool {
+  width: 34px;
+  padding: 0;
+}
+
+.btn.board-save {
+  min-width: 128px;
+  min-height: 38px;
+  padding: 0 18px;
+  border-color: var(--confirm-edge);
+  box-shadow: 0 3px 0 var(--confirm-edge);
+  font-size: 14.5px;
+  font-weight: 800;
+  -webkit-text-stroke-width: var(--ink);
+}
+
+/* Whether the four can begin: green when they can, amber while something is missing. */
+.board-ready {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 12px;
+  border: 1.5px solid var(--confirm-edge);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--confirm) 16%, #FFFFFF);
+  color: var(--confirm-edge);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  -webkit-text-stroke-width: var(--ink);
+  cursor: pointer;
+}
+
+.board-ready[data-ready="false"] {
+  border-color: var(--pending);
+  background: var(--pending-soft);
+  color: var(--pending-text);
+}
+
+.board-ready:hover {
+  filter: brightness(0.95);
+}
+
+.board-ready > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* What comes first has room for a sentence in two lines: this one gives up of its own what the others cannot. */
+.board-head:has(> .board-hint[data-work]) > .board-ready {
+  flex: 0 1000 auto;
+  min-width: 110px;
+}
+
+.board-hint[data-work] {
+  flex-basis: 200px;
+}
+
+.board-hint {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  /* In two lines where one is not enough, in three at the most, for a fourth would stand out of the head line: the names of all four, in the longer languages. All of it is in the hint of the pointer. */
+  white-space: normal;
+  line-height: 1.25;
+  max-height: 3.75em;
+  color: var(--text-muted-frame);
+  font-size: 12.5px;
+}
+
+/*
+ * Who is at work on the project where this board does not reach: a dashed edge, for it is no part of the board. It is as
+ * high as two lines and no higher: where the words have no room beside the heads they fall to a row of their own, and
+ * that is not seen. The hint and the name still say them.
+ */
+.board-outside {
+  flex: 0 1 auto;
+  min-width: 33px;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: flex-start;
+  gap: 4px 3px;
+  height: 34px;
+  overflow: hidden;
+  box-sizing: border-box;
+  padding: 1px 3px;
+  border: 1.5px dashed color-mix(in srgb, var(--text-muted-frame) 65%, var(--bg-frame));
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--bg-bar) 85%, transparent);
+  color: var(--text-on-frame);
+  font-size: 12.5px;
+  line-height: 14.5px;
+  white-space: normal;
+}
+
+.board-outside > .head-picture {
+  --head: 24px;
+  margin-block: 2.5px;
+}
+
+/* Three or four stand closer, so that there is room for the words. */
+.board-outside:has(> .head-picture:nth-child(3)) > .head-picture + .head-picture {
+  margin-left: -8px;
+}
+
+/* However little room there is, all the heads are seen: only the words fall to the row that is not. */
+.board-outside:has(> .head-picture:nth-child(2)) {
+  min-width: 60px;
+}
+
+.board-outside:has(> .head-picture:nth-child(3)) {
+  min-width: 71px;
+}
+
+.board-outside:has(> .head-picture:nth-child(4)) {
+  min-width: 90px;
+}
+
+/* With nothing to say it takes no room. */
+.board-hint:empty {
+  margin-left: -10px;
+}
+
+.board-outside > span:last-child {
+  flex: 1 1 170px;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: max-content;
+  padding: 0 9px 0 4px;
+}
+
+/* Beside something that comes first: only where, and that only when the other has all the room it wants. */
+.board-outside:has(> [data-short]) {
+  flex-shrink: 1000;
+}
+
+.board-outside > [data-short] {
+  flex: none;
+}
+
+.board-outside:has(> [data-short]) + .board-hint {
+  flex-basis: 200px;
+}
+
+.board-main {
+  flex: none;
+  position: relative;
+}
+
+/* One line at the main button: not saved yet, or it did not work. */
+.board-say {
+  position: absolute;
+  top: calc(100% + 14px);
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border: var(--outline-w) solid var(--outline);
+  border-radius: var(--radius-btn);
+  box-shadow: 0 6px 18px rgba(15, 16, 30, 0.28), var(--shadow-card);
+  background: var(--pending-soft);
+  color: var(--pending-text);
+  font-size: 14px;
+  font-weight: 700;
+  -webkit-text-stroke-width: var(--ink);
+}
+
+.board-say::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  right: 52px;
+  width: 12px;
+  height: 12px;
+  border: solid var(--outline);
+  border-width: var(--outline-w) 0 0 var(--outline-w);
+  background: var(--pending-soft);
+  transform: rotate(45deg);
+}
+
+.board-say small,
+.boards-sure small {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  -webkit-text-stroke-width: 0;
+  line-height: 1.4;
+}
+
+.board-asks {
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--pending);
+  color: var(--pending-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  -webkit-text-stroke-width: var(--ink);
+  cursor: pointer;
+}
+
+/* The person's boards, at their button. */
+.boards-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 236px;
+}
+
+.boards-card {
+  width: 320px;
+  white-space: normal;
+}
+
+.boards-line {
+  display: flex;
+  align-items: center;
+  border-radius: 9px;
+}
+
+.boards-line:hover,
+.boards-line[data-used] {
+  background: var(--bg-card-alt);
+}
+
+.boards-name {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  min-height: 38px;
+  padding: 4px 6px 4px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  -webkit-text-stroke-width: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.boards-name[aria-checked="true"] {
+  font-weight: 800;
+  -webkit-text-stroke-width: var(--ink);
+}
+
+.boards-name > small {
+  flex: none;
+  margin-left: auto;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 400;
+  -webkit-text-stroke-width: 0;
+}
+
+.boards-tick {
+  flex: none;
+  width: 14px;
+  color: var(--confirm);
+}
+
+.boards-tool {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-right: 3px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.boards-tool:hover {
+  background: color-mix(in srgb, var(--outline) 14%, transparent);
+  color: var(--text);
+}
+
+.boards-tool svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.boards-sure {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 4px 6px 10px;
+  border-radius: 9px;
+  background: var(--pending-soft);
+  color: var(--pending-text);
+}
+
+.boards-sure > strong {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.name-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+}
+
+.name-field > input {
+  flex: 1;
+  box-sizing: border-box;
+  width: 148px;
+  min-width: 0;
+  height: 34px;
+  padding: 0 10px;
+  border: 2px solid var(--outline);
+  border-radius: 10px;
+  background: #FFFFFF;
+  color: #262430;
+  font: inherit;
+  font-size: 14px;
+}
+
+.name-field > input:focus-visible,
+.boards-name:focus-visible,
+.boards-tool:focus-visible,
+.board-asks:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.board-star {
+  flex: none;
+  fill: #FFB636;
+  stroke: #3A2710;
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+}
+
+.board-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: clip;
+}
+
+.board-ground {
+  position: absolute;
+  inset: 0;
+}
+
+/* While the four are asked for their models: they look for them, over the board that waits. */
+.board-looking {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  background: color-mix(in srgb, var(--board-ground) 88%, transparent);
+}
+
+.board-looking-four {
+  display: flex;
+  gap: 22px;
+}
+
+.board-looking-four > span {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  width: 128px;
+  height: 142px;
+}
+
+.board-looking-four img {
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.board-looking-four > [data-done]::after {
+  content: "✓";
+  position: absolute;
+  right: 4px;
+  bottom: 0;
+  width: 28px;
+  border: 2px solid var(--outline);
+  border-radius: 50%;
+  background: var(--confirm);
+  color: var(--confirm-text);
+  font-size: 16px;
+  font-weight: 800;
+  -webkit-text-stroke-width: var(--ink);
+  line-height: 28px;
+  text-align: center;
+}
+
+[data-effects="on"] .board-looking-four > :not([data-done]) > img { animation: looking-hop 760ms ease-in-out infinite; }
+[data-effects="on"] .board-looking-four > :nth-child(2) > img { animation-delay: 120ms; }
+[data-effects="on"] .board-looking-four > :nth-child(3) > img { animation-delay: 240ms; }
+[data-effects="on"] .board-looking-four > :nth-child(4) > img { animation-delay: 360ms; }
+@keyframes looking-hop {
+  0%, 60%, 100% { transform: none; }
+  30% { transform: translateY(-9px); }
+}
+
+.board-looking > p {
+  margin: 0;
+  padding: 7px 22px;
+  border: var(--outline-w) solid var(--outline);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-btn);
+  background: var(--bg-card);
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 800;
+  -webkit-text-stroke-width: var(--ink);
+}
+
+/* The ground: its dots go with the board as it is moved and brought nearer. */
+.board-map {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  background: radial-gradient(circle, var(--board-dot) 1.6px, transparent 2px) var(--dot-x) var(--dot-y) / var(--dot-gap) var(--dot-gap);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.board-map[data-holding],
+.board-map[data-holding] .board-block {
+  cursor: grabbing;
+}
+
+.board-world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+}
+
+.board-lines {
+  position: absolute;
+  overflow: visible;
+  fill: none;
+  stroke: var(--board-line);
+  stroke-width: 2;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.board-lines circle {
+  fill: var(--board-line);
+  stroke: none;
+}
+
+.board-lines [data-soft] > path {
+  stroke-dasharray: 5 5;
+}
+
+/* Work goes on at its end: dots run along it, away from the one who leads. */
+.board-lines path.board-flow {
+  stroke: var(--vendor);
+  stroke-width: 6;
+  stroke-dasharray: 0.1 18;
+}
+
+[data-effects="on"] .board-flow { animation: board-flow 800ms linear infinite; }
+@keyframes board-flow {
+  to { stroke-dashoffset: -18.1; }
+}
+
+.board-lines [data-lit] {
+  stroke: var(--vendor, var(--focus));
+  stroke-width: 3;
+}
+
+.board-lines [data-lit] > circle {
+  fill: var(--vendor, var(--focus));
+}
+
+/* A block. What every kind has; then the one who leads, a part of the work, a seat, a helper. `--depth`: how far its hard shadow reaches down. */
+.board-block {
+  --stripe: var(--vendor);
+  --depth: 0px;
+  --shade: color-mix(in srgb, var(--outline) 65%, var(--board-ground));
+  --glow: var(--vendor, var(--focus));
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 10px 0 15px;
+  border: 2px solid var(--outline);
+  border-radius: 12px;
+  box-shadow: 0 var(--depth) 0 var(--shade);
+  background: var(--bg-card);
+  color: var(--text);
+  font-family: var(--font-ui);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* Under the pointer it comes up a little, and a soft light in its own colour comes on around it. */
+.board-block:hover {
+  z-index: 1;
+}
+
+.board-block:hover:where(:not([data-off], [data-dragged])) {
+  border-color: color-mix(in srgb, var(--glow) 78%, var(--outline));
+  box-shadow: 0 calc(var(--depth) + 2px) 0 var(--shade), 0 0 0 3px color-mix(in srgb, var(--glow) 34%, transparent), 0 0 20px 3px color-mix(in srgb, var(--glow) 55%, transparent);
+  background: color-mix(in srgb, var(--glow) 8%, var(--bg-card));
+}
+
+[data-effects="on"] .board-block:not([data-dragged]) {
+  transition: translate 150ms ease-out, box-shadow 150ms ease-out, border-color 150ms ease-out, background-color 150ms ease-out;
+}
+
+[data-effects="on"] .board-block:hover:not([data-off], [data-dragged]) {
+  translate: 0 -2px;
+}
+
+/* At work: a light runs round its edge in the colour of whoever is at it, and that one's head hops. */
+.board-run {
+  position: absolute;
+  inset: -6px;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--vendor);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+.board-lead > .board-run {
+  inset: -8px;
+  padding: 5px;
+  border-radius: 23px;
+}
+
+@property --run {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+[data-effects="on"] .board-run {
+  background: conic-gradient(from var(--run), color-mix(in srgb, var(--vendor) 30%, transparent) 0 50%, var(--vendor) 80%, #FFFFFF 90%, var(--vendor) 94%, color-mix(in srgb, var(--vendor) 30%, transparent) 100%);
+  animation: board-run 2200ms linear infinite;
+}
+
+@keyframes board-run {
+  to { --run: 360deg; }
+}
+
+[data-effects="on"] [data-doing="working"] > .head-picture { animation: looking-hop 1100ms ease-in-out infinite; }
+
+.board-pill.board-doing {
+  border-color: var(--outline);
+  background: color-mix(in srgb, var(--glow) 24%, var(--bg-card));
+  color: var(--text);
+  font-weight: 800;
+  -webkit-text-stroke-width: var(--ink);
+}
+
+[data-doing="working"] > .board-pill.board-doing {
+  background: var(--glow);
+  color: #FFFFFF;
+}
+
+[data-doing="asking"] > .board-pill.board-doing {
+  background: var(--pending);
+  color: var(--pending-text);
+}
+
+[data-effects="on"] [data-doing="asking"] > .board-doing { animation: board-asks 1200ms ease-in-out infinite; }
+@keyframes board-asks {
+  50% { opacity: 0.45; }
+}
+
+[data-doing="waiting"] > .board-pill.board-doing {
+  border-style: dashed;
+  background: var(--bg-card);
+}
+
+[data-doing="done"] > .board-pill.board-doing {
+  background: var(--confirm);
+  color: var(--confirm-text);
+}
+
+[data-doing="failed"] > .board-pill.board-doing {
+  background: var(--reject);
+  color: var(--reject-text);
+}
+
+/* In the band of the one who leads, where its own words need no room. */
+.board-lead > .board-pill.board-doing {
+  position: absolute;
+  top: 5px;
+  right: 11px;
+}
+
+.board-block[data-out] {
+  --stripe: #9E99A8;
+}
+
+.board-block > .head-picture {
+  --head: 36px;
+}
+
+.board-block-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  line-height: 1.3;
+}
+
+.board-block-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 15px;
+  font-weight: 800;
+  -webkit-text-stroke-width: var(--ink);
+}
+
+.board-block-who {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.board-block-model {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 600;
+  -webkit-text-stroke-width: var(--ink);
+}
+
+.board-block-does {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.board-effort {
+  flex: none;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--vendor) 18%, var(--bg-card));
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 800;
+  -webkit-text-stroke-width: var(--ink);
+  line-height: 17px;
+}
+
+.board-pill {
+  flex: none;
+  padding: 0 7px;
+  border: 1.5px solid color-mix(in srgb, var(--outline) 30%, transparent);
+  border-radius: var(--radius-pill);
+  background: var(--bg-card-alt);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  -webkit-text-stroke-width: var(--ink);
+  line-height: 18px;
+}
+
+.board-seat {
+  --depth: 3px;
+}
+
+/* Whose it is, down its left side. */
+.board-seat::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 7px;
+  border-radius: 9px 0 0 9px;
+  background: var(--stripe);
+}
+
+.board-lead {
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 11px;
+  padding: 0 14px 10px;
+  border: 3px solid var(--stripe);
+  border-radius: 18px;
+  --depth: 5px;
+  --shade: var(--outline);
+}
+
+.board-lead-band {
+  flex: none;
+  box-sizing: border-box;
+  width: calc(100% + 28px);
+  margin: 0 -14px;
+  padding: 0 14px;
+  border-bottom: 2px solid color-mix(in srgb, var(--stripe) 55%, var(--bg-card));
+  border-radius: 14px 14px 0 0;
+  background: color-mix(in srgb, var(--stripe) 26%, var(--bg-card));
+  font-size: 14px;
+  font-weight: 800;
+  -webkit-text-stroke-width: var(--ink);
+  line-height: 30px;
+}
+
+.board-block.board-lead > .head-picture {
+  --head: 64px;
+}
+
+.board-lead .board-block-text {
+  align-self: center;
+  gap: 4px;
+}
+
+.board-lead .board-block-model {
+  color: var(--text);
+  font-size: 16.5px;
+  font-weight: 800;
+  -webkit-text-stroke-width: var(--ink);
+}
+
+.board-group {
+  justify-content: center;
+  padding: 0 10px;
+  border-width: 2.5px;
+  border-radius: 14px;
+  --depth: 4px;
+  background: var(--bg-card-alt);
+}
+
+.board-group .board-block-text {
+  text-align: center;
+}
+
+.board-group .board-block-name {
+  font-size: 16px;
+}
+
+/* A helper: a dashed edge tells it from a seat at once. */
+.board-helper {
+  gap: 8px;
+  padding: 0 9px;
+  border: 2px dashed var(--stripe);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--vendor) 7%, var(--bg-card));
+}
+
+.board-block.board-helper > .head-picture {
+  --head: 32px;
+}
+
+.board-helper .board-block-name {
+  font-size: 14px;
+  font-weight: 700;
+  -webkit-text-stroke-width: var(--ink);
+}
+
+/* Switched off: pale all over, its words still to be read. */
+.board-block[data-off] {
+  --stripe: var(--disabled-border);
+  border-color: var(--disabled-border);
+  box-shadow: none;
+  background: var(--disabled-bg);
+  color: var(--text-muted);
+}
+
+.board-block[data-off] > .head-picture {
+  opacity: 0.55;
+}
+
+.board-block > .board-star {
+  position: absolute;
+  top: -8px;
+  right: -7px;
+  width: 18px;
+  height: 18px;
+}
+
+/* The person is asked before this one begins: a hand held up. */
+.board-block > .board-hand {
+  position: absolute;
+  top: -11px;
+  right: 14px;
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  padding: 2px;
+  border: 2px solid var(--outline);
+  border-radius: 50%;
+  background: var(--pending);
+  fill: #FFFFFF;
+  stroke: #3A2710;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+/* The one thing to be seen at once, on the block's lower edge. */
+.board-note {
+  position: absolute;
+  right: 10px;
+  bottom: -11px;
+  padding: 0 8px;
+  border: 1.5px solid var(--outline);
+  border-radius: var(--radius-pill);
+  background: var(--pending);
+  color: var(--pending-text);
+  font-size: 11.5px;
+  font-weight: 800;
+  -webkit-text-stroke-width: var(--ink);
+  line-height: 15px;
+}
+
+/* It is come to only when the block that had the keyboard is gone. */
+.board-world > [role="tree"] {
+  outline: none;
+}
+
+.board-block[aria-selected="true"] {
+  z-index: 1;
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 9px color-mix(in srgb, var(--focus) 28%, transparent);
+}
+
+.board-block:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.board-block[data-dragged] {
+  z-index: 2;
+  box-shadow: 0 10px 20px rgba(15, 16, 30, 0.35);
+}
+
+/* The small bar at the lower left. */
+.board-zoom {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.board-zoom > .btn {
+  min-height: var(--tools-btn);
+  height: var(--tools-btn);
+}
+
+.board-zoom > .btn-icon {
+  width: var(--tools-btn);
+}
+
+.board-zoom > .board-tidy {
+  padding: 0 14px;
+  font-size: 13px;
+}
+
+.board-ready:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+
+/* What was just done and can be taken back: at the upper left, where the tree has no blocks. */
+.board-undo {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 2;
+}
+
+.board-undo > p {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 7px 8px 7px 16px;
+  border: var(--outline-w) solid var(--outline);
+  border-radius: 14px;
+  box-shadow: 0 6px 18px rgba(15, 16, 30, 0.3);
+  background: var(--bg-card);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+  -webkit-text-stroke-width: var(--ink);
+  white-space: nowrap;
+}
+
+/* What the app changed on the person's boards by itself: it stays until they say they know. */
+.board-undo > .board-news {
+  width: 340px;
+  padding: 10px 10px 10px 16px;
+  white-space: normal;
+}
+
+.board-news small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 400;
+  -webkit-text-stroke-width: 0;
+  line-height: 1.5;
+}
+
+.board-news > button {
+  flex: none;
+}
+
+@media (max-width: 1080px) {
+  .board-hint:not([data-work]) {
+    visibility: hidden;
+  }
+}
+
+
+/* Another board is looked at in place of the person's own: how each block differs stands at its corner. */
+.board-mark {
+  position: absolute;
+  top: -11px;
+  right: -9px;
+  padding: 0 9px;
+  border: 1.5px solid #3A2710;
+  border-radius: var(--radius-pill);
+  background: #FFB636;
+  color: #3A2710;
+  font-size: 12.5px;
+  font-weight: 800;
+  -webkit-text-stroke-width: var(--ink);
+  line-height: 19px;
+}
+
+.board-proposed {
+  flex: none;
+  max-width: 260px;
+  overflow: hidden;
+  padding: 5px 14px;
+  border-radius: var(--radius-pill);
+  background: #FFB636;
+  color: #3A2710;
+  font-size: 13.5px;
+  font-weight: 800;
+  -webkit-text-stroke-width: var(--ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.board-ask {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}

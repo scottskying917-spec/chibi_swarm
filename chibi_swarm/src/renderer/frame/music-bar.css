@@ -1,0 +1,119 @@
+/* The background music at the end of the row under the room (music-bar.tsx): one plate as those of the characters, with three things to press in it. */
+.music-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: var(--plate-height);
+  margin-left: auto;
+  padding: 0 3px;
+  border: 1.5px solid color-mix(in srgb, var(--text-muted-frame) 30%, var(--bg-bar));
+  border-radius: var(--radius-btn);
+  background: color-mix(in srgb, var(--bg-card) 4%, var(--bg-bar));
+  color: var(--text-muted-frame);
+}
+
+.music-bar[data-on] {
+  color: var(--text-on-frame);
+}
+
+[data-theme="v2"] .music-bar {
+  background: color-mix(in srgb, var(--bg-card) 42%, var(--bg-bar));
+}
+
+.music-bar > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(var(--plate-height) - 9px);
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.music-bar > button:hover {
+  background: color-mix(in srgb, var(--bg-card) 14%, transparent);
+  color: var(--text-on-frame);
+}
+
+[data-theme="v2"] .music-bar > button:hover {
+  background: color-mix(in srgb, var(--bg-card) 70%, transparent);
+}
+
+.music-bar > button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -1px;
+}
+
+.music-btn {
+  width: 30px;
+  padding: 0;
+}
+
+.music-bar svg {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.music-bar .music-cone {
+  fill: currentColor;
+}
+
+.music-name {
+  gap: 5px;
+  padding: 0 7px;
+}
+
+/* The longest name there is has room, so that nothing beside it moves from one piece to the next. */
+.music-words {
+  min-width: 6em;
+  font-size: var(--plate-name);
+  font-weight: 700;
+  text-align: left;
+}
+
+.music-card {
+  gap: 9px;
+  width: 268px;
+  padding: 12px;
+}
+
+.music-card .setting-tunes {
+  background: var(--bg-card-alt);
+}
+
+.setting-choice[data-on]::before {
+  content: "♪ ";
+}
+
+.music-says {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+/* Where the row is not wide the name goes first: the note stays, and opens the same list. */
+@container room-tools (width < 860px) {
+  .music-words {
+    display: none;
+  }
+
+  .music-name {
+    width: 30px;
+    padding: 0;
+  }
+}
+
+@container room-tools (width < 610px) {
+  .music-next {
+    display: none !important;
+  }
+}

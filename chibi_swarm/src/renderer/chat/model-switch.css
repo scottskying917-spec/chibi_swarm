@@ -1,0 +1,57 @@
+/* Which model leads and how hard it thinks: the button at the input, and the card over it (model-switch.tsx). */
+.btn.models-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: min(280px, 100%);
+  padding: 0 11px 0 5px;
+  font-size: 13.5px;
+}
+
+.models-button > .head-picture {
+  --head: 24px;
+  flex: none;
+}
+
+.models-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.models-effort {
+  flex: none;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.models-button > .modes-mark {
+  flex: none;
+  margin-left: 1px;
+  stroke-width: 2;
+  transition: transform 120ms ease-out;
+}
+
+.models-button[aria-expanded="true"] > .modes-mark {
+  transform: rotate(180deg);
+}
+
+.models-button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.popover.models-card {
+  display: grid;
+  gap: 6px;
+  width: 320px;
+  max-width: calc(100vw - 16px);
+  padding: 8px 12px 10px;
+}
+
+.models-card > .popover-note {
+  margin: 4px 0 0;
+}

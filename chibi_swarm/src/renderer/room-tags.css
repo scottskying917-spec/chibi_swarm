@@ -1,0 +1,361 @@
+/*
+ * What is over the heads (room-tags.ts): the bubble of one that wants the person, the "Z" of a nap, and the label of
+ * the one under the pointer or in the hand. --room-tag-height, --room-tag-tail and --room-tag-label-height are set on
+ * the layer by room-tags.ts, from the numbers the layout is worked out with, and --z, the zoom of the room, whenever it
+ * changes; data-room names the room's style and data-dark says whether it is a dark one. Every length of a bubble is
+ * its length at a zoom of 1 times --z, so that it grows with the room and its words stay sharp; a label stays the same
+ * size. Bubble and label take the colours of the room they are in, in both looks of the frame alike.
+ */
+
+/*
+ * The layer. The words are in one weight of one type, 粉圓; it is never given a bold it does not have. In a bubble its
+ * strokes are a fiftieth of the letters' size thicker, as in the person's own picture (22/12). Under the pointer a bubble's
+ * solid shadow falls to the lower left, with no blur, as in a comic.
+ */
+.room-tags {
+  --z: 1;
+  --tag-font: "jf-openhuninn", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  font-synthesis: none;
+}
+
+/*
+ * The colours of each room: what a bubble is made of (its paper, the shade along its lower edge, the ink of its line,
+ * the plate of its name), its words, those of a label (a plate as the name's), and the name of each of the four in its
+ * own colour, as light or as dark as that plate needs. The first two are also those of a dark and of a light room with
+ * none of its own.
+ */
+.room-tags[data-dark="true"],
+.room-tags[data-room="gaming"] {
+  --bubble-paper: #3A2766; --bubble-shade: #2A1B4F; --bubble-ink: #B482FF; --bubble-tag: #1E1533; --bubble-words: #FFFFFF; --label-words: #FFFFFF;
+  --name-claude: #FF924C; --name-gpt: #FF82B8; --name-gemini: #C2A0FF; --name-grok: #F7CE52;
+}
+
+.room-tags[data-dark="false"],
+.room-tags[data-room="office"] {
+  --bubble-paper: #BCD6F4; --bubble-shade: #9CBCE0; --bubble-ink: #2A466B; --bubble-tag: #FBF5EA; --bubble-words: #16263D; --label-words: #16263D;
+  --name-claude: #B84212; --name-gpt: #B82B67; --name-gemini: #653EC0; --name-grok: #826100;
+}
+
+.room-tags[data-room="royal"] {
+  --bubble-paper: #F2D8DF; --bubble-shade: #DFB8C3; --bubble-ink: #75531E; --bubble-tag: #FBF3DC; --bubble-words: #341F29; --label-words: #341F29;
+  --name-claude: #B23F10; --name-gpt: #B82B67; --name-gemini: #6A42C2; --name-grok: #806000;
+}
+
+.room-tags[data-room="sea"] {
+  --bubble-paper: #16506B; --bubble-shade: #0F3B52; --bubble-ink: #6CE0E8; --bubble-tag: #0B283B; --bubble-words: #FFFFFF; --label-words: #FFFFFF;
+  --name-claude: #FF9454; --name-gpt: #FF86BC; --name-gemini: #C4A4FF; --name-grok: #F5D056;
+}
+
+.room-tags[data-room="zen"] {
+  --bubble-paper: #DCE5CD; --bubble-shade: #C2CFAF; --bubble-ink: #5C3D26; --bubble-tag: #FAF4E6; --bubble-words: #232B1D; --label-words: #232B1D;
+  --name-claude: #B54012; --name-gpt: #B32964; --name-gemini: #653EBA; --name-grok: #7E5E00;
+}
+
+.room-tags[data-room="loft"] {
+  --bubble-paper: #F2DEC6; --bubble-shade: #DBBF9E; --bubble-ink: #32363E; --bubble-tag: #353942; --bubble-words: #20232A; --label-words: #F6EDE2;
+  --name-claude: #FF9C5E; --name-gpt: #FF91C2; --name-gemini: #CBB0FF; --name-grok: #F7D25C;
+}
+
+/* The "Z" of a nap and how strong the shadow under a bubble is: over a dark room, over a light one. */
+.room-tags[data-dark="true"] {
+  --bubble-zzz: #9EC5FF; --bubble-zzz-stroke: #191C30; --bubble-lift: rgba(10, 8, 20, 0.4);
+}
+.room-tags[data-dark="false"] {
+  --bubble-zzz: #3C5F8A; --bubble-zzz-stroke: #FCFBF8; --bubble-lift: rgba(46, 44, 54, 0.18);
+}
+[data-theme="v2"] .room-tags[data-dark="true"] {
+  --bubble-zzz: #F0D9B5; --bubble-zzz-stroke: #251E2E;
+}
+[data-theme="v2"] .room-tags[data-dark="false"] {
+  --bubble-zzz: #6E5849; --bubble-zzz-stroke: #FFFDF9;
+}
+
+/* Each character's name, in its bubble and on its label, is in its own colour. */
+.room-tag--claude, .room-tag-label--claude { --room-tag-vendor: var(--name-claude); }
+.room-tag--gpt, .room-tag-label--gpt { --room-tag-vendor: var(--name-gpt); }
+.room-tag--gemini, .room-tag-label--gemini { --room-tag-vendor: var(--name-gemini); }
+.room-tag--grok, .room-tag-label--grok { --room-tag-vendor: var(--name-grok); }
+
+/* The box is placed by its transform at the bubble's top left; one that only naps stands on the head with no size. */
+.room-tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: calc(var(--room-tag-height) * var(--z));
+  white-space: nowrap;
+}
+
+.room-tag--quiet {
+  height: 0;
+}
+
+.room-tag--quiet .room-tag-bubble {
+  display: none;
+}
+
+/* The bubble: a plump pillow with its words, under the name tag stuck on its top left. */
+.room-tag-bubble {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: calc(74px * var(--z));
+  height: 100%;
+  padding: calc(12px * var(--z)) calc(11px * var(--z)) 0;
+  color: var(--bubble-words);
+  font-family: var(--tag-font);
+  filter: drop-shadow(0 calc(1.5px * var(--z)) calc(1.5px * var(--z)) var(--bubble-lift));
+}
+
+/* Under the pointer, a bubble stands off the room: a solid shadow to its lower left, its words as they were. */
+.room-tag--pointed .room-tag-bubble {
+  filter: drop-shadow(calc(-3px * var(--z)) calc(3px * var(--z)) 0 color-mix(in srgb, var(--bubble-ink) 80%, #000000));
+}
+
+/*
+ * The frame, under the words: the paths of pillow.ts, drawn for the bubble's width at a zoom of 1 and shown as large as
+ * the bubble is. First all the ink, then the shade inside it, then the paper, then the name tag over them.
+ */
+.room-tag-frame {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.room-tag-ink {
+  fill: var(--bubble-ink);
+}
+
+.room-tag-shade {
+  fill: var(--bubble-shade);
+}
+
+.room-tag-paper {
+  fill: var(--bubble-paper);
+}
+
+.room-tag-plate {
+  fill: var(--bubble-tag);
+}
+
+/* A length the browser can run from one value to another: a bubble that slides off a face keeps its tail over its head all the way. */
+@property --room-tag-tail-x {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+/*
+ * The tail at the bottom middle, its tip --room-tag-tail under the bubble. Brought in from the edge of the room's
+ * view, or slid off another's face, the bubble keeps its tail over the head; moved up over another, it reaches down to
+ * the head, drawn out from the pillow's lower edge (7.6 over the tip). Inside the frame a pixel is one at a zoom of 1.
+ */
+.room-tag-tail {
+  transform: translate(calc(var(--wide) / 2 + var(--room-tag-tail-x) / var(--z)), var(--room-tag-height)) scaleY(calc(1 + var(--room-tag-tail-longer, 0) / 7.6));
+}
+
+/* Where the tail would cross another or point at the wrong one, it is not drawn. */
+.room-tag--raised .room-tag-tail {
+  display: none;
+}
+
+/* Whose bubble it is, on the tag: about its middle and as aslant as it is. */
+.room-tag-name {
+  position: absolute;
+  left: calc(24.2px * var(--z));
+  top: calc(7.9px * var(--z));
+  transform: translate(-50%, -50%) rotate(-5.5deg);
+  color: var(--room-tag-vendor);
+  font-size: calc(9.5px * var(--z));
+  font-weight: 400;
+  line-height: 1;
+  -webkit-text-stroke: 0.02em currentColor;
+}
+
+.room-tag-doing {
+  font-size: calc(13px * var(--z));
+  line-height: calc(16px * var(--z));
+  -webkit-text-stroke: 0.02em currentColor;
+}
+
+/* Waiting for a decision: it floats up and down a little. */
+.room-tag--need .room-tag-bubble {
+  animation: room-tag-float 1.8s ease-in-out infinite;
+}
+
+@keyframes room-tag-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(calc(-2.5px * var(--z)));
+  }
+}
+
+/* Something done: it comes in with one small bounce, then stays still. */
+.room-tag--done .room-tag-bubble {
+  transform-origin: 50% 100%;
+  animation: room-tag-pop 200ms cubic-bezier(0.22, 1.35, 0.36, 1) both;
+}
+
+@keyframes room-tag-pop {
+  from {
+    transform: scale(0.9);
+  }
+  60% {
+    transform: scale(1.04);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/*
+ * The label of the one under the pointer or in the hand: a small quiet plate with its name and what it is seen doing,
+ * with no tail, the same size at every zoom, over the bubbles. It is placed by its transform at its top left; it fades
+ * in after a short wait and out quickly, and in the hand it is there at once.
+ */
+.room-tag-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: var(--room-tag-label-height);
+  padding: 0 8px;
+  border: 1px solid var(--bubble-ink);
+  border-radius: 8px;
+  background: var(--bubble-tag);
+  color: var(--label-words);
+  box-shadow: 0 2px 6px var(--bubble-lift);
+  font-family: var(--tag-font);
+  font-size: 11.5px;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  translate: 0 2px;
+  transition: opacity 80ms ease-in, translate 80ms ease-in;
+}
+
+.room-tag-label--on {
+  opacity: 1;
+  translate: none;
+  transition: opacity 100ms ease-out 120ms, translate 100ms ease-out 120ms;
+}
+
+.room-tag-label--held {
+  transition: none;
+}
+
+.room-tag-label-name {
+  color: var(--room-tag-vendor);
+  font-weight: 400;
+}
+
+/* That of a helper: the same, smaller. */
+.room-tag-label--little {
+  height: var(--room-tag-little-height);
+  padding: 0 7px;
+  border-radius: 7px;
+  font-size: 10.5px;
+}
+
+/* The font has one weight: the name and what it is doing are told apart by a thin line between them. */
+.room-tag-label-text[hidden] {
+  display: none;
+}
+
+.room-tag-label-text {
+  padding-left: 6px;
+  border-left: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+}
+
+/*
+ * Napping: three "Z" drift up from the box's top middle (the top of the head when it only naps), growing and fading,
+ * as in the sample.
+ */
+.room-tag-zzz {
+  display: none;
+  position: absolute;
+  left: 50%;
+  top: 0;
+}
+
+.room-tag--napping .room-tag-zzz {
+  display: block;
+}
+
+.room-tag-zzz span {
+  --u: 0;
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  font-family: var(--tag-font);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--bubble-zzz);
+  -webkit-text-stroke: 4px var(--bubble-zzz-stroke);
+  paint-order: stroke fill;
+  transform-origin: 100% 100%;
+  animation: room-tag-z 2.2s linear infinite;
+}
+
+.room-tag-zzz span:nth-child(2) {
+  --u: 0.333;
+  animation-delay: -0.733s;
+}
+
+.room-tag-zzz span:nth-child(3) {
+  --u: 0.667;
+  animation-delay: -1.467s;
+}
+
+@keyframes room-tag-z {
+  from {
+    transform: translate(0, 0) scale(1);
+    opacity: 1;
+  }
+  50% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(10px, -34px) scale(2);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .room-tag--need .room-tag-bubble {
+    animation: none;
+  }
+
+  .room-tag--done .room-tag-bubble {
+    animation: none;
+  }
+
+  .room-tag-zzz span {
+    animation: none;
+    transform: translate(calc(var(--u) * 10px), calc(var(--u) * -34px)) scale(calc(1 + var(--u)));
+    opacity: min(1, calc((1 - var(--u)) * 2));
+  }
+
+  .room-tag-label,
+  .room-tag-label--on {
+    translate: none;
+    transition-property: opacity;
+  }
+}

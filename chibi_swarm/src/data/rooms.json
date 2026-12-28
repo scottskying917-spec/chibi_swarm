@@ -1,0 +1,3875 @@
+{
+  "version": 1,
+  "rooms": {
+    "office": {
+      "name": "一般辦公室",
+      "art": "",
+      "ink": "#3e4552",
+      "shell": "plain",
+      "dark": false,
+      "palette": null,
+      "calls": [
+        [
+          10,
+          10
+        ],
+        [
+          8,
+          12
+        ],
+        [
+          13,
+          7
+        ],
+        [
+          6,
+          14
+        ]
+      ],
+      "dial": null,
+      "fire": null,
+      "without": [
+        "tvset",
+        "rocker",
+        "arcade",
+        "signcup",
+        "signpad",
+        "hexwall",
+        "trolley",
+        "bench",
+        "octopus",
+        "scroll",
+        "fan",
+        "booth",
+        "foosball",
+        "sconce"
+      ],
+      "changes": {},
+      "pieces": [
+        {
+          "id": 1,
+          "kind": "rugblue",
+          "x": 1,
+          "y": 2,
+          "turned": false
+        },
+        {
+          "id": 2,
+          "kind": "mat",
+          "x": 1,
+          "y": 7,
+          "turned": false
+        },
+        {
+          "id": 3,
+          "kind": "rugblue",
+          "x": 1,
+          "y": 11,
+          "turned": false
+        },
+        {
+          "id": 4,
+          "kind": "rugcream",
+          "x": 11,
+          "y": 10,
+          "turned": false
+        },
+        {
+          "id": 5,
+          "kind": "painting",
+          "wall": "x0",
+          "at": 1.2,
+          "height": 82,
+          "turned": false
+        },
+        {
+          "id": 6,
+          "kind": "window",
+          "wall": "x0",
+          "at": 3.4,
+          "height": 70,
+          "turned": false
+        },
+        {
+          "id": 7,
+          "kind": "door",
+          "wall": "x0",
+          "at": 7.2,
+          "height": 0,
+          "turned": false
+        },
+        {
+          "id": 8,
+          "kind": "board",
+          "wall": "x0",
+          "at": 10.2,
+          "height": 70,
+          "turned": false
+        },
+        {
+          "id": 9,
+          "kind": "window",
+          "wall": "y0",
+          "at": 1.5,
+          "height": 70,
+          "turned": true
+        },
+        {
+          "id": 10,
+          "kind": "clock",
+          "wall": "y0",
+          "at": 9.6,
+          "height": 150,
+          "turned": true
+        },
+        {
+          "id": 11,
+          "kind": "window",
+          "wall": "y0",
+          "at": 11.5,
+          "height": 70,
+          "turned": true
+        },
+        {
+          "id": 12,
+          "kind": "bookshelf",
+          "x": 0,
+          "y": 0,
+          "turned": false
+        },
+        {
+          "id": 13,
+          "kind": "cabinet",
+          "x": 0,
+          "y": 5,
+          "turned": false
+        },
+        {
+          "id": 14,
+          "kind": "plant",
+          "x": 4,
+          "y": 0,
+          "turned": false
+        },
+        {
+          "id": 15,
+          "kind": "leaddesk",
+          "x": 2,
+          "y": 3,
+          "turned": true
+        },
+        {
+          "id": 16,
+          "kind": "leadchair",
+          "x": 3,
+          "y": 2,
+          "turned": false
+        },
+        {
+          "id": 17,
+          "kind": "glass",
+          "x": 0,
+          "y": 6,
+          "turned": false
+        },
+        {
+          "id": 18,
+          "kind": "glass",
+          "x": 3,
+          "y": 6,
+          "turned": false
+        },
+        {
+          "id": 19,
+          "kind": "glass",
+          "x": 5,
+          "y": 0,
+          "turned": true
+        },
+        {
+          "id": 20,
+          "kind": "glass",
+          "x": 5,
+          "y": 2,
+          "turned": true
+        },
+        {
+          "id": 21,
+          "kind": "glass",
+          "x": 5,
+          "y": 4,
+          "turned": true
+        },
+        {
+          "id": 22,
+          "kind": "plant",
+          "x": 5,
+          "y": 6,
+          "turned": false
+        },
+        {
+          "id": 23,
+          "kind": "server",
+          "x": 6,
+          "y": 0,
+          "turned": true
+        },
+        {
+          "id": 24,
+          "kind": "fridge",
+          "x": 7,
+          "y": 0,
+          "turned": true
+        },
+        {
+          "id": 25,
+          "kind": "counter",
+          "x": 8,
+          "y": 0,
+          "turned": true
+        },
+        {
+          "id": 26,
+          "kind": "water",
+          "x": 10,
+          "y": 0,
+          "turned": false
+        },
+        {
+          "id": 27,
+          "kind": "plant",
+          "x": 14,
+          "y": 0,
+          "turned": false
+        },
+        {
+          "id": 28,
+          "kind": "parcel",
+          "x": 0,
+          "y": 9,
+          "turned": false
+        },
+        {
+          "id": 29,
+          "kind": "bookshelf",
+          "x": 0,
+          "y": 13,
+          "turned": false
+        },
+        {
+          "id": 30,
+          "kind": "plant",
+          "x": 0,
+          "y": 14,
+          "turned": false
+        },
+        {
+          "id": 31,
+          "kind": "pouf",
+          "x": 3,
+          "y": 13,
+          "turned": false
+        },
+        {
+          "id": 32,
+          "kind": "desk",
+          "x": 7,
+          "y": 3,
+          "turned": true
+        },
+        {
+          "id": 33,
+          "kind": "chair",
+          "x": 8,
+          "y": 2,
+          "turned": false
+        },
+        {
+          "id": 34,
+          "kind": "desk",
+          "x": 11,
+          "y": 3,
+          "turned": true
+        },
+        {
+          "id": 35,
+          "kind": "chair",
+          "x": 12,
+          "y": 2,
+          "turned": false
+        },
+        {
+          "id": 36,
+          "kind": "desk",
+          "x": 7,
+          "y": 6,
+          "turned": true
+        },
+        {
+          "id": 37,
+          "kind": "chair",
+          "x": 8,
+          "y": 5,
+          "turned": false
+        },
+        {
+          "id": 38,
+          "kind": "desk",
+          "x": 11,
+          "y": 6,
+          "turned": true
+        },
+        {
+          "id": 39,
+          "kind": "chair",
+          "x": 12,
+          "y": 5,
+          "turned": false
+        },
+        {
+          "id": 40,
+          "kind": "sofa",
+          "x": 12,
+          "y": 10,
+          "turned": true
+        },
+        {
+          "id": 41,
+          "kind": "floorlamp",
+          "x": 14,
+          "y": 10,
+          "turned": false
+        },
+        {
+          "id": 42,
+          "kind": "pouf",
+          "x": 11,
+          "y": 13,
+          "turned": true
+        },
+        {
+          "id": 43,
+          "kind": "table",
+          "x": 12,
+          "y": 12,
+          "turned": true
+        },
+        {
+          "id": 44,
+          "kind": "pouf",
+          "x": 14,
+          "y": 13,
+          "turned": false
+        },
+        {
+          "id": 45,
+          "kind": "kettle",
+          "on": 25,
+          "dx": 0.45,
+          "dy": 0.5,
+          "turned": false
+        },
+        {
+          "id": 46,
+          "kind": "tray",
+          "on": 25,
+          "dx": 1.45,
+          "dy": 0.5,
+          "turned": false
+        },
+        {
+          "id": 47,
+          "kind": "lamp",
+          "on": 13,
+          "dx": 0.5,
+          "dy": 0.5,
+          "turned": false
+        },
+        {
+          "id": 48,
+          "kind": "tray",
+          "on": 43,
+          "dx": 1,
+          "dy": 0.5,
+          "turned": false
+        },
+        {
+          "id": 49,
+          "kind": "monitor",
+          "on": 15,
+          "dx": 0.3,
+          "dy": 0.5,
+          "turned": true
+        },
+        {
+          "id": 50,
+          "kind": "keyboard",
+          "on": 15,
+          "dx": 1.2,
+          "dy": 0.36,
+          "turned": false
+        },
+        {
+          "id": 51,
+          "kind": "succulent",
+          "on": 15,
+          "dx": 0.2,
+          "dy": 0.84,
+          "turned": false
+        },
+        {
+          "id": 52,
+          "kind": "monitor",
+          "on": 32,
+          "dx": 0.3,
+          "dy": 0.5,
+          "turned": true
+        },
+        {
+          "id": 53,
+          "kind": "keyboard",
+          "on": 32,
+          "dx": 1.2,
+          "dy": 0.36,
+          "turned": false
+        },
+        {
+          "id": 54,
+          "kind": "books",
+          "on": 32,
+          "dx": 0.2,
+          "dy": 0.84,
+          "turned": false
+        },
+        {
+          "id": 55,
+          "kind": "monitor",
+          "on": 34,
+          "dx": 0.3,
+          "dy": 0.5,
+          "turned": true
+        },
+        {
+          "id": 56,
+          "kind": "keyboard",
+          "on": 34,
+          "dx": 1.2,
+          "dy": 0.36,
+          "turned": false
+        },
+        {
+          "id": 57,
+          "kind": "succulent",
+          "on": 34,
+          "dx": 0.2,
+          "dy": 0.84,
+          "turned": false
+        },
+        {
+          "id": 58,
+          "kind": "monitor",
+          "on": 36,
+          "dx": 0.3,
+          "dy": 0.5,
+          "turned": true
+        },
+        {
+          "id": 59,
+          "kind": "keyboard",
+          "on": 36,
+          "dx": 1.2,
+          "dy": 0.36,
+          "turned": false
+        },
+        {
+          "id": 60,
+          "kind": "succulent",
+          "on": 36,
+          "dx": 0.2,
+          "dy": 0.84,
+          "turned": false
+        },
+        {
+          "id": 61,
+          "kind": "monitor",
+          "on": 38,
+          "dx": 0.3,
+          "dy": 0.5,
+          "turned": true
+        },
+        {
+          "id": 62,
+          "kind": "keyboard",
+          "on": 38,
+          "dx": 1.2,
+          "dy": 0.36,
+          "turned": false
+        },
+        {
+          "id": 63,
+          "kind": "books",
+          "on": 38,
+          "dx": 0.2,
+          "dy": 0.84,
+          "turned": false
+        }
+      ]
+    },
+    "gaming": {
+      "name": "電玩夜店",
+      "art": "g:",
+      "ink": "#1b1429",
+      "shell": "club",
+      "dark": true,
+      "palette": {
+        "floor": [
+          "#5b4f78",
+          "#4e4368",
+          "rgba(62,52,86,.65)"
+        ],
+        "wall": [
+          "#33254d",
+          "#291d40"
+        ],
+        "groove": [
+          "rgba(40,28,62,.55)",
+          "rgba(31,21,50,.55)"
+        ],
+        "base": [
+          "#221836",
+          "#1e152f",
+          "#52427a"
+        ],
+        "top": "#6b5b8e",
+        "ends": [
+          "#2a1f40",
+          "#241a38"
+        ],
+        "sides": [
+          "#241a38",
+          "#1d142e"
+        ]
+      },
+      "calls": [
+        [
+          12,
+          13
+        ],
+        [
+          14,
+          11
+        ],
+        [
+          8,
+          13
+        ],
+        [
+          14,
+          7
+        ]
+      ],
+      "dial": null,
+      "fire": null,
+      "without": [
+        "water",
+        "trolley",
+        "bench",
+        "octopus",
+        "scroll",
+        "fan",
+        "booth",
+        "foosball",
+        "sconce"
+      ],
+      "changes": {
+        "keyboard": {
+          "name": "鍵盤",
+          "group": "桌上小物",
+          "width": 92,
+          "drop": 20,
+          "top": true
+        },
+        "clock": {
+          "name": "時鐘",
+          "group": "牆上",
+          "width": 70,
+          "wall": {
+            "length": 0.8,
+            "height": 132
+          },
+          "screen": "clock"
+        },
+        "rugblue": {
+          "name": "藍地毯",
+          "group": "地板",
+          "footprint": [
+            3,
+            3
+          ],
+          "floor": {
+            "colors": [
+              "#3b2d56",
+              "#a66bff"
+            ]
+          }
+        },
+        "rugcream": {
+          "name": "米地毯",
+          "group": "地板",
+          "footprint": [
+            4,
+            4
+          ],
+          "floor": {
+            "colors": [
+              "#412b54",
+              "#ff4fd8"
+            ]
+          }
+        },
+        "mat": {
+          "name": "踏墊",
+          "group": "地板",
+          "footprint": [
+            1,
+            2
+          ],
+          "floor": {
+            "colors": [
+              "#382c54",
+              "#3cf2ff"
+            ]
+          }
+        }
+      },
+      "pieces": [
+        {
+          "id": 1,
+          "kind": "rugblue",
+          "x": 11,
+          "y": 1,
+          "turned": false
+        },
+        {
+          "id": 2,
+          "kind": "rugblue",
+          "x": 1,
+          "y": 7,
+          "turned": false
+        },
+        {
+          "id": 3,
+          "kind": "rugcream",
+          "x": 1,
+          "y": 11,
+          "turned": false
+        },
+        {
+          "id": 4,
+          "kind": "mat",
+          "x": 1,
+          "y": 3,
+          "turned": false
+        },
+        {
+          "id": 5,
+          "kind": "glass",
+          "x": 9,
+          "y": 0,
+          "turned": true
+        },
+        {
+          "id": 6,
+          "kind": "glass",
+          "x": 9,
+          "y": 2,
+          "turned": true
+        },
+        {
+          "id": 7,
+          "kind": "glass",
+          "x": 10,
+          "y": 4,
+          "turned": false
+        },
+        {
+          "id": 8,
+          "kind": "glass",
+          "x": 13,
+          "y": 4,
+          "turned": false
+        },
+        {
+          "id": 9,
+          "kind": "plant",
+          "x": 9,
+          "y": 4,
+          "turned": false
+        },
+        {
+          "id": 10,
+          "kind": "plant",
+          "x": 14,
+          "y": 0,
+          "turned": false
+        },
+        {
+          "id": 11,
+          "kind": "leaddesk",
+          "x": 11,
+          "y": 2,
+          "turned": true
+        },
+        {
+          "id": 12,
+          "kind": "leadchair",
+          "x": 12,
+          "y": 1,
+          "turned": false
+        },
+        {
+          "id": 13,
+          "kind": "server",
+          "x": 0,
+          "y": 1,
+          "turned": false
+        },
+        {
+          "id": 14,
+          "kind": "cabinet",
+          "x": 0,
+          "y": 2,
+          "turned": false
+        },
+        {
+          "id": 15,
+          "kind": "parcel",
+          "x": 0,
+          "y": 5,
+          "turned": false
+        },
+        {
+          "id": 16,
+          "kind": "tvset",
+          "x": 0,
+          "y": 7,
+          "turned": false
+        },
+        {
+          "id": 17,
+          "kind": "rocker",
+          "x": 2,
+          "y": 7,
+          "turned": false
+        },
+        {
+          "id": 18,
+          "kind": "rocker",
+          "x": 2,
+          "y": 8,
+          "turned": false
+        },
+        {
+          "id": 19,
+          "kind": "arcade",
+          "x": 0,
+          "y": 10,
+          "turned": true
+        },
+        {
+          "id": 20,
+          "kind": "plant",
+          "x": 0,
+          "y": 11,
+          "turned": false
+        },
+        {
+          "id": 21,
+          "kind": "fridge",
+          "x": 5,
+          "y": 0,
+          "turned": true
+        },
+        {
+          "id": 22,
+          "kind": "counter",
+          "x": 6,
+          "y": 0,
+          "turned": true
+        },
+        {
+          "id": 23,
+          "kind": "desk",
+          "x": 6,
+          "y": 4,
+          "turned": false
+        },
+        {
+          "id": 24,
+          "kind": "chair",
+          "x": 5,
+          "y": 5,
+          "turned": true
+        },
+        {
+          "id": 25,
+          "kind": "desk",
+          "x": 6,
+          "y": 7,
+          "turned": false
+        },
+        {
+          "id": 26,
+          "kind": "chair",
+          "x": 5,
+          "y": 8,
+          "turned": true
+        },
+        {
+          "id": 27,
+          "kind": "desk",
+          "x": 10,
+          "y": 6,
+          "turned": false
+        },
+        {
+          "id": 28,
+          "kind": "chair",
+          "x": 9,
+          "y": 7,
+          "turned": true
+        },
+        {
+          "id": 29,
+          "kind": "desk",
+          "x": 13,
+          "y": 6,
+          "turned": false
+        },
+        {
+          "id": 30,
+          "kind": "chair",
+          "x": 12,
+          "y": 7,
+          "turned": true
+        },
+        {
+          "id": 31,
+          "kind": "floorlamp",
+          "x": 1,
+          "y": 14,
+          "turned": false
+        },
+        {
+          "id": 32,
+          "kind": "sofa",
+          "x": 1,
+          "y": 12,
+          "turned": false
+        },
+        {
+          "id": 33,
+          "kind": "table",
+          "x": 3,
+          "y": 12,
+          "turned": false
+        },
+        {
+          "id": 34,
+          "kind": "pouf",
+          "x": 4,
+          "y": 11,
+          "turned": false
+        },
+        {
+          "id": 35,
+          "kind": "pouf",
+          "x": 4,
+          "y": 14,
+          "turned": false
+        },
+        {
+          "id": 36,
+          "kind": "plant",
+          "x": 14,
+          "y": 9,
+          "turned": false
+        },
+        {
+          "id": 37,
+          "kind": "painting",
+          "wall": "x0",
+          "at": 5.7,
+          "height": 82,
+          "turned": false
+        },
+        {
+          "id": 38,
+          "kind": "door",
+          "wall": "x0",
+          "at": 4,
+          "height": 0,
+          "turned": false
+        },
+        {
+          "id": 39,
+          "kind": "signpad",
+          "wall": "x0",
+          "at": 7.5,
+          "height": 136,
+          "turned": false
+        },
+        {
+          "id": 40,
+          "kind": "window",
+          "wall": "x0",
+          "at": 12.5,
+          "height": 70,
+          "turned": false
+        },
+        {
+          "id": 41,
+          "kind": "board",
+          "wall": "y0",
+          "at": 2.5,
+          "height": 70,
+          "turned": true
+        },
+        {
+          "id": 42,
+          "kind": "signcup",
+          "wall": "y0",
+          "at": 5.8,
+          "height": 128,
+          "turned": true
+        },
+        {
+          "id": 43,
+          "kind": "clock",
+          "wall": "y0",
+          "at": 7.6,
+          "height": 132,
+          "turned": true
+        },
+        {
+          "id": 44,
+          "kind": "hexwall",
+          "wall": "y0",
+          "at": 10.5,
+          "height": 112,
+          "turned": false
+        },
+        {
+          "id": 45,
+          "kind": "window",
+          "wall": "y0",
+          "at": 12.8,
+          "height": 70,
+          "turned": true
+        },
+        {
+          "id": 46,
+          "kind": "kettle",
+          "on": 22,
+          "dx": 0.45,
+          "dy": 0.5,
+          "turned": false
+        },
+        {
+          "id": 47,
+          "kind": "tray",
+          "on": 22,
+          "dx": 1.45,
+          "dy": 0.5,
+          "turned": false
+        },
+        {
+          "id": 48,
+          "kind": "lamp",
+          "on": 14,
+          "dx": 0.5,
+          "dy": 0.5,
+          "turned": false
+        },
+        {
+          "id": 49,
+          "kind": "tray",
+          "on": 33,
+          "dx": 0.5,
+          "dy": 1,
+          "turned": true
+        },
+        {
+          "id": 50,
+          "kind": "monitor",
+          "on": 11,
+          "dx": 0.3,
+          "dy": 0.5,
+          "turned": true
+        },
+        {
+          "id": 51,
+          "kind": "keyboard",
+          "on": 11,
+          "dx": 1.2,
+          "dy": 0.36,
+          "turned": false
+        },
+        {
+          "id": 52,
+          "kind": "succulent",
+          "on": 11,
+          "dx": 0.2,
+          "dy": 0.84,
+          "turned": false
+        },
+        {
+          "id": 53,
+          "kind": "monitor",
+          "on": 23,
+          "dx": 0.5,
+          "dy": 0.3,
+          "turned": false
+        },
+        {
+          "id": 54,
+          "kind": "keyboard",
+          "on": 23,
+          "dx": 0.36,
+          "dy": 1.2,
+          "turned": true
+        },
+        {
+          "id": 55,
+          "kind": "books",
+          "on": 23,
+          "dx": 0.84,
+          "dy": 0.2,
+          "turned": true
+        },
+        {
+          "id": 56,
+          "kind": "monitor",
+          "on": 25,
+          "dx": 0.5,
+          "dy": 0.3,
+          "turned": false
+        },
+        {
+          "id": 57,
+          "kind": "keyboard",
+          "on": 25,
+          "dx": 0.36,
+          "dy": 1.2,
+          "turned": true
+        },
+        {
+          "id": 58,
+          "kind": "succulent",
+          "on": 25,
+          "dx": 0.84,
+          "dy": 0.2,
+          "turned": true
+        },
+        {
+          "id": 59,
+          "kind": "monitor",
+          "on": 27,
+          "dx": 0.5,
+          "dy": 0.3,
+          "turned": false
+        },
+        {
+          "id": 60,
+          "kind": "keyboard",
+          "on": 27,
+          "dx": 0.36,
+          "dy": 1.2,
+          "turned": true
+        },
+        {
+          "id": 61,
+          "kind": "succulent",
+          "on": 27,
+          "dx": 0.84,
+          "dy": 0.2,
+          "turned": true
+        },
+        {
+          "id": 62,
+          "kind": "monitor",
+          "on": 29,
+          "dx": 0.5,
+          "dy": 0.3,
+          "turned": false
+        },
+        {
+          "id": 63,
+          "kind": "keyboard",
+          "on": 29,
+          "dx": 0.36,
+          "dy": 1.2,
+          "turned": true
+        },
+        {
+          "id": 64,
+          "kind": "books",
+          "on": 29,
+          "dx": 0.84,
+          "dy": 0.2,
+          "turned": true
+        }
+      ]
+    },
+    "royal": {
+      "name": "純白宮廷",
+      "art": "r:",
+      "ink": "#4A382B",
+      "shell": "royal",
+      "dark": false,
+      "palette": {
+        "wall": [
+          "#F7F3EA",
+          "#EFE8DA"
+        ],
+        "top": "#EDE5D6",
+        "ends": [
+          "#E2D9C9",
+          "#D9CFBD"
+        ],
+        "sides": [
+          "#D8CEBC",
+          "#CFC4B0"
+        ],
+        "sky": "#ece3d4"
+      },
+      "calls": [
+        [
+          10,
+          12
+        ],
+        [
+          12,
+          10
+        ],
+        [
+          8,
+          14
+        ],
+        [
+          14,
+          8
+        ]
+      ],
+      "dial": {
+        "color": "#8C6226",
+        "highlight": "#E2C17A",
+        "radius": 0.5
+      },
+      "fire": {
+        "x": 0.53,
+        "y": 0.83,
+        "w": 0.34,
+        "h": 0.3
+      },
+      "without": [
+        "rocker",
+        "hexwall",
+        "octopus",
+        "scroll",
+        "fan",
+        "booth",
+        "foosball",
+        "sconce"
+      ],
+      "changes": {
+        "glass": {
+          "name": "石欄杆",
+          "group": "隔間",
+          "footprint": [
+            2,
+            1
+          ],
+          "width": 120,
+          "drop": 32,
+          "edge": true
+        },
+        "keyboard": {
+          "name": "鍵盤",
+          "group": "桌上小物",
+          "width": 92,
+          "drop": 20,
+          "top": true
+        },
+        "clock": {
+          "name": "時鐘",
+          "group": "牆上",
+          "width": 54,
+          "wall": {
+            "length": 0.8,
+            "height": 140
+          }
+        },
+        "painting": {
+          "name": "花園風景畫",
+          "group": "牆上",
+          "width": 90,
+          "wall": {
+            "length": 1.6,
+            "height": 96
+          }
+        },
+        "rugblue": {
+          "name": "藍地毯",
+          "group": "地板",
+          "footprint": [
+            3,
+            3
+          ],
+          "floor": {
+            "colors": [
+              "#EAD8DA",
+              "#D4AF67"
+            ]
+          }
+        },
+        "rugcream": {
+          "name": "米地毯",
+          "group": "地板",
+          "footprint": [
+            4,
+            4
+          ],
+          "floor": {
+            "colors": [
+              "#EEDDE0",
+              "#D4AF67"
+            ]
+          }
+        },
+        "mat": {
+          "name": "踏墊",
+          "group": "地板",
+          "footprint": [
+            1,
+            2
+          ],
+          "floor": {
+            "colors": [
+              "#E8DFD1",
+              "#DFB6BC"
+            ]
+          }
+        },
+        "tvset": {
+          "name": "三角鋼琴",
+          "group": "宮廷才有",
+          "footprint": [
+            1,
+            2
+          ],
+          "width": 170,
+          "drop": 44,
+          "face": "x",
+          "wallBack": false
+        },
+        "arcade": {
+          "name": "大理石壁爐",
+          "group": "宮廷才有",
+          "footprint": [
+            1,
+            1
+          ],
+          "width": 120,
+          "drop": 24,
+          "face": "x",
+          "back": 0.3
+        },
+        "signcup": {
+          "name": "金框鏡",
+          "group": "牆上",
+          "width": 46,
+          "wall": {
+            "length": 0.9,
+            "height": 120
+          }
+        },
+        "signpad": {
+          "name": "皇冠徽章",
+          "group": "牆上",
+          "width": 62,
+          "wall": {
+            "length": 1.4,
+            "height": 136
+          }
+        },
+        "trolley": {
+          "name": "下午茶推車",
+          "group": "宮廷才有",
+          "footprint": [
+            1,
+            1
+          ],
+          "width": 70,
+          "drop": 17.5
+        },
+        "bench": {
+          "name": "長琴凳",
+          "group": "宮廷才有",
+          "footprint": [
+            1,
+            2
+          ],
+          "width": 168,
+          "drop": 22,
+          "seat": 60,
+          "face": "x",
+          "lean": -0.02,
+          "away": true,
+          "open": true
+        }
+      },
+      "pieces": [
+        {
+          "id": 1,
+          "kind": "rugblue",
+          "x": 1,
+          "y": 1,
+          "turned": false
+        },
+        {
+          "id": 2,
+          "kind": "rugblue",
+          "x": 1,
+          "y": 11,
+          "turned": false
+        },
+        {
+          "id": 3,
+          "kind": "rugcream",
+          "x": 6,
+          "y": 6,
+          "turned": false
+        },
+        {
+          "id": 4,
+          "kind": "mat",
+          "x": 1,
+          "y": 6,
+          "turned": false
+        },
+        {
+          "id": 5,
+          "kind": "glass",
+          "x": 0,
+          "y": 5,
+          "turned": false
+        },
+        {
+          "id": 6,
+          "kind": "glass",
+          "x": 3,
+          "y": 5,
+          "turned": false
+        },
+        {
+          "id": 7,
+          "kind": "glass",
+          "x": 5,
+          "y": 0,
+          "turned": true
+        },
+        {
+          "id": 8,
+          "kind": "glass",
+          "x": 5,
+          "y": 3,
+          "turned": true
+        },
+        {
+          "id": 9,
+          "kind": "plant",
+          "x": 5,
+          "y": 5,
+          "turned": false
+        },
+        {
+          "id": 10,
+          "kind": "plant",
+          "x": 0,
+          "y": 0,
+          "turned": false
+        },
+        {
+          "id": 11,
+          "kind": "bookshelf",
+          "x": 0,
+          "y": 1,
+          "turned": false
+        },
+        {
+          "id": 12,
+          "kind": "cabinet",
+          "x": 0,
+          "y": 2,
+          "turned": false
+        },
+        {
+          "id": 13,
+          "kind": "leaddesk",
+          "x": 2,
+          "y": 2,
+          "turned": true
+        },
+        {
+          "id": 14,
+          "kind": "leadchair",
+          "x": 3,
+          "y": 1,
+          "turned": false
+        },
+        {
+          "id": 15,
+          "kind": "tvset",
+          "x": 0,
+          "y": 12,
+          "turned": false
+        },
+        {
+          "id": 16,
+          "kind": "bench",
+          "x": 1,
+          "y": 12,
+          "turned": false
+        },
+        {
+          "id": 17,
+          "kind": "plant",
+          "x": 0,
+          "y": 14,
+          "turned": false
+        },
+        {
+          "id": 18,
+          "kind": "water",
+          "x": 6,
+          "y": 0,
+          "turned": false
+        },
+        {
+          "id": 19,
+          "kind": "counter",
+          "x": 7,
+          "y": 0,
+          "turned": true
+        },
+        {
+          "id": 20,
+          "kind": "fridge",
+          "x": 9,
+          "y": 0,
+          "turned": true
+        },
+        {
+          "id": 21,
+          "kind": "arcade",
+          "x": 11,
+          "y": 0,
+          "turned": true
+        },
+        {
+          "id": 22,
+          "kind": "parcel",
+          "x": 13,
+          "y": 0,
+          "turned": false
+        },
+        {
+          "id": 23,
+          "kind": "plant",
+          "x": 14,
+          "y": 0,
+          "turned": false
+        },
+        {
+          "id": 24,
+          "kind": "desk",
+          "x": 4,
+          "y": 7,
+          "turned": false
+        },
+        {
+          "id": 25,
+          "kind": "chair",
+          "x": 3,
+          "y": 8,
+          "turned": true
+        },
+        {
+          "id": 26,
+          "kind": "desk",
+          "x": 4,
+          "y": 10,
+          "turned": false
+        },
+        {
+          "id": 27,
+          "kind": "chair",
+          "x": 3,
+          "y": 11,
+          "turned": true
+        },
+        {
+          "id": 28,
+          "kind": "desk",
+          "x": 7,
+          "y": 4,
+          "turned": true
+        },
+        {
+          "id": 29,
+          "kind": "chair",
+          "x": 8,
+          "y": 3,
+          "turned": false
+        },
+        {
+          "id": 30,
+          "kind": "desk",
+          "x": 10,
+          "y": 4,
+          "turned": true
+        },
+        {
+          "id": 31,
+          "kind": "chair",
+          "x": 11,
+          "y": 3,
+          "turned": false
+        },
+        {
+          "id": 32,
+          "kind": "sofa",
+          "x": 7,
+          "y": 6,
+          "turned": true
+        },
+        {
+          "id": 33,
+          "kind": "floorlamp",
+          "x": 9,
+          "y": 6,
+          "turned": false
+        },
+        {
+          "id": 34,
+          "kind": "table",
+          "x": 7,
+          "y": 8,
+          "turned": true
+        },
+        {
+          "id": 35,
+          "kind": "pouf",
+          "x": 6,
+          "y": 8,
+          "turned": false
+        },
+        {
+          "id": 36,
+          "kind": "pouf",
+          "x": 9,
+          "y": 9,
+          "turned": false
+        },
+        {
+          "id": 37,
+          "kind": "trolley",
+          "x": 10,
+          "y": 7,
+          "turned": false
+        },
+        {
+          "id": 38,
+          "kind": "painting",
+          "wall": "y0",
+          "at": 0.7,
+          "height": 96,
+          "turned": true
+        },
+        {
+          "id": 39,
+          "kind": "window",
+          "wall": "x0",
+          "at": 3.8,
+          "height": 70,
+          "turned": false
+        },
+        {
+          "id": 40,
+          "kind": "door",
+          "wall": "x0",
+          "at": 6.8,
+          "height": 0,
+          "turned": false
+        },
+        {
+          "id": 41,
+          "kind": "board",
+          "wall": "x0",
+          "at": 9.5,
+          "height": 70,
+          "turned": false
+        },
+        {
+          "id": 42,
+          "kind": "signpad",
+          "wall": "x0",
+          "at": 12.8,
+          "height": 136,
+          "turned": false
+        },
+        {
+          "id": 43,
+          "kind": "window",
+          "wall": "y0",
+          "at": 2.5,
+          "height": 70,
+          "turned": true
+        },
+        {
+          "id": 44,
+          "kind": "signcup",
+          "wall": "y0",
+          "at": 7.5,
+          "height": 120,
+          "turned": true
+        },
+        {
+          "id": 45,
+          "kind": "clock",
+          "wall": "y0",
+          "at": 9.3,
+          "height": 140,
+          "turned": true
+        },
+        {
+          "id": 46,
+          "kind": "painting",
+          "wall": "y0",
+          "at": 10.9,
+          "height": 96,
+          "turned": true
+        },
+        {
+          "id": 47,
+          "kind": "window",
+          "wall": "y0",
+          "at": 12.8,
+          "height": 70,
+          "turned": true
+        },
+        {
+          "id": 48,
+          "kind": "kettle",
+          "on": 19,
+          "dx": 0.45,
+          "dy": 0.5,
+          "turned": false
+        },
+        {
+          "id": 49,
+          "kind": "tray",
+          "on": 19,
+          "dx": 1.45,
+          "dy": 0.5,
+          "turned": false
+        },
+        {
+          "id": 50,
+          "kind": "lamp",
+          "on": 12,
+          "dx": 0.5,
+          "dy": 0.5,
+          "turned": false
+        },
+        {
+          "id": 51,
+          "kind": "tray",
+          "on": 34,
+          "dx": 1,
+          "dy": 0.5,
+          "turned": false
+        },
+        {
+          "id": 52,
+          "kind": "monitor",
+          "on": 13,
+          "dx": 0.3,
+          "dy": 0.5,
+          "turned": true
+        },
+        {
+          "id": 53,
+          "kind": "keyboard",
+          "on": 13,
+          "dx": 1.2,
+          "dy": 0.36,
+          "turned": false
+        },
+        {
+          "id": 54,
+          "kind": "succulent",
+          "on": 13,
+          "dx": 0.2,
+          "dy": 0.84,
+          "turned": false
+        },
+        {
+          "id": 55,
+          "kind": "monitor",
+          "on": 24,
+          "dx": 0.5,
+          "dy": 0.3,
+          "turned": false
+        },
+        {
+          "id": 56,
+          "kind": "keyboard",
+          "on": 24,
+          "dx": 0.36,
+          "dy": 1.2,
+          "turned": true
+        },
+        {
+          "id": 57,
+          "kind": "books",
+          "on": 24,
+          "dx": 0.84,
+          "dy": 0.2,
+          "turned": true
+        },
+        {
+          "id": 58,
+          "kind": "monitor",
+          "on": 26,
+          "dx": 0.5,
+          "dy": 0.3,
+          "turned": false
+        },
+        {
+          "id": 59,
+          "kind": "keyboard",
+          "on": 26,
+          "dx": 0.36,
+          "dy": 1.2,
+          "turned": true
+        },
+        {
+          "id": 60,
+          "kind": "succulent",
+          "on": 26,
+          "dx": 0.84,
+          "dy": 0.2,
+          "turned": true
+        },
+        {
+          "id": 61,
+          "kind": "monitor",
+          "on": 28,
+          "dx": 0.3,
+          "dy": 0.5,
+          "turned": true
+        },
+        {
+          "id": 62,
+          "kind": "keyboard",
+          "on": 28,
+          "dx": 1.2,
+          "dy": 0.36,
+          "turned": false
+        },
+        {
+          "id": 63,
+          "kind": "succulent",
+          "on": 28,
+          "dx": 0.2,
+          "dy": 0.84,
+          "turned": false
+        },
+        {
+          "id": 64,
+          "kind": "monitor",
+          "on": 30,
+          "dx": 0.3,
+          "dy": 0.5,
+          "turned": true
+        },
+        {
+          "id": 65,
+          "kind": "keyboard",
+          "on": 30,
+          "dx": 1.2,
+          "dy": 0.36,
+          "turned": false
+        },
+        {
+          "id": 66,
+          "kind": "books",
+          "on": 30,
+          "dx": 0.2,
+          "dy": 0.84,
+          "turned": false
+        }
+      ]
+    },
+    "sea": {
+      "name": "深海",
+      "art": "d:",
+      "ink": "#1D334A",
+      "shell": "sea",
+      "dark": true,
+      "palette": {
+        "wall": [
+          "#206E92",
+          "#1D6588"
+        ],
+        "top": "#4D7F9C",
+        "ends": [
+          "#2C5975",
+          "#24506A"
+        ],
+        "sides": [
+          "#3E7D97",
+          "#356F88"
+        ],
+        "sky": "#0d2a40"
+      },
+      "calls": [
+        [
+          12,
+          11
+        ],
+        [
+          10,
+          13
+        ],
+        [
+          14,
+          9
+        ],
+        [
+          7,
+          14
+        ]
+      ],
+      "dial": {
+        "color": "#1D334A",
+        "tip": "#6FF2E8",
+        "hub": "#FF8A7A",
+        "radius": 0.42
+      },
+      "fire": null,
+      "without": [
+        "hexwall",
+        "trolley",
+        "bench",
+        "scroll",
+        "fan",
+        "booth",
+        "foosball",
+        "sconce"
+      ],
+      "changes": {
+        "water": {
+          "name": "玻璃水罐",
+          "group": "櫃子和設備",
+          "footprint": [
+            1,
+            1
+          ],
+          "width": 60,
+          "drop": 16
+        },
+        "glass": {
+          "name": "珊瑚玻璃隔間",
+          "group": "隔間",
+          "footprint": [
+            2,
+            1
+          ],
+          "width": 120,
+          "drop": 32,
+          "edge": true
+        },
+        "keyboard": {
+          "name": "鍵盤",
+          "group": "桌上小物",
+          "width": 92,
+          "drop": 20,
+          "top": true
+        },
+        "clock": {
+          "name": "時鐘",
+          "group": "牆上",
+          "width": 56,
+          "wall": {
+            "length": 0.8,
+            "height": 140
+          }
+        },
+        "painting": {
+          "name": "鯨魚畫",
+          "group": "牆上",
+          "width": 90,
+          "wall": {
+            "length": 1.6,
+            "height": 96
+          }
+        },
+        "rugblue": {
+          "name": "藍地毯",
+          "group": "地板",
+          "footprint": [
+            3,
+            3
+          ],
+          "floor": {
+            "colors": [
+              "#F49B86",
+              "#F8E5D3"
+            ]
+          }
+        },
+        "rugcream": {
+          "name": "米地毯",
+          "group": "地板",
+          "footprint": [
+            4,
+            4
+          ],
+          "floor": {
+            "colors": [
+              "#EFE8D8",
+              "#7EC3D6"
+            ]
+          }
+        },
+        "mat": {
+          "name": "踏墊",
+          "group": "地板",
+          "footprint": [
+            1,
+            2
+          ],
+          "floor": {
+            "colors": [
+              "#DCEEF2",
+              "#66F0E6"
+            ]
+          }
+        },
+        "tvset": {
+          "name": "聲納控制台",
+          "group": "深海才有",
+          "footprint": [
+            1,
+            2
+          ],
+          "width": 172,
+          "drop": 44,
+          "face": "x",
+          "wallBack": true,
+          "screen": "sonar"
+        },
+        "rocker": {
+          "name": "貝殼觀景椅",
+          "group": "深海才有",
+          "footprint": [
+            1,
+            1
+          ],
+          "width": 80,
+          "drop": 22,
+          "seat": 14,
+          "face": "x",
+          "lean": -0.06,
+          "away": true
+        },
+        "arcade": {
+          "name": "水母缸",
+          "group": "深海才有",
+          "footprint": [
+            1,
+            1
+          ],
+          "width": 70,
+          "drop": 18,
+          "face": "y"
+        },
+        "signcup": {
+          "name": "船舵",
+          "group": "牆上",
+          "width": 62,
+          "wall": {
+            "length": 1.1,
+            "height": 124
+          }
+        },
+        "signpad": {
+          "name": "水母燈牌",
+          "group": "牆上",
+          "width": 46,
+          "wall": {
+            "length": 1.4,
+            "height": 136
+          },
+          "glow": "#66F0E6"
+        },
+        "octopus": {
+          "name": "章魚擺飾",
+          "group": "深海才有",
+          "footprint": [
+            1,
+            1
+          ],
+          "width": 58,
+          "drop": 14.5
+        }
+      },
+      "pieces": [
+        {
+          "id": 1,
+          "kind": "rugblue",
+          "x": 1,
+          "y": 5,
+          "turned": false
+        },
+        {
+          "id": 2,
+          "kind": "rugblue",
+          "x": 2,
+          "y": 1,
+          "turned": false
+        },
+        {
+          "id": 3,
+          "kind": "rugcream",
+          "x": 2,
+          "y": 11,
+          "turned": false
+        },
+        {
+          "id": 4,
+          "kind": "mat",
+          "x": 1,
+          "y": 10,
+          "turned": false
+        },
+        {
+          "id": 5,
+          "kind": "glass",
+          "x": 0,
+          "y": 4,
+          "turned": false
+        },
+        {
+          "id": 6,
+          "kind": "glass",
+          "x": 2,
+          "y": 4,
+          "turned": false
+        },
+        {
+          "id": 7,
+          "kind": "plant",
+          "x": 4,
+          "y": 4,
+          "turned": false
+        },
+        {
+          "id": 8,
+          "kind": "glass",
+          "x": 4,
+          "y": 5,
+          "turned": true
+        },
+        {
+          "id": 9,
+          "kind": "glass",
+          "x": 4,
+          "y": 8,
+          "turned": true
+        },
+        {
+          "id": 10,
+          "kind": "glass",
+          "x": 0,
+          "y": 9,
+          "turned": false
+        },
+        {
+          "id": 11,
+          "kind": "glass",
+          "x": 2,
+          "y": 9,
+          "turned": false
+        },
+        {
+          "id": 12,
+          "kind": "leaddesk",
+          "x": 2,
+          "y": 6,
+          "turned": false
+        },
+        {
+          "id": 13,
+          "kind": "leadchair",
+          "x": 1,
+          "y": 7,
+          "turned": true
+        },
+        {
+          "id": 14,
+          "kind": "server",
+          "x": 0,
+          "y": 1,
+          "turned": false
+        },
+        {
+          "id": 15,
+          "kind": "bookshelf",
+          "x": 0,
+          "y": 2,
+          "turned": false
+        },
+        {
+          "id": 16,
+          "kind": "cabinet",
+          "x": 0,
+          "y": 3,
+          "turned": false
+        },
+        {
+          "id": 17,
+          "kind": "parcel",
+          "x": 0,
+          "y": 12,
+          "turned": false
+        },
+        {
+          "id": 18,
+          "kind": "plant",
+          "x": 0,
+          "y": 14,
+          "turned": false
+        },
+        {
+          "id": 19,
+          "kind": "tvset",
+          "x": 3,
+          "y": 0,
+          "turned": true
+        },
+        {
+          "id": 20,
+          "kind": "rocker",
+          "x": 3,
+          "y": 2,
+          "turned": true
+        },
+        {
+          "id": 21,
+          "kind": "rocker",
+          "x": 4,
+          "y": 2,
+          "turned": true
+        },
+        {
+          "id": 22,
+          "kind": "water",
+          "x": 8,
+          "y": 0,
+          "turned": false
+        },
+        {
+          "id": 23,
+          "kind": "counter",
+          "x": 9,
+          "y": 0,
+          "turned": true
+        },
+        {
+          "id": 24,
+          "kind": "fridge",
+          "x": 11,
+          "y": 0,
+          "turned": true
+        },
+        {
+          "id": 25,
+          "kind": "arcade",
+          "x": 13,
+          "y": 0,
+          "turned": false
+        },
+        {
+          "id": 26,
+          "kind": "plant",
+          "x": 14,
+          "y": 0,
+          "turned": false
+        },
+        {
+          "id": 27,
+          "kind": "octopus",
+          "x": 13,
+          "y": 2,
+          "turned": false
+        },
+        {
+          "id": 28,
+          "kind": "desk",
+          "x": 6,
+          "y": 5,
+          "turned": true
+        },
+        {
+          "id": 29,
+          "kind": "chair",
+          "x": 7,
+          "y": 4,
+          "turned": false
+        },
+        {
+          "id": 30,
+          "kind": "desk",
+          "x": 10,
+          "y": 5,
+          "turned": true
+        },
+        {
+          "id": 31,
+          "kind": "chair",
+          "x": 11,
+          "y": 4,
+          "turned": false
+        },
+        {
+          "id": 32,
+          "kind": "desk",
+          "x": 7,
+          "y": 8,
+          "turned": true
+        },
+        {
+          "id": 33,
+          "kind": "chair",
+          "x": 8,
+          "y": 7,
+          "turned": false
+        },
+        {
+          "id": 34,
+          "kind": "desk",
+          "x": 11,
+          "y": 8,
+          "turned": true
+        },
+        {
+          "id": 35,
+          "kind": "chair",
+          "x": 12,
+          "y": 7,
+          "turned": false
+        },
+        {
+          "id": 36,
+          "kind": "floorlamp",
+          "x": 2,
+          "y": 11,
+          "turned": false
+        },
+        {
+          "id": 37,
+          "kind": "sofa",
+          "x": 2,
+          "y": 12,
+          "turned": false
+        },
+        {
+          "id": 38,
+          "kind": "table",
+          "x": 4,
+          "y": 12,
+          "turned": false
+        },
+        {
+          "id": 39,
+          "kind": "pouf",
+          "x": 5,
+          "y": 11,
+          "turned": false
+        },
+        {
+          "id": 40,
+          "kind": "pouf",
+          "x": 5,
+          "y": 14,
+          "turned": false
+        },
+        {
+          "id": 41,
+          "kind": "painting",
+          "wall": "x0",
+          "at": 4.1,
+          "height": 96,
+          "turned": false
+        },
+        {
+          "id": 42,
+          "kind": "window",
+          "wall": "x0",
+          "at": 6.5,
+          "height": 70,
+          "turned": false
+        },
+        {
+          "id": 43,
+          "kind": "door",
+          "wall": "x0",
+          "at": 11,
+          "height": 0,
+          "turned": false
+        },
+        {
+          "id": 44,
+          "kind": "window",
+          "wall": "x0",
+          "at": 12.8,
+          "height": 70,
+          "turned": false
+        },
+        {
+          "id": 45,
+          "kind": "signpad",
+          "wall": "y0",
+          "at": 3.5,
+          "height": 136,
+          "turned": true
+        },
+        {
+          "id": 46,
+          "kind": "board",
+          "wall": "y0",
+          "at": 6.4,
+          "height": 70,
+          "turned": true
+        },
+        {
+          "id": 47,
+          "kind": "signcup",
+          "wall": "y0",
+          "at": 9.5,
+          "height": 124,
+          "turned": true
+        },
+        {
+          "id": 48,
+          "kind": "clock",
+          "wall": "y0",
+          "at": 11.2,
+          "height": 140,
+          "turned": true
+        },
+        {
+          "id": 49,
+          "kind": "window",
+          "wall": "y0",
+          "at": 12.8,
+          "height": 70,
+          "turned": true
+        },
+        {
+          "id": 50,
+          "kind": "kettle",
+          "on": 23,
+          "dx": 0.45,
+          "dy": 0.5,
+          "turned": false
+        },
+        {
+          "id": 51,
+          "kind": "tray",
+          "on": 23,
+          "dx": 1.45,
+          "dy": 0.5,
+          "turned": false
+        },
+        {
+          "id": 52,
+          "kind": "lamp",
+          "on": 16,
+          "dx": 0.5,
+          "dy": 0.5,
+          "turned": false
+        },
+        {
+          "id": 53,
+          "kind": "tray",
+          "on": 38,
+          "dx": 0.5,
+          "dy": 1,
+          "turned": true
+        },
+        {
+          "id": 54,
+          "kind": "monitor",
+          "on": 12,
+          "dx": 0.5,
+          "dy": 0.3,
+          "turned": false
+        },
+        {
+          "id": 55,
+          "kind": "keyboard",
+          "on": 12,
+          "dx": 0.36,
+          "dy": 1.2,
+          "turned": true
+        },
+        {
+          "id": 56,
+          "kind": "succulent",
+          "on": 12,
+          "dx": 0.84,
+          "dy": 0.2,
+          "turned": true
+        },
+        {
+          "id": 57,
+          "kind": "monitor",
+          "on": 28,
+          "dx": 0.3,
+          "dy": 0.5,
+          "turned": true
+        },
+        {
+          "id": 58,
+          "kind": "keyboard",
+          "on": 28,
+          "dx": 1.2,
+          "dy": 0.36,
+          "turned": false
+        },
+        {
+          "id": 59,
+          "kind": "books",
+          "on": 28,
+          "dx": 0.2,
+          "dy": 0.84,
+          "turned": false
+        },
+        {
+          "id": 60,
+          "kind": "monitor",
+          "on": 30,
+          "dx": 0.3,
+          "dy": 0.5,
+          "turned": true
+        },
+        {
+          "id": 61,
+          "kind": "keyboard",
+          "on": 30,
+          "dx": 1.2,
+          "dy": 0.36,
+          "turned": false
+        },
+        {
+          "id": 62,
+          "kind": "succulent",
+          "on": 30,
+          "dx": 0.2,
+          "dy": 0.84,
+          "turned": false
+        },
+        {
+          "id": 63,
+          "kind": "monitor",
+          "on": 32,
+          "dx": 0.3,
+          "dy": 0.5,
+          "turned": true
+        },
+        {
+          "id": 64,
+          "kind": "keyboard",
+          "on": 32,
+          "dx": 1.2,
+          "dy": 0.36,
+          "turned": false
+        },
+        {
+          "id": 65,
+          "kind": "succulent",
+          "on": 32,
+          "dx": 0.2,
+          "dy": 0.84,
+          "turned": false
+        },
+        {
+          "id": 66,
+          "kind": "monitor",
+          "on": 34,
+          "dx": 0.3,
+          "dy": 0.5,
+          "turned": true
+        },
+        {
+          "id": 67,
+          "kind": "keyboard",
+          "on": 34,
+          "dx": 1.2,
+          "dy": 0.36,
+          "turned": false
+        },
+        {
+          "id": 68,
+          "kind": "books",
+          "on": 34,
+          "dx": 0.2,
+          "dy": 0.84,
+          "turned": false
+        }
+      ]
+    },
+    "zen": {
+      "name": "日式",
+      "art": "j:",
+      "ink": "#3A281E",
+      "shell": "zen",
+      "dark": false,
+      "palette": {
+        "wall": [
+          "#F0E8D6",
+          "#E6DCC6"
+        ],
+        "top": "#C8B89E",
+        "ends": [
+          "#8C5E3C",
+          "#7A5032"
+        ],
+        "sides": [
+          "#B8AE80",
+          "#ADA273"
+        ],
+        "sky": "#e7dfcb"
+      },
+      "calls": [
+        [
+          8,
+          11
+        ],
+        [
+          13,
+          11
+        ],
+        [
+          7,
+          14
+        ],
+        [
+          14,
+          6
+        ]
+      ],
+      "dial": {
+        "color": "#4A2E1E",
+        "radius": 0.5
+      },
+      "fire": null,
+      "without": [
+        "hexwall",
+        "trolley",
+        "bench",
+        "octopus",
+        "booth",
+        "foosball",
+        "sconce"
+      ],
+      "changes": {
+        "glass": {
+          "name": "障子隔間",
+          "group": "隔間",
+          "footprint": [
+            2,
+            1
+          ],
+          "width": 120,
+          "drop": 32,
+          "edge": true
+        },
+        "keyboard": {
+          "name": "鍵盤",
+          "group": "桌上小物",
+          "width": 92,
+          "drop": 20,
+          "top": true
+        },
+        "clock": {
+          "name": "時鐘",
+          "group": "牆上",
+          "width": 52,
+          "wall": {
+            "length": 0.8,
+            "height": 140
+          }
+        },
+        "rugblue": {
+          "name": "藍地毯",
+          "group": "地板",
+          "footprint": [
+            3,
+            3
+          ],
+          "floor": {
+            "colors": [
+              "#C9BE8E",
+              "#C94A38"
+            ]
+          }
+        },
+        "rugcream": {
+          "name": "米地毯",
+          "group": "地板",
+          "footprint": [
+            4,
+            4
+          ],
+          "floor": {
+            "colors": [
+              "#C9BE8E",
+              "#C94A38"
+            ]
+          }
+        },
+        "mat": {
+          "name": "踏墊",
+          "group": "地板",
+          "footprint": [
+            1,
+            2
+          ],
+          "floor": {
+            "colors": [
+              "#B39567",
+              "#8C5E3C"
+            ]
+          }
+        },
+        "tvset": {
+          "name": "茶道花藝櫃",
+          "group": "和室才有",
+          "footprint": [
+            1,
+            2
+          ],
+          "width": 172,
+          "drop": 44,
+          "face": "x",
+          "wallBack": true
+        },
+        "rocker": {
+          "name": "和風木椅",
+          "group": "和室才有",
+          "footprint": [
+            1,
+            1
+          ],
+          "width": 72,
+          "drop": 22,
+          "seat": 22,
+          "face": "x",
+          "lean": 0,
+          "away": true
+        },
+        "arcade": {
+          "name": "招財貓籤筒",
+          "group": "和室才有",
+          "footprint": [
+            1,
+            1
+          ],
+          "width": 84,
+          "drop": 22,
+          "face": "y"
+        },
+        "signcup": {
+          "name": "暖簾",
+          "group": "牆上",
+          "width": 70,
+          "wall": {
+            "length": 1.3,
+            "height": 120
+          }
+        },
+        "signpad": {
+          "name": "和紙壁燈",
+          "group": "牆上",
+          "width": 40,
+          "wall": {
+            "length": 0.7,
+            "height": 136
+          },
+          "glow": "#FFCC70"
+        }
+      },
+      "pieces": [
+        {
+          "id": 1,
+          "kind": "rugblue",
+          "x": 6,
+          "y": 2,
+          "turned": false
+        },
+        {
+          "id": 2,
+          "kind": "rugblue",
+          "x": 1,
+          "y": 8,
+          "turned": false
+        },
+        {
+          "id": 3,
+          "kind": "rugcream",
+          "x": 3,
+          "y": 11,
+          "turned": false
+        },
+        {
+          "id": 4,
+          "kind": "mat",
+          "x": 1,
+          "y": 4,
+          "turned": false
+        },
+        {
+          "id": 5,
+          "kind": "glass",
+          "x": 5,
+          "y": 0,
+          "turned": true
+        },
+        {
+          "id": 6,
+          "kind": "glass",
+          "x": 5,
+          "y": 2,
+          "turned": true
+        },
+        {
+          "id": 7,
+          "kind": "glass",
+          "x": 3,
+          "y": 4,
+          "turned": false
+        },
+        {
+          "id": 11,
+          "kind": "leaddesk",
+          "x": 6,
+          "y": 3,
+          "turned": true
+        },
+        {
+          "id": 12,
+          "kind": "leadchair",
+          "x": 7,
+          "y": 2,
+          "turned": false
+        },
+        {
+          "id": 13,
+          "kind": "plant",
+          "x": 4,
+          "y": 5,
+          "turned": false
+        },
+        {
+          "id": 14,
+          "kind": "bookshelf",
+          "x": 0,
+          "y": 1,
+          "turned": false
+        },
+        {
+          "id": 15,
+          "kind": "cabinet",
+          "x": 0,
+          "y": 2,
+          "turned": false
+        },
+        {
+          "id": 16,
+          "kind": "parcel",
+          "x": 0,
+          "y": 6,
+          "turned": false
+        },
+        {
+          "id": 17,
+          "kind": "tvset",
+          "x": 0,
+          "y": 8,
+          "turned": false
+        },
+        {
+          "id": 18,
+          "kind": "rocker",
+          "x": 2,
+          "y": 8,
+          "turned": false
+        },
+        {
+          "id": 19,
+          "kind": "rocker",
+          "x": 2,
+          "y": 9,
+          "turned": false
+        },
+        {
+          "id": 20,
+          "kind": "plant",
+          "x": 0,
+          "y": 14,
+          "turned": false
+        },
+        {
+          "id": 21,
+          "kind": "arcade",
+          "x": 2,
+          "y": 0,
+          "turned": false
+        },
+        {
+          "id": 22,
+          "kind": "water",
+          "x": 10,
+          "y": 0,
+          "turned": false
+        },
+        {
+          "id": 23,
+          "kind": "counter",
+          "x": 11,
+          "y": 0,
+          "turned": true
+        },
+        {
+          "id": 24,
+          "kind": "fridge",
+          "x": 13,
+          "y": 0,
+          "turned": true
+        },
+        {
+          "id": 25,
+          "kind": "plant",
+          "x": 14,
+          "y": 0,
+          "turned": false
+        },
+        {
+          "id": 26,
+          "kind": "desk",
+          "x": 10,
+          "y": 6,
+          "turned": false
+        },
+        {
+          "id": 27,
+          "kind": "chair",
+          "x": 9,
+          "y": 7,
+          "turned": true
+        },
+        {
+          "id": 28,
+          "kind": "desk",
+          "x": 13,
+          "y": 6,
+          "turned": false
+        },
+        {
+          "id": 29,
+          "kind": "chair",
+          "x": 12,
+          "y": 7,
+          "turned": true
+        },
+        {
+          "id": 30,
+          "kind": "desk",
+          "x": 10,
+          "y": 9,
+          "turned": false
+        },
+        {
+          "id": 31,
+          "kind": "chair",
+          "x": 9,
+          "y": 10,
+          "turned": true
+        },
+        {
+          "id": 32,
+          "kind": "desk",
+          "x": 13,
+          "y": 9,
+          "turned": false
+        },
+        {
+          "id": 33,
+          "kind": "chair",
+          "x": 12,
+          "y": 10,
+          "turned": true
+        },
+        {
+          "id": 34,
+          "kind": "sofa",
+          "x": 4,
+          "y": 11,
+          "turned": true
+        },
+        {
+          "id": 35,
+          "kind": "floorlamp",
+          "x": 6,
+          "y": 11,
+          "turned": false
+        },
+        {
+          "id": 36,
+          "kind": "table",
+          "x": 4,
+          "y": 13,
+          "turned": true
+        },
+        {
+          "id": 37,
+          "kind": "pouf",
+          "x": 3,
+          "y": 13,
+          "turned": false
+        },
+        {
+          "id": 38,
+          "kind": "pouf",
+          "x": 6,
+          "y": 14,
+          "turned": false
+        },
+        {
+          "id": 39,
+          "kind": "scroll",
+          "wall": "x0",
+          "at": 3.2,
+          "height": 62,
+          "turned": false
+        },
+        {
+          "id": 40,
+          "kind": "door",
+          "wall": "x0",
+          "at": 4.8,
+          "height": 0,
+          "turned": false
+        },
+        {
+          "id": 41,
+          "kind": "signpad",
+          "wall": "x0",
+          "at": 7,
+          "height": 136,
+          "turned": false
+        },
+        {
+          "id": 42,
+          "kind": "window",
+          "wall": "x0",
+          "at": 9,
+          "height": 70,
+          "turned": false
+        },
+        {
+          "id": 43,
+          "kind": "board",
+          "wall": "x0",
+          "at": 12.3,
+          "height": 70,
+          "turned": false
+        },
+        {
+          "id": 44,
+          "kind": "window",
+          "wall": "y0",
+          "at": 2.5,
+          "height": 70,
+          "turned": true
+        },
+        {
+          "id": 45,
+          "kind": "fan",
+          "wall": "y0",
+          "at": 6.4,
+          "height": 150,
+          "turned": false
+        },
+        {
+          "id": 46,
+          "kind": "signcup",
+          "wall": "y0",
+          "at": 11.5,
+          "height": 120,
+          "turned": true
+        },
+        {
+          "id": 47,
+          "kind": "clock",
+          "wall": "y0",
+          "at": 13.3,
+          "height": 140,
+          "turned": true
+        },
+        {
+          "id": 48,
+          "kind": "kettle",
+          "on": 23,
+          "dx": 0.45,
+          "dy": 0.5,
+          "turned": false
+        },
+        {
+          "id": 49,
+          "kind": "tray",
+          "on": 23,
+          "dx": 1.45,
+          "dy": 0.5,
+          "turned": false
+        },
+        {
+          "id": 50,
+          "kind": "lamp",
+          "on": 15,
+          "dx": 0.5,
+          "dy": 0.5,
+          "turned": false
+        },
+        {
+          "id": 51,
+          "kind": "tray",
+          "on": 36,
+          "dx": 1,
+          "dy": 0.5,
+          "turned": false
+        },
+        {
+          "id": 52,
+          "kind": "monitor",
+          "on": 11,
+          "dx": 0.3,
+          "dy": 0.5,
+          "turned": true
+        },
+        {
+          "id": 53,
+          "kind": "keyboard",
+          "on": 11,
+          "dx": 1.2,
+          "dy": 0.36,
+          "turned": false
+        },
+        {
+          "id": 54,
+          "kind": "succulent",
+          "on": 11,
+          "dx": 0.2,
+          "dy": 0.84,
+          "turned": false
+        },
+        {
+          "id": 55,
+          "kind": "monitor",
+          "on": 26,
+          "dx": 0.5,
+          "dy": 0.3,
+          "turned": false
+        },
+        {
+          "id": 56,
+          "kind": "keyboard",
+          "on": 26,
+          "dx": 0.36,
+          "dy": 1.2,
+          "turned": true
+        },
+        {
+          "id": 57,
+          "kind": "books",
+          "on": 26,
+          "dx": 0.84,
+          "dy": 0.2,
+          "turned": true
+        },
+        {
+          "id": 58,
+          "kind": "monitor",
+          "on": 28,
+          "dx": 0.5,
+          "dy": 0.3,
+          "turned": false
+        },
+        {
+          "id": 59,
+          "kind": "keyboard",
+          "on": 28,
+          "dx": 0.36,
+          "dy": 1.2,
+          "turned": true
+        },
+        {
+          "id": 60,
+          "kind": "succulent",
+          "on": 28,
+          "dx": 0.84,
+          "dy": 0.2,
+          "turned": true
+        },
+        {
+          "id": 61,
+          "kind": "monitor",
+          "on": 30,
+          "dx": 0.5,
+          "dy": 0.3,
+          "turned": false
+        },
+        {
+          "id": 62,
+          "kind": "keyboard",
+          "on": 30,
+          "dx": 0.36,
+          "dy": 1.2,
+          "turned": true
+        },
+        {
+          "id": 63,
+          "kind": "succulent",
+          "on": 30,
+          "dx": 0.84,
+          "dy": 0.2,
+          "turned": true
+        },
+        {
+          "id": 64,
+          "kind": "monitor",
+          "on": 32,
+          "dx": 0.5,
+          "dy": 0.3,
+          "turned": false
+        },
+        {
+          "id": 65,
+          "kind": "keyboard",
+          "on": 32,
+          "dx": 0.36,
+          "dy": 1.2,
+          "turned": true
+        },
+        {
+          "id": 66,
+          "kind": "books",
+          "on": 32,
+          "dx": 0.84,
+          "dy": 0.2,
+          "turned": true
+        }
+      ]
+    },
+    "loft": {
+      "name": "美式新創",
+      "art": "s:",
+      "ink": "#262328",
+      "shell": "loft",
+      "dark": false,
+      "palette": {
+        "wall": [
+          "#DDD0C4",
+          "#E2DDD4"
+        ],
+        "top": "#C8C4BC",
+        "ends": [
+          "#3B3E45",
+          "#33363C"
+        ],
+        "sides": [
+          "#C9A57A",
+          "#BD9A6E"
+        ],
+        "sky": "#e2dbd0"
+      },
+      "calls": [
+        [
+          10,
+          10
+        ],
+        [
+          8,
+          12
+        ],
+        [
+          14,
+          10
+        ],
+        [
+          6,
+          14
+        ]
+      ],
+      "dial": {
+        "color": "#2B2E35",
+        "second": "#F29A3E",
+        "radius": 0.5
+      },
+      "fire": null,
+      "without": [
+        "tvset",
+        "rocker",
+        "hexwall",
+        "trolley",
+        "bench",
+        "octopus",
+        "scroll",
+        "fan"
+      ],
+      "changes": {
+        "glass": {
+          "name": "鐵框玻璃隔間",
+          "group": "隔間",
+          "footprint": [
+            2,
+            1
+          ],
+          "width": 120,
+          "drop": 32,
+          "edge": true
+        },
+        "keyboard": {
+          "name": "鍵盤",
+          "group": "桌上小物",
+          "width": 92,
+          "drop": 20,
+          "top": true
+        },
+        "clock": {
+          "name": "時鐘",
+          "group": "牆上",
+          "width": 52,
+          "wall": {
+            "length": 0.8,
+            "height": 140
+          }
+        },
+        "painting": {
+          "name": "幾何海報",
+          "group": "牆上",
+          "width": 90,
+          "wall": {
+            "length": 1.6,
+            "height": 82,
+            "native": "y0"
+          }
+        },
+        "rugblue": {
+          "name": "藍地毯",
+          "group": "地板",
+          "footprint": [
+            3,
+            3
+          ],
+          "floor": {
+            "colors": [
+              "#D8D1C5",
+              "#45484F"
+            ]
+          }
+        },
+        "rugcream": {
+          "name": "米地毯",
+          "group": "地板",
+          "footprint": [
+            4,
+            4
+          ],
+          "floor": {
+            "colors": [
+              "#EAE3D5",
+              "#E89A48"
+            ]
+          }
+        },
+        "mat": {
+          "name": "踏墊",
+          "group": "地板",
+          "footprint": [
+            1,
+            2
+          ],
+          "floor": {
+            "colors": [
+              "#CFD9CC",
+              "#8A8F86"
+            ]
+          }
+        },
+        "arcade": {
+          "name": "零食架",
+          "group": "新創才有",
+          "footprint": [
+            1,
+            1
+          ],
+          "width": 92,
+          "drop": 22,
+          "face": "y"
+        },
+        "signcup": {
+          "name": "咖啡層板",
+          "group": "牆上",
+          "width": 70,
+          "wall": {
+            "length": 1.3,
+            "height": 116,
+            "native": "y0"
+          }
+        },
+        "signpad": {
+          "name": "植物層架",
+          "group": "牆上",
+          "width": 66,
+          "wall": {
+            "length": 1.3,
+            "height": 128
+          }
+        },
+        "booth": {
+          "name": "電話亭",
+          "group": "新創才有",
+          "footprint": [
+            1,
+            1
+          ],
+          "width": 96,
+          "drop": 24
+        },
+        "foosball": {
+          "name": "手足球台",
+          "group": "新創才有",
+          "footprint": [
+            2,
+            1
+          ],
+          "width": 150,
+          "drop": 37.5
+        }
+      },
+      "pieces": [
+        {
+          "id": 1,
+          "kind": "rugblue",
+          "x": 10,
+          "y": 6,
+          "turned": false
+        },
+        {
+          "id": 2,
+          "kind": "rugblue",
+          "x": 2,
+          "y": 11,
+          "turned": false
+        },
+        {
+          "id": 3,
+          "kind": "rugcream",
+          "x": 10,
+          "y": 0,
+          "turned": false
+        },
+        {
+          "id": 4,
+          "kind": "mat",
+          "x": 1,
+          "y": 5,
+          "turned": false
+        },
+        {
+          "id": 5,
+          "kind": "glass",
+          "x": 9,
+          "y": 5,
+          "turned": false
+        },
+        {
+          "id": 6,
+          "kind": "glass",
+          "x": 11,
+          "y": 5,
+          "turned": false
+        },
+        {
+          "id": 7,
+          "kind": "plant",
+          "x": 14,
+          "y": 4,
+          "turned": false
+        },
+        {
+          "id": 8,
+          "kind": "glass",
+          "x": 9,
+          "y": 6,
+          "turned": true
+        },
+        {
+          "id": 11,
+          "kind": "plant",
+          "x": 8,
+          "y": 9,
+          "turned": false
+        },
+        {
+          "id": 12,
+          "kind": "leaddesk",
+          "x": 11,
+          "y": 7,
+          "turned": true
+        },
+        {
+          "id": 13,
+          "kind": "leadchair",
+          "x": 12,
+          "y": 6,
+          "turned": false
+        },
+        {
+          "id": 14,
+          "kind": "bookshelf",
+          "x": 0,
+          "y": 1,
+          "turned": false
+        },
+        {
+          "id": 15,
+          "kind": "server",
+          "x": 0,
+          "y": 2,
+          "turned": false
+        },
+        {
+          "id": 16,
+          "kind": "cabinet",
+          "x": 0,
+          "y": 3,
+          "turned": false
+        },
+        {
+          "id": 17,
+          "kind": "parcel",
+          "x": 0,
+          "y": 7,
+          "turned": false
+        },
+        {
+          "id": 18,
+          "kind": "booth",
+          "x": 0,
+          "y": 12,
+          "turned": false
+        },
+        {
+          "id": 19,
+          "kind": "plant",
+          "x": 0,
+          "y": 14,
+          "turned": false
+        },
+        {
+          "id": 20,
+          "kind": "counter",
+          "x": 2,
+          "y": 0,
+          "turned": true
+        },
+        {
+          "id": 21,
+          "kind": "fridge",
+          "x": 4,
+          "y": 0,
+          "turned": true
+        },
+        {
+          "id": 22,
+          "kind": "water",
+          "x": 5,
+          "y": 0,
+          "turned": false
+        },
+        {
+          "id": 23,
+          "kind": "arcade",
+          "x": 7,
+          "y": 0,
+          "turned": false
+        },
+        {
+          "id": 24,
+          "kind": "sofa",
+          "x": 11,
+          "y": 0,
+          "turned": true
+        },
+        {
+          "id": 25,
+          "kind": "floorlamp",
+          "x": 13,
+          "y": 0,
+          "turned": false
+        },
+        {
+          "id": 26,
+          "kind": "plant",
+          "x": 14,
+          "y": 0,
+          "turned": false
+        },
+        {
+          "id": 27,
+          "kind": "table",
+          "x": 11,
+          "y": 2,
+          "turned": true
+        },
+        {
+          "id": 28,
+          "kind": "pouf",
+          "x": 10,
+          "y": 2,
+          "turned": false
+        },
+        {
+          "id": 29,
+          "kind": "pouf",
+          "x": 13,
+          "y": 3,
+          "turned": false
+        },
+        {
+          "id": 30,
+          "kind": "desk",
+          "x": 3,
+          "y": 4,
+          "turned": true
+        },
+        {
+          "id": 31,
+          "kind": "chair",
+          "x": 4,
+          "y": 3,
+          "turned": false
+        },
+        {
+          "id": 32,
+          "kind": "desk",
+          "x": 6,
+          "y": 4,
+          "turned": true
+        },
+        {
+          "id": 33,
+          "kind": "chair",
+          "x": 7,
+          "y": 3,
+          "turned": false
+        },
+        {
+          "id": 34,
+          "kind": "desk",
+          "x": 3,
+          "y": 7,
+          "turned": true
+        },
+        {
+          "id": 35,
+          "kind": "chair",
+          "x": 4,
+          "y": 6,
+          "turned": false
+        },
+        {
+          "id": 36,
+          "kind": "desk",
+          "x": 6,
+          "y": 7,
+          "turned": true
+        },
+        {
+          "id": 37,
+          "kind": "chair",
+          "x": 7,
+          "y": 6,
+          "turned": false
+        },
+        {
+          "id": 38,
+          "kind": "foosball",
+          "x": 3,
+          "y": 11,
+          "turned": false
+        },
+        {
+          "id": 39,
+          "kind": "painting",
+          "wall": "x0",
+          "at": 7.6,
+          "height": 82,
+          "turned": true
+        },
+        {
+          "id": 40,
+          "kind": "sconce",
+          "wall": "x0",
+          "at": 4.3,
+          "height": 150,
+          "turned": false
+        },
+        {
+          "id": 41,
+          "kind": "door",
+          "wall": "x0",
+          "at": 5.8,
+          "height": 0,
+          "turned": false
+        },
+        {
+          "id": 42,
+          "kind": "board",
+          "wall": "x0",
+          "at": 9.5,
+          "height": 70,
+          "turned": false
+        },
+        {
+          "id": 43,
+          "kind": "signpad",
+          "wall": "x0",
+          "at": 13,
+          "height": 128,
+          "turned": false
+        },
+        {
+          "id": 44,
+          "kind": "signcup",
+          "wall": "y0",
+          "at": 2.8,
+          "height": 116,
+          "turned": false
+        },
+        {
+          "id": 45,
+          "kind": "clock",
+          "wall": "y0",
+          "at": 5,
+          "height": 140,
+          "turned": true
+        },
+        {
+          "id": 46,
+          "kind": "window",
+          "wall": "y0",
+          "at": 7.8,
+          "height": 70,
+          "turned": true
+        },
+        {
+          "id": 47,
+          "kind": "window",
+          "wall": "y0",
+          "at": 11.8,
+          "height": 70,
+          "turned": true
+        },
+        {
+          "id": 48,
+          "kind": "sconce",
+          "wall": "y0",
+          "at": 14.2,
+          "height": 150,
+          "turned": true
+        },
+        {
+          "id": 49,
+          "kind": "kettle",
+          "on": 20,
+          "dx": 0.45,
+          "dy": 0.5,
+          "turned": false
+        },
+        {
+          "id": 50,
+          "kind": "tray",
+          "on": 20,
+          "dx": 1.45,
+          "dy": 0.5,
+          "turned": false
+        },
+        {
+          "id": 51,
+          "kind": "lamp",
+          "on": 16,
+          "dx": 0.5,
+          "dy": 0.5,
+          "turned": false
+        },
+        {
+          "id": 52,
+          "kind": "tray",
+          "on": 27,
+          "dx": 1,
+          "dy": 0.5,
+          "turned": false
+        },
+        {
+          "id": 53,
+          "kind": "monitor",
+          "on": 12,
+          "dx": 0.3,
+          "dy": 0.5,
+          "turned": true
+        },
+        {
+          "id": 54,
+          "kind": "keyboard",
+          "on": 12,
+          "dx": 1.2,
+          "dy": 0.36,
+          "turned": false
+        },
+        {
+          "id": 55,
+          "kind": "succulent",
+          "on": 12,
+          "dx": 0.2,
+          "dy": 0.84,
+          "turned": false
+        },
+        {
+          "id": 56,
+          "kind": "monitor",
+          "on": 30,
+          "dx": 0.3,
+          "dy": 0.5,
+          "turned": true
+        },
+        {
+          "id": 57,
+          "kind": "keyboard",
+          "on": 30,
+          "dx": 1.2,
+          "dy": 0.36,
+          "turned": false
+        },
+        {
+          "id": 58,
+          "kind": "books",
+          "on": 30,
+          "dx": 0.2,
+          "dy": 0.84,
+          "turned": false
+        },
+        {
+          "id": 59,
+          "kind": "monitor",
+          "on": 32,
+          "dx": 0.3,
+          "dy": 0.5,
+          "turned": true
+        },
+        {
+          "id": 60,
+          "kind": "keyboard",
+          "on": 32,
+          "dx": 1.2,
+          "dy": 0.36,
+          "turned": false
+        },
+        {
+          "id": 61,
+          "kind": "succulent",
+          "on": 32,
+          "dx": 0.2,
+          "dy": 0.84,
+          "turned": false
+        },
+        {
+          "id": 62,
+          "kind": "monitor",
+          "on": 34,
+          "dx": 0.3,
+          "dy": 0.5,
+          "turned": true
+        },
+        {
+          "id": 63,
+          "kind": "keyboard",
+          "on": 34,
+          "dx": 1.2,
+          "dy": 0.36,
+          "turned": false
+        },
+        {
+          "id": 64,
+          "kind": "succulent",
+          "on": 34,
+          "dx": 0.2,
+          "dy": 0.84,
+          "turned": false
+        },
+        {
+          "id": 65,
+          "kind": "monitor",
+          "on": 36,
+          "dx": 0.3,
+          "dy": 0.5,
+          "turned": true
+        },
+        {
+          "id": 66,
+          "kind": "keyboard",
+          "on": 36,
+          "dx": 1.2,
+          "dy": 0.36,
+          "turned": false
+        },
+        {
+          "id": 67,
+          "kind": "books",
+          "on": 36,
+          "dx": 0.2,
+          "dy": 0.84,
+          "turned": false
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,24 @@
+/*
+ * The top bar is the window's title bar (window-colour.ts): the person moves the window by it, and on Windows the
+ * window's three buttons are drawn over its right end. Only what this needs is here; how the bar looks is frame.css's.
+ */
+.frame-bar {
+  -webkit-app-region: drag;
+  app-region: drag;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Whatever in the bar can be pressed, focused, or hovered for a hint is the control's, not the window's handle. */
+.frame-bar :is(button, a, input, select, textarea, summary, label, [tabindex], [role], [title], [aria-label], [contenteditable]) {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+
+/*
+ * Nothing of the bar lies under the window's buttons: its right padding grows by the width they take, which is 0 where
+ * there are none. Written with the frame's class too, so that it holds whichever of this file and frame.css comes first.
+ */
+.frame > .frame-bar {
+  padding-right: calc(var(--frame-gap) + 100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw));
+}

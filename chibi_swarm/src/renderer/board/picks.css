@@ -1,0 +1,161 @@
+/* Which model, and how hard it thinks (model-parts.tsx): on the board, and at the input of the chat. */
+.drawer-label {
+  margin: 6px 0 0;
+  font-size: 13px;
+  font-weight: 800;
+  -webkit-text-stroke-width: var(--ink);
+}
+
+.drawer-label > small {
+  margin-left: 8px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 400;
+  -webkit-text-stroke-width: 0;
+}
+
+/* The models of the one chosen: a short list that scrolls by itself when it is long. */
+.pick-models {
+  display: flex;
+  flex-direction: column;
+  max-height: 174px;
+  overflow-y: auto;
+  border: 1.5px solid color-mix(in srgb, var(--outline) 32%, transparent);
+  border-radius: 12px;
+  scrollbar-width: thin;
+}
+
+.pick-model {
+  flex: none;
+  position: relative;
+  min-height: 34px;
+  padding: 5px 10px 5px 34px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  -webkit-text-stroke-width: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.pick-model + .pick-model {
+  border-top: 1px solid color-mix(in srgb, var(--outline) 14%, transparent);
+}
+
+.pick-model::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 11px;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--outline);
+  border-radius: 50%;
+  background: var(--bg-card);
+  transform: translateY(-50%);
+}
+
+.pick-model[aria-checked="true"]::before {
+  border-width: 4.5px;
+  border-color: var(--confirm);
+}
+
+.pick-model:hover,
+.pick-model[aria-checked="true"] {
+  background: var(--bg-card-alt);
+}
+
+.pick-aside {
+  font-size: 12px;
+  font-weight: 700;
+  -webkit-text-stroke-width: var(--ink);
+}
+
+.pick-model .pick-aside {
+  color: var(--text-muted);
+}
+
+/* One that was not there before. */
+.pick-new {
+  margin-left: 7px;
+  padding: 0 6px;
+  border: 1.5px solid var(--outline);
+  border-radius: var(--radius-pill);
+  background: var(--pending);
+  color: var(--pending-text);
+  font-size: 11px;
+  font-weight: 800;
+  -webkit-text-stroke-width: var(--ink);
+}
+
+.pick-older {
+  flex: none;
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--outline) 14%, transparent);
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  -webkit-text-stroke-width: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.pick-older:hover { background: var(--bg-card-alt); }
+
+.pick-gone {
+  display: block;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 400;
+  -webkit-text-stroke-width: 0;
+}
+
+.pick-efforts {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  overflow: clip;
+  border: 1.5px solid color-mix(in srgb, var(--outline) 40%, transparent);
+  border-radius: 11px;
+}
+
+.pick-effort {
+  min-height: 32px;
+  padding: 3px;
+  border: 0;
+  background: var(--bg-card);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  -webkit-text-stroke-width: var(--ink);
+  cursor: pointer;
+}
+
+.pick-effort + .pick-effort {
+  border-left: 1px solid color-mix(in srgb, var(--outline) 22%, transparent);
+}
+
+.pick-effort:hover {
+  background: var(--bg-card-alt);
+}
+
+.pick-effort[aria-checked="true"] {
+  background: var(--confirm);
+  color: var(--confirm-text);
+}
+
+.pick-model:focus-visible,
+.pick-older:focus-visible,
+.pick-effort:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -2px;
+}

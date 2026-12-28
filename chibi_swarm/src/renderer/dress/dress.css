@@ -1,0 +1,1621 @@
+/*
+ * 「換造型」, a page on the office's back: at the left the stage, which never scrolls, at the right what there is to do.
+ * It is laid on `.board` and `.setup` (board/board.css), which give it its place, its ground and the type of the rest.
+ * The figures lie on the same quiet ground in every look of the app.
+ */
+.dress {
+  --look-ground: #E9E4EE;
+  --dress-line: color-mix(in srgb, var(--outline) 20%, var(--bg-card));
+  --dress-dark: #2E2938;
+  font-size: 15px;
+}
+
+.dress :is(h1, h2, h3, h4, p, ul) {
+  margin: 0;
+}
+
+.dress-one {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.dress-gap {
+  flex: 1;
+}
+
+.dress-sign {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dress .btn:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.dress .btn > .dress-sign {
+  stroke-width: 2.1;
+}
+
+/* On the dark of the page a key is a little lighter than what it lies on. */
+.dress .btn-frame:not(:disabled, [aria-pressed="true"]) {
+  background: color-mix(in srgb, var(--text-on-frame) 13%, var(--bg-bar));
+}
+
+.dress .btn-frame:not(:disabled, [aria-pressed="true"]):hover {
+  background: color-mix(in srgb, var(--text-on-frame) 22%, var(--bg-bar));
+}
+
+/* One that cannot be pressed is fainter than the others, not brighter; it is still seen that it is one of them. */
+.dress .btn-frame:disabled {
+  border-color: color-mix(in srgb, var(--text-on-frame) 16%, transparent);
+  background: none;
+  box-shadow: none;
+  color: var(--text-muted-frame);
+  opacity: 0.8;
+}
+
+/* ---------- the bar ---------- */
+
+.dress-head {
+  flex: none;
+  position: relative;
+  z-index: 3;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 58px;
+  padding: 6px 14px;
+  border-bottom: var(--outline-w) solid var(--outline);
+  white-space: nowrap;
+}
+
+.dress-head > h1 {
+  min-width: 0;
+  margin: 0 4px;
+  overflow: hidden;
+  font-size: var(--size-title);
+  font-weight: 800;
+  text-overflow: ellipsis;
+}
+
+.dress-head > .btn {
+  flex: none;
+  min-height: 36px;
+}
+
+.dress-head > .btn.dress-go {
+  min-height: 40px;
+  padding-inline: 18px;
+  font-size: 16px;
+}
+
+.dress-name {
+  position: relative;
+  flex: 0 1 190px;
+  min-width: 96px;
+}
+
+/* A pen in it says that it can be written in. */
+.dress-name > .dress-sign {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  color: var(--text-muted);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.dress-name > input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 36px;
+  padding: 4px 32px 4px 12px;
+  border: 2px solid var(--outline);
+  border-radius: var(--radius-btn);
+  background: var(--bg-card);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+}
+
+.dress-name > input::placeholder {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.look-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.dress-who {
+  display: flex;
+  flex: none;
+  gap: 6px;
+  margin-left: 6px;
+}
+
+.dress-who-one {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 12px 0 4px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--text-on-frame) 10%, transparent);
+  color: var(--text-on-frame);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dress-who-one:hover {
+  background: color-mix(in srgb, var(--text-on-frame) 20%, transparent);
+}
+
+.dress-who-one[aria-checked="true"] {
+  border-color: var(--vendor);
+  background: var(--bg-card);
+  color: var(--text);
+}
+
+/* The subagents beside the four: they are no fifth of them. */
+.dress-who-minis {
+  margin-left: 4px;
+  padding-left: 8px;
+}
+
+.dress-who-minis[aria-checked="true"] {
+  border-color: var(--confirm);
+}
+
+/* While a look is drawn there is nothing to change about it. */
+.dress-main[inert] > .dress-side,
+.dress-name:has(> :disabled) {
+  opacity: 0.5;
+}
+
+.dress-saving {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+}
+
+.dress-saving > progress {
+  width: 130px;
+  height: 14px;
+  accent-color: var(--confirm);
+}
+
+/* What came of what was just done: in the free place of the bar, so that nothing moves for it. */
+.dress .dress-came {
+  flex: 0 1 auto;
+  box-sizing: border-box;
+  min-width: 0;
+  margin-right: 6px;
+  padding: 6px 16px;
+  border: 2px solid var(--pending);
+  border-radius: 20px;
+  background: var(--pending-soft);
+  color: var(--text);
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: normal;
+}
+
+/* The title is short there: what gives way is what came. */
+.dress-head:has(> .dress-who) > h1 {
+  flex: none;
+}
+
+.dress-came > span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* The names in the bar are longest there and leave it the least room: three lines, a little smaller, for what else needs two. */
+:lang(ja) .dress .dress-came {
+  padding: 4px 12px;
+  font-size: 0.86em;
+  line-height: 1.2;
+  word-break: normal;
+}
+
+:lang(ja) .dress-came > span {
+  -webkit-line-clamp: 3;
+}
+
+.dress-came[role="alert"] {
+  border-color: var(--reject);
+}
+
+/* What is told of meanwhile, right below the bar. */
+.dress-strip {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 10px 14px 0;
+  padding: 8px 14px;
+  border: 2px solid var(--pending);
+  border-radius: 12px;
+  background: var(--pending-soft);
+  color: var(--text);
+  line-height: 1.45;
+}
+
+.dress p.dress-strip {
+  margin: 10px 14px 0;
+}
+
+.dress-strip[role="alert"] {
+  border-color: var(--reject);
+}
+
+.dress-strip > p {
+  flex: 1 1 260px;
+}
+
+.dress-strip.look-elsewhere {
+  display: block;
+}
+
+/* ---------- the stage ---------- */
+
+.dress-main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(330px, min(38%, 620px)) minmax(0, 1fr);
+  gap: 14px;
+  min-height: 0;
+  padding: 12px 14px 14px;
+}
+
+.dress-left {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  padding: 10px;
+  border: var(--outline-w) solid var(--outline);
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--bg-frame) 70%, var(--bg-bar));
+}
+
+.dress-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+.dress-screen {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border: 2px solid #17131F;
+  border-radius: 15px;
+  background: #4A3D78;
+  touch-action: none;
+}
+
+.dress-screen[data-turns] {
+  cursor: grab;
+}
+
+.dress-screen[data-turns]:active {
+  cursor: grabbing;
+}
+
+.dress-screen > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* What it does there, where that is not simply standing. */
+.dress p.dress-plays {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  padding: 3px 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(23, 19, 31, 0.72);
+  color: #FFFFFF;
+  font-size: 13.5px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.dress-stage-tools {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+}
+
+/* The sign over its word: five of them stand in one row in every language. */
+.dress .dress-stage-tools > .btn {
+  flex: 1 1 0;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 3px;
+  max-width: 104px;
+  height: auto;
+  min-height: 48px;
+  padding: 6px 3px 5px;
+  font-size: 13px;
+  line-height: 1.15;
+  text-align: center;
+  white-space: normal;
+}
+
+.dress .dress-stage-tools > .btn:not(:has(> svg)) {
+  justify-content: center;
+}
+
+.dress-under {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  min-height: 36px;
+  padding: 0 4px 2px;
+}
+
+.dress-under > h2 {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+}
+
+.dress-under > p {
+  color: var(--text-muted-frame);
+}
+
+.dress-under-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+/* ---------- the subagents ---------- */
+
+/* Whether they are seen at all stands above which of them. */
+.dress .mini-shown {
+  box-sizing: border-box;
+  width: 100%;
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border: 2px solid var(--outline);
+  border-radius: 14px;
+  background: var(--bg-card-alt);
+  font-size: 15px;
+}
+
+.mini-shown small {
+  font-size: 13.5px;
+}
+
+.look-card[data-out] > canvas {
+  opacity: 0.45;
+}
+
+.dress-list-head > .btn {
+  flex: none;
+}
+
+/* ---------- the workbench ---------- */
+
+.dress-side {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.dress-tabs {
+  flex: none;
+  display: flex;
+  gap: 6px;
+  padding-left: 18px;
+}
+
+.dress-tabs > button {
+  min-width: 108px;
+  height: 40px;
+  padding: 0 16px;
+  border: var(--outline-w) solid var(--outline);
+  border-bottom: 0;
+  border-radius: 15px 15px 0 0;
+  background: color-mix(in srgb, var(--outline) 24%, var(--bg-card));
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dress-tabs > button:hover {
+  background: color-mix(in srgb, var(--outline) 12%, var(--bg-card));
+}
+
+.dress-tabs > button[aria-selected="true"] {
+  position: relative;
+  z-index: 1;
+  height: calc(40px + var(--outline-w));
+  margin-bottom: calc(-1 * var(--outline-w));
+  background: var(--bg-card);
+}
+
+.dress-panel {
+  position: relative;
+  flex: 1;
+  display: grid;
+  grid-template-columns: fit-content(188px) minmax(0, 1fr);
+  box-sizing: border-box;
+  min-height: 0;
+  overflow: hidden;
+  border: var(--outline-w) solid var(--outline);
+  border-radius: 18px;
+  background: var(--bg-card);
+  color: var(--text);
+}
+
+.dress-panel.dress-scrolls {
+  display: block;
+  padding: 13px 18px 8px;
+  overflow-y: auto;
+}
+
+.dress :is(.dress-scrolls, .dress-choices, .dress-rail, .dress-start, .dress-sheet) {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--outline) 40%, transparent) transparent;
+}
+
+/* Where there is more above or below, what is there fades out: one sees that it goes on. Without anything to scroll there is no such timeline, and nothing fades. */
+@property --dress-above {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --dress-below {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes dress-more-above {
+  to {
+    --dress-above: 16px;
+  }
+}
+
+@keyframes dress-more-below {
+  from {
+    --dress-below: 16px;
+  }
+}
+
+/* It fades no farther than there is something hidden: a name that is seen whole is never veiled. */
+.dress :is(.dress-choices, .dress-rail, .dress-start) {
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--dress-above), #000 calc(100% - var(--dress-below)), transparent);
+  animation: dress-more-above linear both, dress-more-below linear both;
+  animation-timeline: scroll(self), scroll(self);
+  animation-range: 0px 16px, calc(100% - 16px) 100%;
+}
+
+.dress-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  box-sizing: border-box;
+  min-width: 142px;
+  min-height: 0;
+  padding: 7px;
+  overflow-y: auto;
+  border-right: 2px solid var(--bg-card-alt);
+  background: color-mix(in srgb, var(--bg-card-alt) 55%, var(--bg-card));
+}
+
+.dress-rail-one {
+  position: relative;
+  flex: 1 0 44px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  box-sizing: border-box;
+  width: 100%;
+  max-height: 60px;
+  padding: 2px 3px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dress-rail-one:hover {
+  background: var(--pending-soft);
+}
+
+.dress-rail-one[aria-selected="true"] {
+  border-color: var(--confirm-edge);
+  background: var(--confirm);
+  color: var(--confirm-text);
+}
+
+.dress-kind {
+  display: block;
+  stroke: #2E2938;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dress-rail-picture {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  overflow: hidden;
+  border-radius: 9px;
+  background: var(--look-ground);
+}
+
+.dress-rail-name {
+  min-width: 0;
+  font-size: 14.5px;
+  line-height: 1.15;
+  overflow-wrap: break-word;
+}
+
+/* All of them at once stands apart from each by itself. */
+.dress-rail-all {
+  flex: 0 0 44px;
+  justify-content: center;
+  margin-bottom: 11px;
+  border-color: var(--dress-line);
+  background: var(--bg-card);
+}
+
+.dress-rail-all::after {
+  content: "";
+  position: absolute;
+  right: 4px;
+  bottom: -9px;
+  left: 4px;
+  height: 2px;
+  background: var(--dress-line);
+}
+
+.dress-locked {
+  position: absolute;
+  top: 1px;
+  left: 34px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--outline);
+  border-radius: 50%;
+  background: var(--pending);
+  color: var(--pending-text);
+}
+
+.dress-work {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  container-type: inline-size;
+}
+
+.dress-work-head {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px 12px;
+  min-height: 38px;
+  padding: 8px 12px 6px 14px;
+}
+
+.dress-work-head > h2 {
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 34px;
+  white-space: nowrap;
+}
+
+.dress-work-head > .btn {
+  flex: none;
+}
+
+/* In the languages with longer words the lock says what it is by its sign and its name. */
+@container (max-width: 566px) {
+  .dress-lock > span {
+    display: none;
+  }
+}
+
+.dress-pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.dress-pages > button {
+  min-height: 34px;
+  padding: 3px 8px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-pill);
+  background: var(--bg-card-alt);
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.dress-pages > button:hover {
+  border-color: var(--pending);
+  background: var(--pending-soft);
+}
+
+.dress-pages > button[aria-selected="true"] {
+  border-color: transparent;
+  background: var(--dress-dark);
+  color: #FFFFFF;
+}
+
+.dress-choices {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 4px 12px 6px 14px;
+  overflow-y: auto;
+}
+
+.dress-lead {
+  padding-bottom: 8px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.dress p.dress-lead-top {
+  flex: none;
+  padding: 0 14px 4px;
+}
+
+.dress-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 6px 8px;
+}
+
+.dress-roomy {
+  flex: 1;
+  min-height: 0;
+}
+
+.dress-few {
+  gap: 12px;
+}
+
+.dress-few > .dress-card {
+  font-size: 15px;
+}
+
+.dress-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 5px 5px 6px;
+  border: 2.5px solid var(--dress-line);
+  border-radius: 15px;
+  background: var(--bg-card);
+  color: inherit;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+}
+
+.dress-card-picture {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--look-ground);
+}
+
+.dress-card-name,
+.dress-nature > span,
+.dress-way-words > small,
+.dress-quiet-one small {
+  text-wrap: balance;
+}
+
+.dress-card-name {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.dress-card:hover,
+.dress-nature:hover {
+  border-color: var(--pending);
+  background: var(--pending-soft);
+}
+
+.dress-card:is([aria-checked="true"], [aria-pressed="true"]),
+.dress-nature[aria-pressed="true"] {
+  border-color: var(--confirm);
+  background: color-mix(in srgb, var(--confirm) 15%, var(--bg-card));
+  box-shadow: 0 0 0 2px var(--confirm);
+}
+
+/* The ground of its picture stands apart from the ring, as in the cards beside it. */
+.dress-card:is([aria-checked="true"], [aria-pressed="true"]) {
+  background: var(--bg-card);
+}
+
+.dress-card:is([aria-checked="true"], [aria-pressed="true"]) > .dress-card-name {
+  padding-inline: 9px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--confirm) 17%, var(--bg-card));
+}
+
+.dress-tick {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--confirm-edge);
+  border-radius: 50%;
+  background: var(--confirm);
+  color: var(--confirm-text);
+}
+
+.dress-tick > .dress-sign {
+  stroke-width: 3.6;
+}
+
+.dress-nothing {
+  display: grid;
+  place-items: center;
+  color: #756D85;
+}
+
+.dress-little {
+  display: block;
+  max-width: 100%;
+}
+
+.dress-little[data-waits] {
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%) 0 0 / 220% 100%;
+  animation: dress-waits 1.2s linear infinite;
+}
+
+@keyframes dress-waits {
+  from {
+    background-position: 160% 0;
+  }
+
+  to {
+    background-position: -60% 0;
+  }
+}
+
+.frame[data-effects="off"] .dress-little[data-waits] {
+  animation: none;
+}
+
+/* ---------- the colours ---------- */
+
+.dress-dock {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 46%;
+  padding: 10px 14px 12px;
+  overflow-y: auto;
+  border-top: 2px solid var(--bg-card-alt);
+  background: color-mix(in srgb, var(--bg-card-alt) 40%, var(--bg-card));
+}
+
+.dress-ask {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+
+.dress-some,
+.dress-free {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.dress-word {
+  color: var(--text-muted);
+  font-size: 13.5px;
+}
+
+.dress-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dress-on-top {
+  padding: 2px 0 10px;
+}
+
+.dress-slot {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 2px 12px 2px 6px;
+  border: 2px solid var(--dress-line);
+  border-radius: var(--radius-pill);
+  background: var(--bg-card);
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dress-slot > i {
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--outline);
+  border-radius: 50%;
+}
+
+/* It follows the hair, or another thing: it has no colour of its own. */
+.dress-slot > i[data-like] {
+  opacity: 0.45;
+}
+
+.dress-slot:hover {
+  border-color: var(--pending);
+}
+
+.dress-slot[aria-checked="true"] {
+  border-color: var(--confirm);
+  background: color-mix(in srgb, var(--confirm) 15%, var(--bg-card));
+  box-shadow: 0 0 0 1.5px var(--confirm);
+}
+
+.dress-swatches {
+  display: grid;
+  grid-template-columns: repeat(var(--across), minmax(0, 72px));
+  justify-content: space-between;
+  gap: 5px;
+}
+
+.dress-free > .dress-swatches {
+  grid-template-columns: repeat(var(--across), 30px);
+}
+
+.dress-swatch {
+  position: relative;
+  width: 100%;
+  height: 30px;
+  padding: 0;
+  border: 2px solid rgba(46, 41, 56, 0.5);
+  border-radius: 10px;
+  background: var(--its);
+  cursor: pointer;
+}
+
+.dress-swatch:hover {
+  border-color: var(--dress-dark);
+  transform: scale(1.08);
+}
+
+.dress-swatch[aria-pressed="true"] {
+  z-index: 1;
+  border-color: var(--dress-dark);
+  box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4.5px var(--confirm);
+}
+
+.dress-own-colour {
+  position: relative;
+}
+
+/* The colour is one of the person's own mixing. */
+.dress .dress-own-colour[data-is] {
+  border-color: var(--confirm-edge);
+  box-shadow: 0 0 0 2px var(--confirm);
+}
+
+.dress-own-colour > input {
+  width: 26px;
+  height: 22px;
+  padding: 0;
+  border: 2px solid var(--outline);
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+}
+
+.dress-own-colour > input::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.dress-own-colour > input::-webkit-color-swatch {
+  border: 0;
+  border-radius: 3px;
+}
+
+.dress .btn:is([aria-pressed="true"], [role="radio"][aria-checked="true"]):not(:disabled) {
+  border-color: var(--confirm-edge);
+  background: var(--confirm);
+  color: var(--confirm-text);
+}
+
+/* ---------- what one does, by its nature ---------- */
+
+.dress-natures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px 12px;
+}
+
+.dress-nature {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 7px 8px 9px;
+  border: 2.5px solid var(--dress-line);
+  border-radius: 18px;
+  background: var(--bg-card);
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+.dress-nature-pictures {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: center;
+  gap: 0 6px;
+  box-sizing: border-box;
+  width: 100%;
+  margin-bottom: 3px;
+  padding: 3px 0;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--look-ground);
+}
+
+.dress-nature > b {
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.dress-nature > span:not(.dress-nature-pictures, .dress-tick) {
+  color: var(--text-muted);
+  font-size: 13.5px;
+  line-height: 1.35;
+}
+
+/* What just happened: over the head of the figure, where nothing is to be pressed, and gone by itself. */
+.dress p.dress-told {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  z-index: 5;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 88%;
+  padding: 8px 18px;
+  border: 2px solid var(--outline);
+  border-radius: 18px;
+  background: var(--pending);
+  color: var(--pending-text);
+  font-weight: 700;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -14px);
+  transition: opacity 0.15s, transform 0.15s;
+}
+
+.dress p.dress-told[data-shows] {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ---------- the wardrobe ---------- */
+
+.dress-list-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.dress-list-head > :is(h2, h3) {
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.dress-list-head > h3 {
+  font-size: 16px;
+}
+
+/* To where there are more of them: a word that is pressed, not another key. */
+.dress-all {
+  padding: 4px 10px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--confirm-ink, var(--text));
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.dress-all:hover {
+  background: var(--pending-soft);
+}
+
+.dress .dress-another {
+  border-style: dashed;
+  color: var(--text-muted);
+}
+
+/* Where there is none yet this is what to do here. */
+.dress .dress-another[data-first] {
+  border-color: var(--pending);
+  background: var(--pending-soft);
+  color: var(--text);
+}
+
+.dress-another > .pose-square {
+  display: grid;
+  place-items: center;
+  background: none;
+}
+
+.dress-list-head > small {
+  flex: 1 1 160px;
+  color: var(--text-muted);
+  font-size: 13.5px;
+}
+
+.dress .looks-list {
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  gap: 12px;
+  margin: 14px 0 12px;
+}
+
+.dress .look-card {
+  font-size: 14px;
+}
+
+/* In the middle of its card, over its name, however wide the card is. */
+.dress .look-card > .dress-little {
+  margin-inline: auto;
+}
+
+.dress .look-card[aria-checked="true"] {
+  border-color: var(--confirm);
+  background: color-mix(in srgb, var(--confirm) 15%, var(--bg-card));
+  box-shadow: 0 0 0 2px var(--confirm);
+}
+
+.dress .dress-list-more {
+  margin-top: 18px;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.dress-draft {
+  display: grid;
+  place-items: center;
+}
+
+.look-card > small {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+/* What the press does, and not a second name of it. */
+.look-card-new > small {
+  color: var(--confirm-ink, var(--text));
+  font-weight: 700;
+}
+
+/* No wider than its words: it lies over as little as can be of the looks beside it. */
+.popover.dress-menu {
+  min-width: 124px;
+}
+
+.dress-more {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1.5px solid var(--dress-line);
+  border-radius: 50%;
+  background: var(--bg-card);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.dress-more circle {
+  fill: currentColor;
+}
+
+.dress-more:is(:hover, [aria-expanded="true"]) {
+  border-color: var(--pending);
+  background: var(--pending-soft);
+}
+
+/* ---------- how a new one begins ---------- */
+
+.dress-start {
+  flex: 1;
+  box-sizing: border-box;
+  min-height: 0;
+  padding: 13px max(22px, calc((100% - 1360px) / 2)) 9px;
+  overflow-y: auto;
+}
+
+.dress-start > h2 {
+  margin: 12px 0 7px;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.dress-ways {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.dress-way {
+  display: grid;
+  grid-template-columns: 262px minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+  padding: 9px 18px 9px 9px;
+  border: var(--outline-w) solid var(--outline);
+  border-radius: 24px;
+  background: var(--bg-card);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  box-shadow: 0 5px 0 color-mix(in srgb, var(--outline) 70%, transparent);
+  cursor: pointer;
+}
+
+.dress-way-picture {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  position: relative;
+  height: 152px;
+  overflow: hidden;
+  border-radius: 15px;
+  background: radial-gradient(circle at 50% 45%, #7A6BB4, #4A3D78 75%);
+}
+
+.dress-way-picture > .dress-little {
+  flex: none;
+  margin: 0 -8px 2px;
+}
+
+/* What there is to choose lies around it. */
+.dress-way-kinds > i {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 2px solid #2E2938;
+  border-radius: 50%;
+  background: #FFFDF6;
+}
+
+.dress-way-kinds > i:nth-of-type(-n + 3) {
+  left: 14px;
+}
+
+.dress-way-kinds > i:nth-of-type(n + 4) {
+  right: 14px;
+}
+
+.dress-way-kinds > i:nth-of-type(3n + 1) {
+  top: 12px;
+}
+
+.dress-way-kinds > i:nth-of-type(3n + 2) {
+  top: 56px;
+}
+
+.dress-way-kinds > i:nth-of-type(2) {
+  left: 28px;
+}
+
+.dress-way-kinds > i:nth-of-type(5) {
+  right: 28px;
+}
+
+.dress-way-kinds > i:nth-of-type(3n) {
+  top: 100px;
+}
+
+.dress-way-words {
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+}
+
+.dress-way-words > strong {
+  font-size: 22px;
+  line-height: 1.25;
+}
+
+.dress-way-words > small {
+  color: var(--text-muted);
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+
+/* It looks like the key it is: all of the card is pressed. */
+.dress-way-words > b {
+  margin-top: 6px;
+  padding: 6px 18px;
+  border: 2px solid var(--confirm-edge);
+  border-radius: var(--radius-pill);
+  background: var(--confirm);
+  color: var(--confirm-text);
+  font-size: 15px;
+}
+
+.dress-way:hover,
+.dress-person:hover,
+.dress-quiet-one:hover:not(:disabled) {
+  background: var(--pending-soft);
+}
+
+.dress-way:active,
+.dress-quiet-one:active:not(:disabled),
+.dress-person:active {
+  transform: translateY(2px);
+}
+
+.dress-people {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.dress-person {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 3px;
+  min-width: 0;
+  padding: 5px 5px 7px;
+  border: var(--outline-w) solid var(--outline);
+  border-radius: 16px;
+  background: var(--bg-card);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.dress-person > .dress-little {
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 1 / 1.2;
+  object-fit: contain;
+  border-radius: 11px;
+  background: var(--look-ground);
+}
+
+.dress-people-few {
+  margin-top: 8px;
+}
+
+.dress-people-few > .dress-person {
+  border: 2px solid var(--dress-line);
+}
+
+.dress-quiet {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.dress-quiet-one {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px 10px 10px;
+  border: var(--outline-w) solid var(--outline);
+  border-radius: 16px;
+  background: var(--bg-card);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dress-quiet-one:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.dress-quiet-one > i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: var(--look-ground);
+  color: #2E2938;
+}
+
+.dress-quiet-one > span {
+  flex: 1;
+  display: grid;
+  gap: 1px;
+}
+
+.dress-quiet-one > b {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.dress-quiet-one small {
+  color: var(--text-muted);
+  font-size: 13.5px;
+}
+
+/* ---------- by a picture, or by a wish ---------- */
+
+.dress-sheet {
+  flex: 0 1 auto;
+  align-self: center;
+  box-sizing: border-box;
+  width: min(780px, calc(100% - 28px));
+  min-height: 0;
+  margin: 12px 0 14px;
+  padding: 18px 22px 24px;
+  overflow-y: auto;
+  border: var(--outline-w) solid var(--outline);
+  border-radius: 20px;
+  background: var(--bg-card);
+  color: var(--text);
+}
+
+.dress .look-steps {
+  margin-left: 0;
+}
+
+.dress .look-like {
+  margin-top: 18px;
+}
+
+/* What is said over the box a picture is dropped into, and over the button of the words for another AI, stands apart from it. */
+.dress .look-note + .look-take {
+  margin-top: 12px;
+}
+
+.dress .look-ask > p {
+  margin: 4px 0 10px;
+}
+
+.dress .look-row {
+  align-items: center;
+}
+
+/* The corner of the room where what one does is played. */
+.look-check-played {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+.look-check-played .look-check-row {
+  justify-content: center;
+}
+
+/* All of them in one look, in the smallest window too. */
+.dress .look-check-all {
+  --take: 68px;
+}
+
+.dress .look-check-heads {
+  margin-top: 0;
+  padding-block: 6px;
+}
+
+.look-check-played .look-check-now {
+  text-align: center;
+}
+
+.look-check-played .look-check-now > small {
+  color: var(--text-muted-frame);
+}
+
+.dress :is(.dress-card, .dress-nature, .dress-rail-one, .dress-slot, .dress-swatch, .dress-way, .dress-person, .dress-quiet-one, .dress-more, .dress-all, .dress-who-one, .dress-tabs > button, .dress-pages > button, .dress-name > input):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.dress .dress-rail-one:focus-visible {
+  outline-offset: -2px;
+}
+
+@media (min-width: 1500px) and (min-height: 900px) {
+  .dress-panel {
+    grid-template-columns: fit-content(206px) minmax(0, 1fr);
+  }
+
+  .dress-grid {
+    grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  }
+
+  .dress .looks-list {
+    grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  }
+
+  .dress-rail-one {
+    max-height: 68px;
+  }
+
+  .dress-rail {
+    min-width: 166px;
+  }
+
+  .dress-rail-picture {
+    width: 50px;
+    height: 50px;
+  }
+
+  .dress-swatches {
+    gap: 7px;
+  }
+
+  .dress-swatch {
+    height: 36px;
+  }
+
+  .dress-free > .dress-swatches {
+    grid-template-columns: repeat(var(--across), 36px);
+  }
+
+  .dress .look-check-all {
+    --take: 100px;
+  }
+}
+
+@media (max-width: 1180px) {
+  .dress-head {
+    gap: 6px;
+  }
+
+  .dress-head > .btn {
+    padding-inline: 9px;
+    font-size: 14px;
+  }
+
+  .dress-main {
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .dress-panel {
+    grid-template-columns: fit-content(170px) minmax(0, 1fr);
+  }
+
+  .dress-rail {
+    min-width: 136px;
+    padding-inline: 5px;
+  }
+
+  .dress-rail-one {
+    gap: 5px;
+    padding-inline: 2px;
+  }
+
+  .dress-rail-name {
+    font-size: 13.5px;
+  }
+
+  .dress-people:not(.dress-people-few) {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+}
+
+@media (max-height: 740px) {
+  .dress-rail-one {
+    flex-basis: 40px;
+  }
+
+  .dress-rail-picture {
+    width: 32px;
+    height: 32px;
+  }
+
+  .dress-dock {
+    gap: 6px;
+    padding-block: 7px 8px;
+  }
+
+  .dress-grid {
+    gap: 7px;
+  }
+
+}

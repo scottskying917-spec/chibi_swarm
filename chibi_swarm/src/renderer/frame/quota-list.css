@@ -1,0 +1,496 @@
+/*
+ * The allowances over the room's top left (quota-list.tsx): one row a character, the leader first, each a large face
+ * in the look of what is left, the name, the number and a bar. At rest folded to the faces, each with its number in a
+ * pill; open while a mouse rests on it (quota-peek.ts), widening with the faces standing still and the words coming in
+ * row after row. Over a room narrower than 540 pixels only the faces, always. Its own colours are the --hud-* below,
+ * the designer's for each look over a dark and over a light room; every other colour comes from theme.css.
+ */
+.frame-room-view {
+  container: room-view / inline-size;
+}
+
+[data-theme="v1"] .frame-room-view[data-dark="true"] {
+  --hud-bg: color-mix(in srgb, var(--bg-frame) 88%, transparent);
+  --hud-border: #49507A;
+  --hud-border-w: 2px;
+  --hud-shadow: 0 3px 0 rgba(12, 14, 26, 0.55);
+  --hud-text: var(--text-on-frame);
+  --hud-muted: var(--text-muted-frame);
+  --hud-track: var(--quota-track);
+  --hud-track-edge: #3D4366;
+  --hud-low: #FFB636;
+  --hud-zero: #FF7A87;
+}
+
+[data-theme="v1"] .frame-room-view[data-dark="false"] {
+  --hud-bg: color-mix(in srgb, var(--bg-card) 92%, transparent);
+  --hud-border: var(--outline);
+  --hud-border-w: 2px;
+  --hud-shadow: 0 3px 0 rgba(46, 41, 56, 0.22);
+  --hud-text: var(--text);
+  --hud-muted: var(--text-muted);
+  --hud-track: #DFD8CC;
+  --hud-track-edge: #B6AEA0;
+  --hud-low: #9C4E12;
+  --hud-zero: var(--reject);
+}
+
+[data-theme="v2"] .frame-room-view[data-dark="true"] {
+  --hud-bg: color-mix(in srgb, var(--text) 88%, transparent);
+  --hud-border: #8A7665;
+  --hud-border-w: 1.5px;
+  --hud-shadow: 0 3px 8px rgba(15, 12, 10, 0.45);
+  --hud-text: var(--bg-card);
+  --hud-muted: #D9CBB9;
+  --hud-track: #241C18;
+  --hud-track-edge: #6E5D50;
+  --hud-low: #F2A365;
+  --hud-zero: #FF8A8E;
+}
+
+[data-theme="v2"] .frame-room-view[data-dark="false"] {
+  --hud-bg: color-mix(in srgb, var(--bg-card) 92%, transparent);
+  --hud-border: var(--outline);
+  --hud-border-w: 1.5px;
+  --hud-shadow: 0 2px 6px rgba(74, 59, 50, 0.16);
+  --hud-text: var(--text);
+  --hud-muted: var(--text-muted);
+  --hud-track: var(--quota-track);
+  --hud-track-edge: #BBA892;
+  --hud-low: #9C4E12;
+  --hud-zero: var(--reject);
+}
+
+/*
+ * The card, at rest folded to the faces. Its sizes are for a window under 1600 wide; the larger ones follow below. The
+ * side paddings are those of the folded card open or not, so that the faces never move, and the words beside them are
+ * as wide as the open card leaves them (--list-info) all the way, so that nothing re-wraps while it widens or narrows:
+ * the card cuts off what it is not yet wide enough to show. Folding, it narrows in 180 ms, slow at first.
+ */
+.quota-list {
+  --list-face: 48px;
+  --list-row: 54px;
+  --list-width: 204px;
+  --list-folded: 62px;
+  --list-pad: 6px;
+  --list-gap: 4px;
+  --list-words: 12px;
+  --list-bar: 8px;
+  --list-info: calc(var(--list-width) - var(--list-folded) - 8px);
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+  box-sizing: border-box;
+  width: var(--list-folded);
+  padding: var(--list-pad) calc((var(--list-folded) - var(--list-face)) / 2 - var(--hud-border-w));
+  overflow: hidden;
+  border: var(--hud-border-w) solid var(--hud-border);
+  border-radius: 14px;
+  background: var(--hud-bg);
+  box-shadow: var(--hud-shadow);
+  color: var(--hud-text);
+  font-family: var(--font-ui);
+  white-space: nowrap;
+  transition: width 180ms cubic-bezier(0.4, 0, 1, 1);
+}
+
+[data-theme="v2"] .quota-list {
+  border-radius: 12px;
+}
+
+/* 「額度」 over the faces, folded or open, and over the numbers what they are of. */
+.quota-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--list-face);
+  height: 20px;
+  margin-bottom: 4px;
+}
+
+.quota-title,
+.quota-of {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--hud-muted);
+}
+
+.quota-of {
+  position: absolute;
+  right: calc(-8px - var(--list-info));
+  opacity: 0;
+  transition: opacity 100ms linear;
+}
+
+.quota-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--list-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.quota-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--list-face) var(--list-info);
+  column-gap: 8px;
+  align-items: center;
+  height: var(--list-row);
+}
+
+/* The face: the look's picture filling the circle, or the head cut as .head-picture does. */
+.quota-face {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--list-face);
+  height: var(--list-face);
+  overflow: hidden;
+  border: 2.5px solid var(--vendor);
+  border-radius: 50%;
+  background-color: var(--quota-ring-bg);
+  box-shadow: var(--hud-shadow);
+}
+
+/*
+ * A picture of its own and not a background: Chromium draws a background made this much smaller with jagged lines. A
+ * drawn picture has the face at its middle with room around it: shown a third larger, the face fills the ring. Its
+ * place is told from inside the ring's edge.
+ */
+.quota-face > img {
+  position: absolute;
+  top: calc(var(--list-face) * -0.175 - 2.5px);
+  left: calc(var(--list-face) * -0.175 - 2.5px);
+  width: calc(var(--list-face) * 1.35);
+  height: calc(var(--list-face) * 1.35);
+}
+
+.quota-stand > img {
+  position: static;
+  flex: none;
+  width: auto;
+  height: calc(var(--list-face) / 0.58);
+  margin-top: calc(var(--list-face) * -0.03 / 0.58 - 2.5px);
+}
+
+/* The words and the bar beside a face: out of sight while folded; they go together in 100 ms. */
+.quota-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: opacity 100ms linear, transform 100ms linear;
+}
+
+.quota-top {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  min-width: 0;
+}
+
+.quota-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--list-words);
+  font-weight: 700;
+}
+
+/* 「主控」 after the leader's name: the word itself, on a ring of the leader's colour. */
+.quota-tag {
+  flex: none;
+  padding: 0 4px;
+  border: 1px solid var(--vendor);
+  border-radius: var(--radius-pill);
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 14px;
+}
+
+.quota-number {
+  flex: none;
+  margin-left: auto;
+  font-size: var(--list-words);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.quota-sign {
+  margin-right: 2px;
+  font-size: 11px;
+}
+
+.quota-track {
+  position: relative;
+  box-sizing: border-box;
+  height: var(--list-bar);
+  overflow: hidden;
+  border: 1px solid var(--hud-track-edge);
+  border-radius: 999px;
+  background: var(--hud-track);
+}
+
+.quota-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: inherit;
+  background: var(--vendor);
+  box-shadow: inset 0 1.5px 0 color-mix(in srgb, var(--quota-ring-bg) 35%, var(--vendor));
+  transition: width 350ms ease-out;
+}
+
+/* Under the bar, in small: the week beside the five hours, or when it is full again. */
+.quota-aside {
+  margin-top: -1px;
+  font-size: 10px;
+  line-height: 12px;
+  color: var(--hud-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The number under the face, shown while the faces are alone; it comes back in 100 ms as the card folds. */
+.quota-pill {
+  position: absolute;
+  bottom: calc((var(--list-row) - var(--list-face)) / 2 - 3px);
+  left: calc(var(--list-face) / 2);
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  height: 14px;
+  padding: 0 4px;
+  border: 1px solid var(--hud-border);
+  border-radius: 999px;
+  background: var(--hud-bg);
+  font-size: 10px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 12px;
+  transition: opacity 100ms linear;
+}
+
+/* A faint 「›」 at the middle of the folded card's right edge: it opens that way. Nothing to press, it only hints. */
+.quota-mark {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 6px;
+  height: 10px;
+  margin-top: -5px;
+  color: var(--hud-muted);
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 10px;
+  text-align: center;
+  opacity: 0.55;
+  transition: opacity 100ms linear;
+}
+
+/* All left: a small star before the number. */
+.quota-row[data-mood="lively"] .quota-sign {
+  font-size: 10px;
+  color: var(--vendor);
+}
+
+/* Little left: a striped bar that stands still, a dashed ring and 「!」 in the low colour. */
+.quota-row[data-mood="poor"] .quota-fill {
+  background: repeating-linear-gradient(-45deg, var(--vendor) 0 5px, color-mix(in srgb, var(--vendor) 62%, var(--outline)) 5px 10px);
+}
+
+.quota-row[data-mood="poor"] .quota-face {
+  border: 2px dashed var(--hud-low);
+}
+
+.quota-row[data-mood="poor"] .quota-number,
+.quota-row[data-mood="poor"] .quota-pill {
+  color: var(--hud-low);
+}
+
+/* Nothing left: the fainted face a little faded in a ring of the empty colour, an empty bar behind a dashed edge, 「×」. */
+.quota-row[data-mood="out"] .quota-face {
+  border-color: var(--hud-zero);
+  filter: grayscale(0.25);
+}
+
+.quota-row[data-mood="out"] .quota-track {
+  border: 1.5px dashed var(--hud-zero);
+}
+
+.quota-row[data-mood="out"] .quota-number,
+.quota-row[data-mood="out"] .quota-pill {
+  color: var(--hud-zero);
+}
+
+/* Not connected: the whole row faint, the head colourless, an empty dotted groove and 「--」. */
+.quota-row[data-mood="none"] {
+  opacity: 0.72;
+}
+
+.quota-row[data-mood="none"] .quota-face {
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+
+.quota-row[data-mood="none"] .quota-track {
+  border: 1px dotted var(--hud-muted);
+  background: none;
+}
+
+.quota-row[data-mood="none"] .quota-number,
+.quota-row[data-mood="none"] .quota-pill {
+  color: var(--hud-muted);
+}
+
+/*
+ * The face pops once when its look changes, and a ring goes out once from it when it becomes low or empty. Each look
+ * has its own name for the same pop, so that it plays again at every change.
+ */
+.quota-row[data-mood="lively"] .quota-face {
+  animation: quota-pop-lively 220ms cubic-bezier(0.22, 1.35, 0.36, 1) 1;
+}
+
+.quota-row[data-mood="fine"] .quota-face {
+  animation: quota-pop-fine 220ms cubic-bezier(0.22, 1.35, 0.36, 1) 1;
+}
+
+.quota-row[data-mood="poor"] .quota-face {
+  animation: quota-pop-poor 220ms cubic-bezier(0.22, 1.35, 0.36, 1) 1, quota-ring-low 420ms ease-out 1;
+}
+
+.quota-row[data-mood="out"] .quota-face {
+  animation: quota-pop-out 220ms cubic-bezier(0.22, 1.35, 0.36, 1) 1, quota-ring-zero 420ms ease-out 1;
+}
+
+@keyframes quota-pop-lively {
+  0% { transform: scale(0.88); }
+  60% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+@keyframes quota-pop-fine {
+  0% { transform: scale(0.88); }
+  60% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+@keyframes quota-pop-poor {
+  0% { transform: scale(0.88); }
+  60% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+@keyframes quota-pop-out {
+  0% { transform: scale(0.88); }
+  60% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+@keyframes quota-ring-low {
+  50% { box-shadow: 0 0 0 5px var(--hud-low); }
+}
+
+@keyframes quota-ring-zero {
+  50% { box-shadow: 0 0 0 5px var(--hud-zero); }
+}
+
+/*
+ * Open: the card widens in 240 ms, quick at first and settling; the pills and the mark go in the first 90 ms; each
+ * row's words come in from a little to the left in 160 ms, the four rows 25 ms apart from 40 ms on. Turned round on
+ * the way, each goes back from where it is.
+ */
+.quota-list[data-open="true"] {
+  width: var(--list-width);
+  transition: width 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.quota-list[data-open="true"] .quota-of {
+  opacity: 1;
+}
+
+.quota-list[data-open="true"] .quota-info {
+  opacity: 1;
+  transform: none;
+  transition: opacity 160ms ease-out 40ms, transform 160ms ease-out 40ms;
+}
+
+.quota-list[data-open="true"] .quota-row:nth-child(2) .quota-info {
+  transition-delay: 65ms;
+}
+
+.quota-list[data-open="true"] .quota-row:nth-child(3) .quota-info {
+  transition-delay: 90ms;
+}
+
+.quota-list[data-open="true"] .quota-row:nth-child(4) .quota-info {
+  transition-delay: 115ms;
+}
+
+.quota-list[data-open="true"] .quota-pill,
+.quota-list[data-open="true"] .quota-mark {
+  opacity: 0;
+  transition: opacity 90ms linear;
+}
+
+@media (min-width: 1600px) {
+  .quota-list {
+    --list-face: 54px;
+    --list-row: 60px;
+    --list-width: 236px;
+    --list-folded: 68px;
+    --list-pad: 8px;
+    --list-gap: 6px;
+    --list-words: 13px;
+    --list-bar: 9px;
+  }
+}
+
+/* 「リーダー」 is twice as long as 「主控」: the open card is that much wider, so that the leader's name has its place. */
+:lang(ja) .quota-list {
+  --list-width: 232px;
+}
+
+@media (min-width: 1600px) {
+  :lang(ja) .quota-list {
+    --list-width: 264px;
+  }
+}
+
+/* Over a narrow room the faces alone, open or not, with no title and no mark: it does not open there. */
+@container room-view (width < 540px) {
+  .quota-list[data-open] {
+    width: var(--list-folded);
+  }
+
+  .quota-head,
+  .quota-info,
+  .quota-mark {
+    display: none;
+  }
+
+  .quota-list[data-open] .quota-pill {
+    opacity: 1;
+  }
+}
+
+/* Under "reduce motion" nothing moves: a change of look, an opening or a folding shows at once. */
+@media (prefers-reduced-motion: reduce) {
+  .quota-list[data-open],
+  .quota-list[data-open] .quota-of,
+  .quota-list[data-open] .quota-info,
+  .quota-list[data-open] .quota-pill,
+  .quota-list[data-open] .quota-mark,
+  .quota-list[data-open] .quota-fill {
+    transition: none;
+  }
+
+  .quota-row[data-mood] .quota-face {
+    animation: none;
+  }
+}

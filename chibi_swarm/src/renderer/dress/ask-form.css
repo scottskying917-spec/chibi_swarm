@@ -1,0 +1,148 @@
+/*
+ * What one of the four is asked by to put something together (`ask-form.tsx`): on the page of the looks a character, over
+ * the chat a room. The four to choose from, and where a picture is dropped, are as on the page of the looks (looks.css).
+ */
+.dress-ask-page {
+  --dress-line: color-mix(in srgb, var(--outline) 20%, var(--bg-card));
+  display: grid;
+  gap: 18px;
+}
+
+.dress-ask-words > label,
+.dress-ask-page p.dress-ask-name {
+  display: block;
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.dress-ask-words > textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 12px;
+  border: 2px solid var(--outline);
+  border-radius: 12px;
+  background: var(--bg-card);
+  color: var(--text);
+  font: inherit;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+/* While it is worked on nothing here can be changed, and it looks so. */
+.dress-ask-words > textarea:disabled {
+  border-color: var(--dress-line);
+  background: color-mix(in srgb, var(--bg-card-alt) 60%, var(--bg-card));
+  color: var(--text-muted);
+  resize: none;
+}
+
+.dress-ask-some {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.dress-ask-try {
+  color: var(--text-muted);
+  font-size: 13.5px;
+}
+
+.dress-chip {
+  padding: 5px 12px;
+  border: 1.5px solid var(--dress-line);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--bg-card-alt) 60%, var(--bg-card));
+  color: var(--text);
+  font: inherit;
+  font-size: 13.5px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dress-chip:hover:not(:disabled) {
+  border-color: var(--pending);
+  background: var(--pending-soft);
+}
+
+.dress-chip:disabled {
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.dress-ask-given {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.dress-ask-given > img {
+  max-width: 220px;
+  max-height: 200px;
+  border: 2px solid var(--dress-line);
+  border-radius: 12px;
+  object-fit: contain;
+}
+
+.dress-ask-page .look-row {
+  align-items: center;
+}
+
+.dress-ask-page .look-draw-doing {
+  text-wrap: pretty;
+}
+
+.dress-ask-does {
+  display: grid;
+  gap: 8px;
+}
+
+.dress-ask-does > .look-note {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+/* Somebody is at it: seen at a glance, as a card with something that goes round. */
+.dress-ask-busy {
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--pending-soft);
+}
+
+.dress-ask-busy > .look-draw-doing,
+.dress-ask-busy > .look-draw-since {
+  color: var(--text);
+}
+
+.dress-ask-busy > i {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 3px solid color-mix(in srgb, var(--pending) 35%, transparent);
+  border-top-color: var(--pending);
+  border-radius: 50%;
+}
+
+.frame:not([data-effects="off"]) .dress-ask-busy > i {
+  animation: dress-ask-round 1s linear infinite;
+}
+
+@keyframes dress-ask-round {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+.dress-ask-page .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.dress-ask-page :is(.dress-chip, .look-draw-one, .look-drop, .dress-ask-words > textarea):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}

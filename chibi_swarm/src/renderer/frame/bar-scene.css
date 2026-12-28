@@ -1,0 +1,124 @@
+/*
+ * The scenery behind the top bar (bar-scene.tsx), and the colours each room style lends the frame: the sky, the tabs,
+ * and the tint of the frame around the cards. `data-room` is on the frame itself, beside `data-theme`; the first look
+ * (v1) stays dark whatever the room, the second (v2) light.
+ */
+.bar-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.scene-back,
+.scene-middle,
+.scene-front {
+  filter: drop-shadow(0 -1px 0 rgba(0, 0, 0, 0.08));
+}
+
+.scene-star {
+  animation: scene-star 2800ms ease-in-out infinite;
+}
+@keyframes scene-star {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+
+.scene-crossing {
+  animation: scene-crossing 20000ms linear infinite;
+}
+@keyframes scene-crossing {
+  0% { transform: translateX(var(--from)); opacity: 0; }
+  6%, 92% { opacity: 1; }
+  100% { transform: translateX(var(--to)); opacity: 0; }
+}
+.scene-gliding > path {
+  animation: scene-gliding 3400ms ease-in-out infinite alternate;
+}
+@keyframes scene-gliding {
+  from { translate: 0 -3px; rotate: -4deg; }
+  to { translate: 0 5px; rotate: 6deg; }
+}
+
+.scene-rising {
+  animation: scene-rising 4200ms ease-in infinite;
+}
+@keyframes scene-rising {
+  from { transform: translateY(0); opacity: 0; }
+  20% { opacity: 0.9; }
+  to { transform: translateY(-44px); opacity: 0; }
+}
+
+.scene-falling {
+  animation: scene-falling 12000ms linear infinite;
+}
+@keyframes scene-falling {
+  from { transform: translate(var(--at), -8px) rotate(0deg); }
+  to { transform: translate(calc(var(--at) - 90px), 58px) rotate(180deg); }
+}
+
+/* The effects are off (the memory-saving mode, or the person's own word), or the system asks for less motion: the scenery stands still. */
+[data-effects="off"] .bar-scene * {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bar-scene * {
+    animation: none;
+  }
+}
+
+[data-room] {
+  --scene-sky: linear-gradient(180deg, #141129 0%, #2B1D4D 58%, #632B69 100%);
+  --tab-on: #262A44; --tab-on-text: #F5F2EA; --tab-on-edge: #46E5E5;
+  --tab-off: rgba(20, 17, 41, 0.62); --tab-off-text: #C7CBE8;
+  --bar-sky: #141129; --bar-sign: #F5F2EA; --bar-chip: rgba(20, 17, 41, 0.62);
+  --sweep-a: #46E5E5; --sweep-b: #FF5C9E; --sweep-core: rgba(255, 235, 250, 0.92);
+}
+[data-room="sea"] {
+  --scene-sky: linear-gradient(180deg, #0B273D 0%, #174B6B 55%, #267291 100%);
+  --tab-on: #133A54; --tab-on-text: #F0FAFF; --tab-on-edge: #6FF2E8;
+  --tab-off: rgba(11, 39, 61, 0.58); --tab-off-text: #C6E5F1;
+  --bar-sky: #0B273D; --bar-sign: #F0FAFF; --bar-chip: rgba(11, 39, 61, 0.58);
+  --sweep-a: #6FF2E8; --sweep-b: #2488AD; --sweep-core: rgba(224, 255, 252, 0.92);
+}
+[data-room="zen"] {
+  --scene-sky: linear-gradient(180deg, #2E3B56 0%, #5A6D8C 55%, #C9BFA8 100%);
+  --tab-on: #F2EBDC; --tab-on-text: #362B25; --tab-on-edge: #8C5E3C;
+  --tab-off: rgba(46, 59, 86, 0.66); --tab-off-text: #F3EDE1;
+  --bar-sky: #2E3B56; --bar-sign: #F7F3E8; --bar-chip: rgba(46, 59, 86, 0.66);
+  --sweep-a: #F4B8C4; --sweep-b: #FFF3CE; --sweep-core: rgba(255, 248, 236, 0.94);
+}
+[data-room="royal"] {
+  --scene-sky: linear-gradient(180deg, #FBF6EE 0%, #F4E7E0 60%, #ECD6D8 100%);
+  --tab-on: #FFFFFF; --tab-on-text: #4A3933; --tab-on-edge: #C9A25B;
+  --tab-off: rgba(255, 255, 255, 0.66); --tab-off-text: #6E584F;
+  --bar-sky: #FBF6EE; --bar-sign: #4A3933; --bar-chip: rgba(255, 255, 255, 0.7);
+  --sweep-a: #F2D694; --sweep-b: #FFFDF6; --sweep-core: rgba(255, 253, 244, 0.96);
+}
+[data-room="loft"] {
+  --scene-sky: linear-gradient(180deg, #F8DFC2 0%, #F4C298 60%, #E8A17D 100%);
+  --tab-on: #FFFDF9; --tab-on-text: #353844; --tab-on-edge: #B86B55;
+  --tab-off: rgba(255, 253, 249, 0.66); --tab-off-text: #594C45;
+  --bar-sky: #F8DFC2; --bar-sign: #353844; --bar-chip: rgba(255, 253, 249, 0.7);
+  --sweep-a: #F5A642; --sweep-b: #FFE7BE; --sweep-core: rgba(255, 246, 226, 0.95);
+}
+[data-room="office"] {
+  --scene-sky: linear-gradient(180deg, #B8DCF7 0%, #D9EEFC 60%, #F1F9FF 100%);
+  --tab-on: #FFFFFF; --tab-on-text: #263547; --tab-on-edge: #5C8BB8;
+  --tab-off: rgba(255, 255, 255, 0.7); --tab-off-text: #4B637D;
+  --bar-sky: #B8DCF7; --bar-sign: #263547; --bar-chip: rgba(255, 255, 255, 0.72);
+  --sweep-a: #91CBF7; --sweep-b: #FFFFFF; --sweep-core: rgba(246, 252, 255, 0.96);
+}
+
+/* The frame around the cards takes the room's tint; the gaming room keeps the look's own colours. */
+[data-theme="v1"][data-room="sea"] { --bg-frame: #112C3D; --bg-bar: #173B50; --text-muted-frame: #A9CBDB; --quota-track: #0A1F2D; }
+[data-theme="v1"][data-room="zen"] { --bg-frame: #2C3532; --bg-bar: #37433E; --text-muted-frame: #BECBC1; --quota-track: #1B2320; }
+[data-theme="v1"][data-room="royal"] { --bg-frame: #453A40; --bg-bar: #54474D; --text-muted-frame: #DCCBCB; --quota-track: #2C2429; }
+[data-theme="v1"][data-room="loft"] { --bg-frame: #393230; --bg-bar: #48403C; --text-muted-frame: #D5C6BB; --quota-track: #241F1D; }
+[data-theme="v1"][data-room="office"] { --bg-frame: #24384D; --bg-bar: #2E465E; --text-muted-frame: #B5CBE0; --quota-track: #162636; }
+[data-theme="v2"][data-room="sea"] { --bg-frame: #DCEAEC; --bg-bar: #C8DDE2; --quota-track: #B2CDD4; }
+[data-theme="v2"][data-room="zen"] { --bg-frame: #E6E4D2; --bg-bar: #D8D7BF; --quota-track: #C5C5AB; }
+[data-theme="v2"][data-room="royal"] { --bg-frame: #F6EEE8; --bg-bar: #EBDDD7; --quota-track: #DAC8C2; }
+[data-theme="v2"][data-room="loft"] { --bg-frame: #F0E0D1; --bg-bar: #E6D1BE; --quota-track: #D3BCA7; }
+[data-theme="v2"][data-room="office"] { --bg-frame: #E1EBF5; --bg-bar: #D0DFED; --quota-track: #B9CEE1; }

@@ -1,0 +1,89 @@
+/* The files a turn changed (changed-card.tsx), in groups, with a box each where they can be put back. */
+.changed-list {
+  display: grid;
+  gap: 12px;
+  max-height: 340px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.changed-list.step-lines {
+  gap: 4px;
+}
+
+.changed-group > h4 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 4px;
+  font-size: calc(13.5px * var(--talk-size, 1));
+}
+
+.changed-all {
+  flex: none;
+  padding: 2px 6px;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: calc(13px * var(--talk-size, 1));
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.changed-group > ul {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.changed-group li > * {
+  display: block;
+  padding: 4px 6px;
+  border-radius: 8px;
+  font-size: calc(13.5px * var(--talk-size, 1));
+}
+
+.changed-group li > label {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 8px;
+  cursor: pointer;
+}
+
+.changed-group label:hover {
+  background: var(--disabled-bg);
+}
+
+.changed-group input {
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  accent-color: var(--confirm);
+}
+
+.changed-group label > span,
+.changed-group li > span {
+  overflow-wrap: anywhere;
+}
+
+.changed-group .file-did {
+  margin-right: 6px;
+}
+
+.changed-group small {
+  margin-left: 8px;
+  color: var(--text-muted);
+  font-size: calc(12.5px * var(--talk-size, 1));
+}
+
+.changed-group .changed-why {
+  color: var(--reject-ink);
+}
+
+.changed .better-go {
+  margin-top: 10px;
+}

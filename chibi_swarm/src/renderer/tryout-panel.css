@@ -1,0 +1,156 @@
+/* The 「試玩」 panel: the content of the drawer over the chat. Its buttons are the app's (.btn .btn-plain); every colour and font is the theme's (frame/theme.css). */
+.tryout-panel {
+  box-sizing: border-box;
+  height: 100%;
+  overflow-y: auto;
+  padding: 14px;
+  font-family: var(--font-ui);
+  font-size: var(--size-body);
+  color: var(--text);
+  background: var(--bg-card);
+}
+
+.tryout-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tryout-title {
+  margin: 0;
+  font-size: var(--size-title);
+}
+
+.tryout-note {
+  margin: 2px 0 0;
+  font-size: var(--size-small);
+  color: var(--text-muted);
+}
+
+.tryout-part {
+  margin-top: 14px;
+}
+
+/* What is playing stays in sight at the foot of the panel while the buttons above it scroll: a press is answered where the person can see it. */
+.tryout-playing {
+  position: sticky;
+  bottom: -14px;
+  margin: 14px -14px -14px;
+  padding: 10px 14px 14px;
+  background: var(--bg-card);
+  border-top: var(--outline-w) solid var(--bg-card-alt);
+  /* Never more than 45 % of the drawer's height, however many steps a play has: the buttons above stay in reach. */
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  max-height: 45%;
+  min-height: 0;
+}
+
+.tryout-playing .tryout-steps {
+  flex: 1 1 auto;
+  min-height: 2.5em;
+  overflow-y: auto;
+}
+
+.tryout-playing > * {
+  flex: none;
+}
+
+.tryout-part-title {
+  margin: 0 0 6px;
+  font-size: var(--size-small);
+  color: var(--text-muted);
+}
+
+.tryout-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* The picked character: its button stays pressed down (.btn), and dark, so that it does not rest on the shift alone. */
+.tryout-button[aria-pressed="true"] {
+  color: var(--bg-card);
+  background: var(--text);
+}
+
+.tryout-play-name {
+  margin: 0 0 6px;
+  font-weight: bold;
+}
+
+.tryout-empty {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.tryout-steps {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.tryout-step {
+  display: flex;
+  gap: 6px;
+  padding: 3px 6px;
+  border-radius: var(--radius-btn);
+}
+
+.tryout-step-mark {
+  flex: none;
+  width: 1em;
+  text-align: center;
+}
+
+.tryout-step-done {
+  color: var(--confirm-ink);
+}
+
+.tryout-step-next {
+  background: var(--pending-soft);
+  font-weight: bold;
+}
+
+.tryout-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Why the picked character cannot do what was asked for: nothing at all while there is nothing to say. */
+.tryout-refused {
+  margin: 0 0 6px;
+  color: var(--text);
+}
+
+.tryout-refused:empty {
+  margin: 0;
+}
+
+/* The allowance to try: a slider and the number it stands at, over the quick buttons. */
+.tryout-quota {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.tryout-quota-slider {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--focus);
+}
+
+.tryout-quota-left {
+  flex: none;
+  min-width: 4.5em;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}

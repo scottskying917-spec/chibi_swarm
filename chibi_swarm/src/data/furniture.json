@@ -1,0 +1,504 @@
+{
+  "version": 1,
+  "grid": {
+    "columns": 15,
+    "rows": 15,
+    "tile": 56,
+    "rise": 28,
+    "wallHeight": 216
+  },
+  "kinds": {
+    "desk": {
+      "name": "工作桌",
+      "group": "桌椅",
+      "footprint": [
+        1,
+        2
+      ],
+      "width": 162,
+      "drop": 40.5,
+      "surface": 58
+    },
+    "leaddesk": {
+      "name": "主管桌",
+      "group": "桌椅",
+      "footprint": [
+        1,
+        2
+      ],
+      "width": 166,
+      "drop": 41.5,
+      "surface": 64
+    },
+    "chair": {
+      "name": "辦公椅",
+      "group": "桌椅",
+      "footprint": [
+        1,
+        1
+      ],
+      "width": 76,
+      "drop": 20,
+      "seat": 20,
+      "face": "y",
+      "push": 0.24,
+      "work": true
+    },
+    "leadchair": {
+      "name": "主管椅",
+      "group": "桌椅",
+      "footprint": [
+        1,
+        1
+      ],
+      "width": 88,
+      "drop": 20,
+      "seat": 26,
+      "face": "y",
+      "push": 0.24,
+      "work": true
+    },
+    "cabinet": {
+      "name": "檔案櫃",
+      "group": "櫃子和設備",
+      "footprint": [
+        1,
+        1
+      ],
+      "width": 88,
+      "drop": 22,
+      "surface": 94,
+      "face": "x",
+      "wallBack": true
+    },
+    "server": {
+      "name": "機櫃",
+      "group": "櫃子和設備",
+      "footprint": [
+        1,
+        1
+      ],
+      "width": 98,
+      "drop": 24.5,
+      "face": "x",
+      "wallBack": true
+    },
+    "bookshelf": {
+      "name": "書架",
+      "group": "櫃子和設備",
+      "footprint": [
+        1,
+        1
+      ],
+      "width": 104,
+      "drop": 26,
+      "face": "x",
+      "wallBack": true
+    },
+    "counter": {
+      "name": "茶水台",
+      "group": "櫃子和設備",
+      "footprint": [
+        1,
+        2
+      ],
+      "width": 164,
+      "drop": 41,
+      "surface": 70,
+      "face": "x",
+      "wallBack": true
+    },
+    "fridge": {
+      "name": "小冰箱",
+      "group": "櫃子和設備",
+      "footprint": [
+        1,
+        1
+      ],
+      "width": 92,
+      "drop": 23,
+      "surface": 80,
+      "face": "x",
+      "wallBack": true
+    },
+    "water": {
+      "name": "飲水機",
+      "group": "櫃子和設備",
+      "footprint": [
+        1,
+        1
+      ],
+      "width": 60,
+      "drop": 16
+    },
+    "sofa": {
+      "name": "沙發",
+      "group": "休息區",
+      "footprint": [
+        1,
+        2
+      ],
+      "width": 168,
+      "drop": 42,
+      "seat": 30,
+      "face": "x",
+      "lean": 0.26
+    },
+    "table": {
+      "name": "茶几",
+      "group": "休息區",
+      "footprint": [
+        1,
+        2
+      ],
+      "width": 136,
+      "drop": 36,
+      "surface": 38
+    },
+    "pouf": {
+      "name": "坐墊",
+      "group": "休息區",
+      "footprint": [
+        1,
+        1
+      ],
+      "width": 72,
+      "drop": 17,
+      "seat": 30,
+      "face": "y",
+      "lean": 0.16
+    },
+    "floorlamp": {
+      "name": "立燈",
+      "group": "休息區",
+      "footprint": [
+        1,
+        1
+      ],
+      "width": 60,
+      "drop": 12
+    },
+    "plant": {
+      "name": "大盆栽",
+      "group": "休息區",
+      "footprint": [
+        1,
+        1
+      ],
+      "width": 88,
+      "drop": 15
+    },
+    "parcel": {
+      "name": "包裹",
+      "group": "休息區",
+      "footprint": [
+        1,
+        1
+      ],
+      "width": 70,
+      "drop": 17.5
+    },
+    "glass": {
+      "name": "玻璃隔間",
+      "group": "隔間",
+      "footprint": [
+        2,
+        1
+      ],
+      "width": 120,
+      "drop": 32,
+      "edge": true
+    },
+    "monitor": {
+      "name": "螢幕",
+      "group": "桌上小物",
+      "width": 76,
+      "drop": 12,
+      "top": true
+    },
+    "keyboard": {
+      "name": "鍵盤",
+      "group": "桌上小物",
+      "width": 70,
+      "drop": 20,
+      "top": true
+    },
+    "lamp": {
+      "name": "檯燈",
+      "group": "桌上小物",
+      "width": 50,
+      "drop": 8,
+      "top": true
+    },
+    "succulent": {
+      "name": "小盆栽",
+      "group": "桌上小物",
+      "width": 34,
+      "drop": 8,
+      "top": true
+    },
+    "books": {
+      "name": "筆記本",
+      "group": "桌上小物",
+      "width": 56,
+      "drop": 13,
+      "top": true
+    },
+    "kettle": {
+      "name": "熱水壺",
+      "group": "桌上小物",
+      "width": 56,
+      "drop": 10,
+      "top": true
+    },
+    "tray": {
+      "name": "點心盤",
+      "group": "桌上小物",
+      "width": 66,
+      "drop": 15,
+      "top": true
+    },
+    "door": {
+      "name": "門",
+      "group": "牆上",
+      "width": 86,
+      "wall": {
+        "length": 1.5,
+        "height": 0
+      }
+    },
+    "board": {
+      "name": "白板",
+      "group": "牆上",
+      "width": 138,
+      "wall": {
+        "length": 2.5,
+        "height": 70
+      }
+    },
+    "window": {
+      "name": "窗戶",
+      "group": "牆上",
+      "width": 124,
+      "wall": {
+        "length": 2.2,
+        "height": 70
+      }
+    },
+    "clock": {
+      "name": "時鐘",
+      "group": "牆上",
+      "width": 42,
+      "wall": {
+        "length": 0.8,
+        "height": 150
+      }
+    },
+    "painting": {
+      "name": "風景畫",
+      "group": "牆上",
+      "width": 90,
+      "wall": {
+        "length": 1.6,
+        "height": 82
+      }
+    },
+    "rugblue": {
+      "name": "藍地毯",
+      "group": "地板",
+      "footprint": [
+        3,
+        3
+      ],
+      "floor": {
+        "colors": [
+          "#b9d3ea",
+          "#8fb3d3"
+        ]
+      }
+    },
+    "rugcream": {
+      "name": "米地毯",
+      "group": "地板",
+      "footprint": [
+        4,
+        4
+      ],
+      "floor": {
+        "colors": [
+          "#f3ead9",
+          "#d8c3a0"
+        ]
+      }
+    },
+    "mat": {
+      "name": "踏墊",
+      "group": "地板",
+      "footprint": [
+        1,
+        2
+      ],
+      "floor": {
+        "colors": [
+          "#dcc39c",
+          "#b99a6b"
+        ]
+      }
+    },
+    "tvset": {
+      "name": "電視櫃",
+      "group": "電玩",
+      "footprint": [
+        1,
+        2
+      ],
+      "width": 176,
+      "drop": 44,
+      "face": "x",
+      "wallBack": true,
+      "screen": "race"
+    },
+    "rocker": {
+      "name": "電競搖椅",
+      "group": "電玩",
+      "footprint": [
+        1,
+        1
+      ],
+      "width": 84,
+      "drop": 22,
+      "seat": 10,
+      "face": "x",
+      "lean": -0.06,
+      "away": true
+    },
+    "arcade": {
+      "name": "街機",
+      "group": "電玩",
+      "footprint": [
+        1,
+        1
+      ],
+      "width": 112,
+      "drop": 26,
+      "face": "y",
+      "screen": "shoot"
+    },
+    "signcup": {
+      "name": "飲料燈牌",
+      "group": "牆上",
+      "width": 50,
+      "wall": {
+        "length": 1,
+        "height": 128
+      },
+      "glow": "#ff4fd8"
+    },
+    "signpad": {
+      "name": "手把燈牌",
+      "group": "牆上",
+      "width": 74,
+      "wall": {
+        "length": 1.4,
+        "height": 136
+      },
+      "glow": "#3cf2ff"
+    },
+    "hexwall": {
+      "name": "六角燈板",
+      "group": "牆上",
+      "width": 116,
+      "wall": {
+        "length": 2,
+        "height": 112,
+        "native": "y0"
+      },
+      "glow": "#a66bff"
+    },
+    "trolley": {
+      "name": "下午茶推車",
+      "group": "電玩",
+      "footprint": [
+        1,
+        1
+      ],
+      "width": 70,
+      "drop": 17.5
+    },
+    "bench": {
+      "name": "長琴凳",
+      "group": "電玩",
+      "footprint": [
+        1,
+        2
+      ],
+      "width": 168,
+      "drop": 22,
+      "seat": 60,
+      "face": "x",
+      "lean": -0.02,
+      "away": true,
+      "open": true
+    },
+    "octopus": {
+      "name": "章魚擺飾",
+      "group": "電玩",
+      "footprint": [
+        1,
+        1
+      ],
+      "width": 58,
+      "drop": 14.5
+    },
+    "scroll": {
+      "name": "掛軸",
+      "group": "牆上",
+      "width": 50,
+      "wall": {
+        "length": 0.8,
+        "height": 62
+      },
+      "screen": "scroll"
+    },
+    "fan": {
+      "name": "摺扇",
+      "group": "牆上",
+      "width": 58,
+      "wall": {
+        "length": 1,
+        "height": 150,
+        "native": "y0"
+      }
+    },
+    "booth": {
+      "name": "電話亭",
+      "group": "電玩",
+      "footprint": [
+        1,
+        1
+      ],
+      "width": 96,
+      "drop": 24
+    },
+    "foosball": {
+      "name": "手足球台",
+      "group": "電玩",
+      "footprint": [
+        2,
+        1
+      ],
+      "width": 150,
+      "drop": 37.5
+    },
+    "sconce": {
+      "name": "鵝頸壁燈",
+      "group": "牆上",
+      "width": 40,
+      "wall": {
+        "length": 0.6,
+        "height": 150
+      },
+      "glow": "#FFC46B"
+    }
+  }
+}

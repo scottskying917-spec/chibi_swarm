@@ -1,0 +1,51 @@
+/* A film in a model's words: the picture above, and under it what it is and the way to save it. */
+.film {
+  display: inline-block;
+  box-sizing: border-box;
+  max-width: min(100%, 440px);
+  overflow: hidden;
+  border: 2px solid var(--outline);
+  border-radius: 14px;
+  background: var(--bg-card-alt);
+  vertical-align: top;
+}
+
+.film > video {
+  display: block;
+  min-width: 240px;
+  max-width: 100%;
+  min-height: 135px;
+  max-height: 360px;
+  background: #14121a;
+}
+
+.film-cannot {
+  display: block;
+  padding: 16px 14px 6px;
+  color: var(--text-muted);
+}
+
+.film-foot {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px 7px 12px;
+  /* The film says how wide it is, and not what it is called. */
+  contain: inline-size;
+  min-width: 236px;
+}
+
+.film-name {
+  overflow: hidden;
+  font-size: calc(13px * var(--talk-size, 1));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.film-foot > .btn {
+  display: flex;
+  flex: none;
+  align-items: center;
+  text-decoration: none;
+}

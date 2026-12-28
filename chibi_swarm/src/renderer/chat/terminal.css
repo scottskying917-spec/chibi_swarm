@@ -1,0 +1,78 @@
+/* The back of the chat: a terminal (terminal-side.tsx). */
+.terminal {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--term-bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+}
+
+.terminal-head {
+  background: var(--bg-card);
+}
+
+.terminal-head .head-lead {
+  margin: 0 auto 0 0;
+}
+
+.terminal-note {
+  flex: none;
+  margin: 0;
+  padding: 5px 12px;
+  background: var(--bg-card-alt);
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+/* Whole on a line, beside the words before it where there is room. */
+.terminal-leave {
+  display: inline-block;
+  flex: none;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.terminal-note > .terminal-leave {
+  margin-left: 8px;
+}
+
+.terminal-box {
+  flex: 1;
+  min-height: 0;
+  padding: 8px 4px 8px 10px;
+  overflow: hidden;
+}
+
+.terminal-screen {
+  width: 100%;
+  height: 100%;
+}
+
+/* xterm keeps this one behind its lines, black and with a scroll bar of its own; the one that scrolls is another. */
+.terminal-screen .xterm .xterm-viewport {
+  overflow: hidden;
+  background: none;
+}
+
+.terminal-over {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  left: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border: var(--outline-w) solid var(--outline);
+  border-radius: var(--radius-btn);
+  background: var(--bg-card);
+  font-size: 13px;
+}
+
+.terminal-over .btn {
+  flex: none;
+}

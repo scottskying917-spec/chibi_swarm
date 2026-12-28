@@ -1,0 +1,88 @@
+/* What a meeting over how the work could go better came to (better-card.tsx): what was counted, and the changes with a box each. */
+.better > .better-aside {
+  margin: 2px 0 9px;
+  color: var(--text-muted);
+  font-size: calc(13px * var(--talk-size, 1));
+}
+
+.better > :is(.better-counts, .better-changes) {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* As many beside each other as there are; one under the other where the chat is too narrow for that. */
+.better-counts {
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+}
+
+.better-counts > li {
+  padding: 7px 10px 8px;
+  border-radius: 10px;
+  background: var(--disabled-bg);
+  font-size: calc(13px * var(--talk-size, 1));
+  line-height: 1.45;
+}
+
+.better-counts b {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: calc(18px * var(--talk-size, 1));
+}
+
+.better-change {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1.5px solid var(--disabled-border);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.better-change:has(:disabled) {
+  cursor: default;
+}
+
+.better-change:has(:checked) {
+  border-color: var(--confirm);
+}
+
+.better-change > input {
+  width: 22px;
+  height: 22px;
+  margin: 1px 0 0;
+  accent-color: var(--confirm);
+}
+
+.better-change > span,
+.better-change > span > * {
+  display: block;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.better-change > span > span {
+  color: var(--text-muted);
+  font-size: calc(13.5px * var(--talk-size, 1));
+  line-height: 1.5;
+}
+
+.better-change .better-against {
+  color: var(--text);
+}
+
+.better-go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-top: 11px;
+}
+
+.better-go > [role="status"] {
+  flex: 1 1 12em;
+  font-size: calc(13.5px * var(--talk-size, 1));
+}

@@ -1,0 +1,60 @@
+/*
+ * Leading the eye from a bubble in the room to what waits in the chat (led.ts): the 待處理 part, and in it the card of the
+ * one whose bubble was clicked, flash three times together, in that one's colour (--vendor, frame.css). Three in 1.5 s:
+ * never more than three in a second, however fast bubbles are clicked one after the other. While the chat still glides open they wait, unseen, and begin when it stands still.
+ */
+.pending-flash {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  border: 4px solid var(--vendor);
+  border-radius: var(--radius-btn);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--vendor) 45%, transparent), 0 0 14px 3px var(--vendor);
+}
+
+.pending-card-flash {
+  position: absolute;
+  inset: 0;
+  border-radius: calc(var(--radius-btn) - var(--outline-w));
+  background: color-mix(in srgb, var(--vendor) 20%, transparent);
+  box-shadow: inset 0 0 0 3px var(--vendor);
+}
+
+.pending-flash,
+.pending-card-flash {
+  opacity: 0;
+  pointer-events: none;
+  animation: led-flash 500ms ease-in-out 3;
+}
+
+/* Begun anew while it flashed: bright again no sooner than it would have been. */
+.led-again {
+  animation-delay: 250ms;
+}
+
+.frame-main[data-glide] .pending-flash,
+.frame-main[data-glide] .pending-card-flash {
+  animation-play-state: paused;
+}
+
+@keyframes led-flash {
+  30%,
+  60% {
+    opacity: 1;
+  }
+}
+
+/* Under "reduce motion" nothing flashes: the two are lit once, for as long. */
+@media (prefers-reduced-motion: reduce) {
+  .pending-flash,
+  .pending-card-flash {
+    animation: led-lit 1500ms linear;
+  }
+}
+
+@keyframes led-lit {
+  from,
+  to {
+    opacity: 1;
+  }
+}

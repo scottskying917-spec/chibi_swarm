@@ -1,0 +1,389 @@
+/* The chat card: 待處理 cards, the empty chat, and the 試玩 drawer; the chat itself is in ../chat. Every colour, radius and font is the theme's (theme.css). */
+.chat-card {
+  container-type: size;
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+  font-family: var(--font-body);
+  font-size: var(--size-body);
+  color: var(--text);
+}
+
+.chat-head {
+  flex: none;
+  padding: calc(var(--space) * 3) var(--card-pad);
+  border-bottom: var(--outline-w) solid var(--bg-card-alt);
+}
+
+.chat-title {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: var(--size-title);
+}
+
+/* 待處理: a heading on the pending colour over one column of cards; the list scrolls inside past 35 % of the card, but is never shorter than its first card (pending-list.tsx keeps that). */
+.pending-place {
+  position: relative;
+  flex: none;
+  margin: calc(var(--space) * 3) var(--card-pad) 0;
+}
+
+.pending {
+  overflow: hidden;
+  background: var(--pending-soft);
+  border: var(--outline-w) solid var(--pending);
+  border-radius: var(--radius-btn);
+}
+
+.pending-head {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--space) * 2);
+  height: 36px;
+  margin: 0;
+  padding: 0 calc(var(--space) * 3);
+  font-family: var(--font-ui);
+  font-size: var(--size-body);
+  color: var(--pending-text);
+  background: var(--pending);
+}
+
+.pending-count {
+  min-width: 1.5em;
+  padding: 0 calc(var(--space) * 1.5);
+  font-size: var(--size-small);
+  text-align: center;
+  color: var(--text);
+  background: var(--bg-card);
+  border-radius: var(--radius-pill);
+}
+
+.pending-cards {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space) * 2);
+  /* 35 % of the card less the heading, the list's own padding, the section's top margin and its two borders. */
+  max-height: calc(35cqh - 36px - 7 * var(--space) - 2 * var(--outline-w));
+  margin: 0;
+  padding: calc(var(--space) * 2);
+  overflow-y: auto;
+  list-style: none;
+}
+
+.pending-card {
+  position: relative;
+  flex: none;
+  padding: calc(var(--space) * 2.5) calc(var(--space) * 3) calc(var(--space) * 2.5) calc(var(--space) * 4);
+  overflow: hidden;
+  background: var(--bg-card);
+  border: var(--outline-w) solid var(--outline);
+  border-radius: var(--radius-btn);
+  box-shadow: var(--shadow-card);
+  animation: pending-card-in 150ms ease-out;
+}
+
+.pending-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 4px;
+  background: var(--vendor);
+}
+
+.pending-card:hover {
+  transform: translateY(-1px);
+}
+
+@keyframes pending-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.pending-card-head {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--space) * 2);
+}
+
+.pending-card-name {
+  font-family: var(--font-ui);
+  font-weight: bold;
+}
+
+.pending-tag {
+  padding: 0 calc(var(--space) * 2);
+  font-size: var(--size-small);
+  color: var(--text-muted);
+  background: var(--bg-card-alt);
+  border: 1px solid var(--disabled-border);
+  border-radius: var(--radius-pill);
+}
+
+.pending-card-line {
+  margin: calc(var(--space) * 1.5) 0 0;
+}
+
+/* The row of answers keeps 5px under the buttons, so that their base, 4px and 5px on hover, is never cut off by the card or the list. */
+.pending-answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: calc(var(--space) * 2) 0 0;
+  padding-bottom: 5px;
+}
+
+/* An answer, as the option keys of a cute nurture-sim game: a soft rounded face on a solid 4px base of its edge colour, a gloss dot at the top left, and a sign before the words. */
+.btn-answer {
+  --answer-face: var(--answer-bg);
+  position: relative;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 38px;
+  min-width: 88px;
+  padding: 0 15px;
+  border: 2px solid var(--answer-edge);
+  border-radius: 14px;
+  box-shadow: 0 4px 0 var(--answer-edge), inset 0 2px 0 color-mix(in srgb, var(--gloss) 42%, transparent), inset 0 -2px 0 color-mix(in srgb, var(--shade) 14%, transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--gloss) 16%, var(--answer-face)) 0%, var(--answer-face) 52%, color-mix(in srgb, var(--shade) 8%, var(--answer-face)) 100%);
+  color: var(--answer-ink);
+  font-family: var(--font-ui);
+  font-size: 14.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 0 var(--answer-ink-shadow);
+  cursor: pointer;
+  transition: transform 80ms ease-out, box-shadow 80ms ease-out;
+}
+
+[data-theme="v2"] .btn-answer {
+  border-radius: 12px;
+}
+
+.btn-answer::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 10px;
+  width: 16px;
+  height: 3.5px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--gloss) 45%, transparent);
+  transition: opacity 80ms ease-out;
+}
+
+.btn-answer-sign {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.btn-answer-yes {
+  --answer-bg: var(--confirm);
+  --answer-hover: var(--confirm-hover);
+  --answer-edge: var(--confirm-edge);
+  --answer-ink: var(--confirm-text);
+  --answer-ink-shadow: color-mix(in srgb, var(--shade) 25%, transparent);
+}
+
+.btn-answer-no {
+  --answer-bg: var(--reject);
+  --answer-hover: var(--reject-hover);
+  --answer-edge: var(--reject-edge);
+  --answer-ink: var(--reject-text);
+  --answer-ink-shadow: color-mix(in srgb, var(--shade) 25%, transparent);
+}
+
+.btn-answer-ack {
+  --answer-bg: var(--ack-bg);
+  --answer-hover: var(--ack-hover);
+  --answer-edge: var(--ack-edge);
+  --answer-ink: var(--text);
+  --answer-ink-shadow: color-mix(in srgb, var(--bg-card) 60%, transparent);
+}
+
+.btn-answer:hover:not(:disabled) {
+  --answer-face: var(--answer-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 5px 0 var(--answer-edge), inset 0 2px 0 color-mix(in srgb, var(--gloss) 42%, transparent), inset 0 -2px 0 color-mix(in srgb, var(--shade) 14%, transparent);
+}
+
+/* Pressed: the face goes down 3px onto its base, which is flattened, and the gloss goes out. */
+.btn-answer:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--answer-edge), inset 0 2px 0 color-mix(in srgb, var(--gloss) 42%, transparent), inset 0 -2px 0 color-mix(in srgb, var(--shade) 14%, transparent);
+}
+
+.btn-answer:active:not(:disabled)::after {
+  opacity: 0;
+}
+
+.btn-answer:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* The card was answered: the keys sit low and greyed, and nothing can be pressed. */
+.btn-answer:disabled {
+  opacity: 0.55;
+  filter: grayscale(0.4);
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--disabled-border);
+  cursor: not-allowed;
+}
+
+/* What each answer does, before it is pressed: a quiet strip under the keys, one answer to a line, its word in bold. */
+.pending-does {
+  margin-top: 8px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: var(--bg-card-alt);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.pending-does-line {
+  margin: 0;
+}
+
+.pending-does-line b {
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* While the try-out is shown, one line for the real work that waits. */
+.real-waits {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--space) * 2);
+  margin: calc(var(--space) * 3) var(--card-pad) 0;
+  padding: 6px 12px;
+  border: var(--outline-w) solid var(--pending);
+  border-radius: var(--radius-btn);
+  background: var(--pending-soft);
+}
+
+/* The chat itself: the rest of the card's height, under the drawer when it is open. */
+.chat-body {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.chat-empty {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: calc(var(--space) * 3);
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--card-pad);
+  text-align: center;
+}
+
+.chat-empty-figure {
+  height: 120px;
+  width: auto;
+  object-fit: contain;
+}
+
+.chat-empty-line {
+  max-width: 24em;
+  margin: 0;
+  text-wrap: balance;
+  color: var(--text-muted);
+}
+
+/* Why someone is missing, when it passes by itself. */
+.chat-empty-more {
+  max-width: 28em;
+  margin: 0;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.6;
+  text-wrap: balance;
+}
+
+/* The 試玩 drawer: over the whole chat below the 待處理 cards, sliding in and out in 160 ms. */
+.chat-drawer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--bg-card);
+  border-top: var(--outline-w) solid var(--bg-card-alt);
+  animation: chat-drawer-in 160ms ease-out;
+}
+
+.chat-drawer-leaving {
+  animation: chat-drawer-out 160ms ease-out forwards;
+}
+
+@keyframes chat-drawer-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes chat-drawer-out {
+  to {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* The cards moved, or something lies over the page or did a moment ago: no press of the pointer is taken. The list can still be scrolled. */
+.pending-cards-moved :is(button, label, input) {
+  pointer-events: none;
+}
+
+/* Answered: it stays a moment where it was, quiet, with nothing to press. */
+.pending-card-answered {
+  opacity: 0.6;
+  background: var(--disabled-bg);
+}
+
+/* Under reduced motion nothing moves: the drawer comes and goes at once (a zero-length animation still ends, which takes it away). */
+@media (prefers-reduced-motion: reduce) {
+  .pending-card {
+    animation: none;
+  }
+
+  .pending-card:hover {
+    transform: none;
+  }
+
+  .btn-answer,
+  .btn-answer::after {
+    transition: none;
+  }
+
+  .btn-answer:hover:not(:disabled),
+  .btn-answer:active:not(:disabled),
+  .btn-answer:disabled {
+    transform: none;
+  }
+
+  .chat-drawer,
+  .chat-drawer-leaving {
+    animation-duration: 0s;
+  }
+}

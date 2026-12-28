@@ -1,0 +1,36 @@
+{
+  "name": "chibi_swarm",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "一間小辦公室，四位 AI 夥伴在裡面陪你做事",
+  "author": "Chibi Swarm",
+  "main": "dist/node/main/index.js",
+  "scripts": {
+    "postinstall": "node tools/ensure-electron.mjs",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && node tools/check-assets.ts && vite build && node tools/licences.ts && node tools/check-assets.ts --built && node -e \"fs.rmSync('dist/node',{recursive:true,force:true})\" && tsc -p tsconfig.main.json",
+    "start": "electron .",
+    "pack": "node tools/pack-ready.ts && npm run build && electron-builder --dir",
+    "installer": "node tools/pack-ready.ts && npm run build && electron-builder --win nsis && node tools/update-file.ts"
+  },
+  "dependencies": {
+    "node-pty": "1.1.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.0.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "@xterm/addon-fit": "0.11.0",
+    "@xterm/xterm": "6.0.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "pixi.js": "^8.24.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4"
+  }
+}

@@ -1,0 +1,85 @@
+/* The office turning over (turn-over.tsx). At rest neither side is moved at all, so that nothing on it is blurred. */
+.turn {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: var(--frame-gap);
+}
+
+.turn-front,
+.turn-back {
+  position: absolute;
+  inset: 0;
+}
+
+.turn-back {
+  box-sizing: border-box;
+  overflow: hidden;
+  border: var(--outline-w) solid var(--outline);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  background: var(--bg-bar);
+}
+
+/* A card in a card: the edge is the outer one's. */
+.turn-within {
+  margin: 0;
+}
+
+.turn-within > .turn-front {
+  display: flex;
+}
+
+/* While it turns, what is behind it is the frame, not a bare sheet of the card. */
+.turn-within[data-side^="to-"] {
+  background: var(--bg-frame);
+}
+
+.turn-within[data-side^="to-"] > .turn-front {
+  background: var(--bg-card);
+}
+
+.turn-within > .turn-back {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.turn[data-side="back"] > .turn-front {
+  visibility: hidden;
+}
+
+.turn[data-side^="to-"] {
+  perspective: 1800px;
+}
+
+.turn[data-side^="to-"] > .turn-front,
+.turn[data-side^="to-"] > .turn-back {
+  backface-visibility: hidden;
+  will-change: transform;
+}
+
+.turn[data-side="to-back"] > .turn-front { animation: turn-away 520ms both; }
+.turn[data-side="to-back"] > .turn-back { animation: turn-here 520ms both; }
+.turn[data-side="to-front"] > .turn-front { animation: turn-here-again 520ms both; }
+.turn[data-side="to-front"] > .turn-back { animation: turn-away-again 520ms both; }
+
+/* Slowly away, fast through the edge, slowly to rest. */
+@keyframes turn-away {
+  from { animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+  50% { transform: scale(0.95) rotateY(-90deg); animation-timing-function: cubic-bezier(0.1, 0.4, 0.4, 1); }
+  to { transform: rotateY(-180deg); }
+}
+@keyframes turn-here {
+  from { transform: rotateY(180deg); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+  50% { transform: scale(0.95) rotateY(90deg); animation-timing-function: cubic-bezier(0.1, 0.4, 0.4, 1); }
+}
+@keyframes turn-here-again {
+  from { transform: rotateY(-180deg); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+  50% { transform: scale(0.95) rotateY(-90deg); animation-timing-function: cubic-bezier(0.1, 0.4, 0.4, 1); }
+}
+@keyframes turn-away-again {
+  from { animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+  50% { transform: scale(0.95) rotateY(90deg); animation-timing-function: cubic-bezier(0.1, 0.4, 0.4, 1); }
+  to { transform: rotateY(180deg); }
+}

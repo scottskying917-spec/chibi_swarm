@@ -1,0 +1,168 @@
+/* The words of a model (words.tsx). Every colour is the theme's. */
+.words {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.words p,
+.words ul,
+.words ol,
+.words blockquote,
+.words-block,
+.words-table {
+  margin: 0 0 8px;
+}
+
+.words > :last-child,
+.words li > .words-lines:last-child,
+.words li > :last-child,
+.words blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+.words ul,
+.words ol {
+  padding-left: 1.6em;
+}
+
+.words li > p {
+  margin-bottom: 2px;
+}
+
+.words .words-head {
+  margin: 12px 0 6px;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.words > .words-head:first-child {
+  margin-top: 0;
+}
+
+.words-head-1 {
+  font-size: calc(18px * var(--talk-size, 1));
+}
+
+.words-head-2 {
+  font-size: calc(16.5px * var(--talk-size, 1));
+}
+
+.words blockquote {
+  padding: 2px 0 2px 12px;
+  border-left: 3px solid var(--disabled-border);
+  color: var(--text-muted);
+}
+
+.words hr {
+  margin: 12px 0;
+  border: 0;
+  border-top: 1.5px solid var(--disabled-border);
+}
+
+.words-code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--bg-card-alt);
+  font: 0.9em Consolas, var(--font-body);
+}
+
+.words-block {
+  display: flex;
+  flex-direction: column;
+  border: 1.5px solid var(--disabled-border);
+  border-radius: 10px;
+  background: var(--bg-card-alt);
+}
+
+.words-block > pre {
+  max-height: 420px;
+  margin: 0;
+  padding: 10px 12px 4px;
+  overflow: auto;
+  font: calc(13px * var(--talk-size, 1))/1.55 Consolas, var(--font-body);
+}
+
+.words-block > .copy {
+  margin: 0 5px 5px;
+}
+
+.words-table {
+  overflow-x: auto;
+}
+
+.words-table table {
+  border-collapse: collapse;
+  font-size: calc(13.5px * var(--talk-size, 1));
+}
+
+.words-table th,
+.words-table td {
+  min-width: 4em;
+  padding: 4px 9px;
+  border: 1px solid var(--disabled-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.words-table th {
+  background: var(--bg-card-alt);
+}
+
+/* A picture a model shows: in its own shape, no higher than leaves room for the words around it. */
+.words-lines {
+  margin: 0 0 8px;
+}
+
+.words-picture {
+  display: inline-block;
+  max-width: 100%;
+  margin: 2px 6px 4px 0;
+  vertical-align: top;
+}
+
+.words-picture .thumb {
+  width: auto;
+  min-width: 44px;
+  max-width: 100%;
+  height: auto;
+  min-height: 44px;
+}
+
+.words-picture .thumb:disabled {
+  min-width: 160px;
+  min-height: 160px;
+}
+
+.words-picture .thumb > img {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 260px;
+  object-fit: contain;
+}
+
+.words-no-picture {
+  color: var(--text-muted);
+}
+
+.words-link {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--confirm-ink);
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.words-link:focus-visible,
+.words-block > pre:focus-visible,
+.words-table:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}

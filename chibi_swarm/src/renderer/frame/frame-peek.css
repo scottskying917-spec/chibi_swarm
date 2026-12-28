@@ -1,0 +1,82 @@
+/*
+ * The chat side on the move (office-frame.tsx, frame-peek.ts): the two sides glide when the chat is folded or unfolded,
+ * and the chat springs out over the room while a mouse rests on the folded strip. The times are frame-peek.ts's. Every
+ * colour comes from theme.css.
+ */
+
+/* The chat's content, in the chat side or over the room: the same element all the way, so it is never remounted. */
+.frame-chat-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Opening pops a little past its width and comes back; closing is plain. */
+.frame-main[data-glide="pop"] > .frame-side {
+  transition: width 240ms cubic-bezier(0.34, 1.3, 0.64, 1);
+}
+
+.frame-main[data-glide="shut"] > .frame-side {
+  transition: width 180ms ease-in-out;
+}
+
+/* Unfolded from the chat over the room: the chat stays where it is and the room side settles under it, with no pop. */
+.frame-main[data-glide="settle"] > .frame-side {
+  transition: width 240ms ease-out;
+}
+
+/* While the side glides, its content keeps the unfolded width and the side cuts it off: nothing re-wraps on the way. */
+.frame-main[data-glide="pop"] > .frame-chat > .frame-chat-body,
+.frame-main[data-glide="shut"] > .frame-chat > .frame-chat-body {
+  width: calc(var(--chat-open) - 2 * var(--outline-w));
+}
+
+/* The chat over the room: on the right edge, where the unfolded side would be and as wide, over the strip and the room. */
+.frame-chat[data-peek] {
+  overflow: visible;
+  z-index: 2;
+}
+
+.frame-chat[data-peek] > .frame-chat-body {
+  position: absolute;
+  top: calc(-1 * var(--outline-w));
+  right: calc(-1 * var(--outline-w));
+  bottom: calc(-1 * var(--outline-w));
+  box-sizing: border-box;
+  width: var(--chat-open);
+  overflow: hidden;
+  border: var(--outline-w) solid var(--outline);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  box-shadow: -14px 0 28px -10px color-mix(in srgb, var(--outline) 55%, transparent), var(--shadow-card);
+  animation: frame-peek-in 200ms cubic-bezier(0.34, 1.3, 0.64, 1);
+}
+
+.frame-chat[data-peek="out"] > .frame-chat-body {
+  animation: frame-peek-out 160ms ease-in forwards;
+}
+
+@keyframes frame-peek-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes frame-peek-out {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* Under "reduce motion" nothing glides or slides: the sides take their widths and the chat comes and goes at once. */
+@media (prefers-reduced-motion: reduce) {
+  .frame-main[data-glide] > .frame-side {
+    transition: none;
+  }
+
+  .frame-chat[data-peek] > .frame-chat-body {
+    animation: none;
+  }
+}

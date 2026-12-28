@@ -1,0 +1,101 @@
+/* What a project brings along that acts by itself (brings-card.tsx): one line over the chat, and its list under it. */
+.brings {
+  flex: none;
+  border-bottom: 1.5px solid var(--answer-line);
+  background: var(--quota-bg);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.brings p,
+.brings h4,
+.brings ul {
+  margin: 0;
+}
+
+.brings-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 12px;
+}
+
+.brings-head > svg {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.brings-head > p {
+  flex: 1;
+  min-width: 0;
+}
+
+.brings-head > .btn {
+  flex: none;
+}
+
+.brings-list {
+  display: grid;
+  gap: 8px;
+  padding: 2px 12px 11px;
+  outline: none;
+}
+
+.brings-things {
+  display: grid;
+  gap: 10px;
+  max-height: min(300px, 38vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.brings-things h4 {
+  margin-bottom: 4px;
+  font-size: 14px;
+}
+
+.brings-things ul {
+  display: grid;
+  gap: 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.brings-things li {
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: var(--words-bg);
+}
+
+/* A command can be long, and is read whole before it is let in. */
+.brings-things code {
+  display: block;
+  margin-top: 3px;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: var(--disabled-bg);
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.brings-place,
+.brings-note {
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.brings-place {
+  margin-top: 3px;
+  overflow-wrap: anywhere;
+}
+
+.brings-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

@@ -1,0 +1,124 @@
+/* There is a newer one of the app (update-card.tsx): a small card at the room's bottom left, and the same words on the page 「關於」. */
+.update-card {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 10px;
+  box-sizing: border-box;
+  width: min(350px, calc(100% - 24px));
+  padding: 11px 34px 12px 11px;
+  border: var(--outline-w) solid var(--outline);
+  border-radius: var(--radius-card);
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--confirm) 60%, var(--outline)), 0 8px 20px rgba(15, 16, 30, 0.3);
+  background: var(--bg-card);
+  color: var(--text);
+  font-family: var(--font-ui);
+}
+
+[data-effects="on"] .update-card { animation: update-in 420ms cubic-bezier(0.34, 1.5, 0.64, 1); }
+@keyframes update-in {
+  from { opacity: 0; transform: translateY(26px) scale(0.92); }
+}
+
+.update-gift { stroke: var(--outline); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+.gift-box { fill: color-mix(in srgb, var(--confirm) 55%, #ffffff); }
+.gift-lid { fill: var(--confirm); }
+.gift-band { fill: none; stroke: var(--pending); stroke-width: 4; }
+.gift-bow { fill: var(--pending); }
+
+.update-steps {
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.update-steps > b { font-size: 14.5px; font-weight: 700; }
+.update-steps > p { margin: 0; }
+.update-steps > .btn { margin-top: 4px; }
+
+.update-bar {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 16px;
+  overflow: hidden;
+  border: 1.5px solid var(--outline);
+  border-radius: 8px;
+  background: var(--bg-card-alt);
+}
+
+.update-bar > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: color-mix(in srgb, var(--confirm) 55%, var(--bg-card));
+}
+
+.update-bar > small {
+  position: relative;
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 13px;
+  text-align: center;
+}
+
+.update-news { width: 100%; }
+.update-news > summary {
+  width: fit-content;
+  border-radius: 4px;
+  color: var(--text-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.update-card .update-news > ul,
+.update-here .update-news > ul {
+  max-height: 168px;
+  margin: 4px 0 0;
+  padding-left: 18px;
+  overflow-y: auto;
+  list-style: disc;
+}
+
+.update-close {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.update-close:hover { background: var(--bg-card-alt); }
+.update-close > svg { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+
+.update-card :is(button, summary):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.update-here {
+  box-sizing: border-box;
+  width: min(520px, 100%);
+  padding: 11px 15px 13px;
+  border: 1.5px solid var(--disabled-border);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+}
+
+.update-look { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }

@@ -1,0 +1,135 @@
+/* What waits to go out, over the input. */
+.queue-list {
+  flex: none;
+  padding: 8px 12px 6px;
+  border-top: var(--outline-w) solid var(--bg-card-alt);
+  font-size: 13px;
+}
+
+.queue-list + .talk-input {
+  border-top: 0;
+  padding-top: 4px;
+}
+
+.queue-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+  /* Under the button, for its base. */
+  padding-bottom: 3px;
+}
+
+.queue-head > p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.queue-list[data-held] .queue-head > p {
+  color: var(--reject-ink);
+}
+
+.queue-head > .btn {
+  flex: none;
+}
+
+/* A little more than three of them are to be seen: that there are others shows. */
+.queue-list > ul {
+  max-height: 132px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.queue-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 2px 4px 2px 8px;
+  border-radius: 10px;
+  background: var(--bg-card-alt);
+}
+
+.queue-row + .queue-row {
+  margin-top: 4px;
+}
+
+.queue-when {
+  flex: none;
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--confirm) 22%, var(--bg-card));
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.queue-row[data-timed] > .queue-when {
+  background: color-mix(in srgb, var(--pending) 30%, var(--bg-card));
+}
+
+.queue-words {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.queue-words > small {
+  display: block;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+}
+
+.queue-words > .queue-lost {
+  color: var(--reject-ink);
+  font-weight: 700;
+}
+
+.queue-acts {
+  flex: none;
+  display: flex;
+}
+
+.queue-act {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.queue-act > svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.queue-act:hover:not([aria-disabled='true']) {
+  background: var(--bg-card);
+  color: var(--text);
+}
+
+.queue-act[aria-disabled='true'] {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.queue-act:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -2px;
+}

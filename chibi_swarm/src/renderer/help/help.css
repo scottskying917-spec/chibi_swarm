@@ -1,0 +1,872 @@
+/* Help (help-page.tsx): one card on the ground of the board, with the tabs in the head line. */
+.help-tabs {
+  display: flex;
+  gap: 6px;
+  margin-left: 10px;
+}
+
+.help-tabs > button {
+  min-height: 34px;
+  padding: 0 14px;
+  border: 2px solid transparent;
+  border-radius: 11px;
+  background: none;
+  color: var(--text-muted-frame);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.help-tabs > button:hover {
+  color: var(--text-on-frame);
+}
+
+.help-tabs > button[aria-selected="true"] {
+  border-color: var(--outline);
+  background: var(--bg-card);
+  color: var(--text);
+}
+
+.help-body {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: safe center;
+  justify-content: center;
+  padding: 22px 24px 26px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--text-on-frame) 40%, transparent) transparent;
+  background: radial-gradient(circle, var(--board-dot) 1.6px, transparent 2px) 0 0 / 20px 20px;
+}
+
+.help-page {
+  box-sizing: border-box;
+  width: min(880px, 100%);
+  border: var(--outline-w) solid var(--outline);
+  border-radius: var(--radius-card);
+  box-shadow: 0 5px 0 var(--outline);
+  background: var(--bg-card);
+  color: var(--text);
+  font-family: var(--font-body);
+}
+
+/* What the four read keeps the look of what they say in the chat. */
+.help-page :is(h2, h3, p, ul):where(:not(.words *)) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.help-page:not([data-tab="first"]) {
+  align-self: flex-start;
+  padding: 22px 26px 26px;
+}
+
+.help :is(button, summary, .paper-text):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+
+/* The first steps. */
+.lesson-stage {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 18px;
+  box-sizing: border-box;
+  height: 316px;
+  padding: 20px 26px 22px;
+  overflow: clip;
+  border-bottom: 2px solid var(--outline);
+  border-radius: calc(var(--radius-card) - 3px) calc(var(--radius-card) - 3px) 0 0;
+  background:
+    linear-gradient(transparent 74%, color-mix(in srgb, var(--outline) 16%, transparent) 74%),
+    radial-gradient(circle at 50% 34%, color-mix(in srgb, var(--pending) 24%, var(--bg-card-alt)), var(--bg-card-alt) 74%);
+}
+
+[data-effects="on"] .lesson-stage { animation: lesson-in 260ms ease-out; }
+@keyframes lesson-in {
+  from { opacity: 0; transform: translateX(14px); }
+}
+
+.lesson-one {
+  position: relative;
+  flex: none;
+  display: grid;
+  justify-items: center;
+}
+
+.lesson-one > img {
+  height: 186px;
+  filter: drop-shadow(0 7px 0 rgba(20, 20, 40, 0.13));
+}
+
+.lesson-one > b {
+  margin-bottom: 4px;
+  padding: 3px 14px;
+  border: 2.5px solid var(--outline);
+  border-radius: 14px;
+  background: var(--vendor);
+  color: #FFFFFF;
+  font-size: 15px;
+  white-space: nowrap;
+  -webkit-text-stroke: 3px color-mix(in srgb, var(--vendor) 45%, #14142A);
+  paint-order: stroke fill;
+}
+
+.lesson-stage[data-lesson="meet"] {
+  gap: 34px;
+}
+
+.lesson-wake {
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  gap: 7px;
+  box-sizing: border-box;
+  width: 176px;
+  height: 264px;
+  padding: 12px;
+  border: var(--outline-w) solid var(--outline);
+  border-radius: var(--radius-card);
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--vendor) 60%, var(--outline));
+  background: var(--bg-card);
+}
+
+.lesson-wake > img {
+  height: 122px;
+}
+
+.lesson-chip {
+  padding: 1px 12px;
+  border: 1.5px solid var(--pending);
+  border-radius: var(--radius-pill);
+  background: var(--pending-soft);
+  color: var(--pending-text);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.lesson-chip[data-ready] {
+  border-color: var(--confirm);
+  background: color-mix(in srgb, var(--confirm) 16%, var(--bg-card));
+  color: var(--text);
+}
+
+.lesson-wake > .btn {
+  display: grid;
+  place-items: center;
+  min-width: 96px;
+}
+
+.lesson-board {
+  align-self: center;
+  display: grid;
+  justify-items: center;
+}
+
+.lesson-board > i {
+  width: 260px;
+  height: 26px;
+  border: 3px solid var(--board-line);
+  border-bottom: 0;
+  border-radius: 12px 12px 0 0;
+  transform: translateY(2px);
+}
+
+.lesson-board > div {
+  display: flex;
+  gap: 12px;
+}
+
+.lesson-seat {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  box-sizing: border-box;
+  height: 52px;
+  padding: 0 14px 0 8px;
+  border: 2.5px solid var(--outline);
+  border-left: 8px solid var(--vendor);
+  border-radius: 13px;
+  background: var(--bg-card);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.lesson-seat > .head-picture {
+  --head: 32px;
+}
+
+.lesson-tabs {
+  align-self: flex-start;
+  display: flex;
+  gap: 8px;
+  margin: 26px 8px 0;
+  padding: 12px 16px;
+  border: 2.5px solid var(--outline);
+  border-radius: 15px;
+  background: var(--bg-bar);
+}
+
+.lesson-tab {
+  padding: 5px 15px;
+  border: 2px solid transparent;
+  border-radius: 11px;
+  color: var(--text-muted-frame);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.lesson-tab[data-on] {
+  border-color: var(--outline);
+  background: var(--bg-card);
+  color: var(--text);
+}
+
+.lesson-tab:last-child {
+  border: 2.5px solid var(--pending);
+  color: var(--text-on-frame);
+}
+
+.lesson-part {
+  align-self: center;
+  flex: none;
+  text-align: left;
+}
+
+.lesson-input {
+  width: 430px;
+}
+
+.lesson-card {
+  width: 372px;
+}
+
+.lesson-quota {
+  position: relative;
+  width: 224px;
+  height: 294px;
+  container: none;
+  zoom: 0.86;
+}
+
+.lesson-agreed {
+  display: grid;
+  gap: 8px;
+  width: 316px;
+  padding: 14px 16px;
+  border: 2.5px solid var(--outline);
+  border-radius: 15px;
+  background: var(--bg-card);
+  font-size: 14px;
+}
+
+.lesson-agreed > b {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+}
+
+.lesson-agreed > span:not(.btn) {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 11px;
+  border: 1.5px solid color-mix(in srgb, var(--outline) 30%, transparent);
+  border-radius: 11px;
+}
+
+.lesson-agreed > span:not(.btn) > .head-picture {
+  --head: 22px;
+}
+
+.lesson-agreed > span:not(.btn) > .head-picture:first-of-type {
+  margin-left: auto;
+}
+
+.lesson-agreed > span:last-child {
+  border: 2px solid var(--confirm);
+  font-weight: 700;
+}
+
+.lesson-words {
+  padding: 20px 28px 4px;
+  text-align: center;
+}
+
+.lesson-words > h2 {
+  margin-bottom: 8px;
+  font-size: 21px;
+}
+
+.lesson-words > h2 > small {
+  margin-right: 10px;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.lesson-words > p {
+  font-size: 16px;
+  line-height: 1.85;
+}
+
+.lesson-turn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 28px 22px;
+}
+
+.lesson-turn > .btn {
+  min-width: 112px;
+}
+
+.lesson-dots {
+  display: flex;
+}
+
+.lesson-dots > button {
+  width: 22px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: radial-gradient(circle, var(--disabled-border) 4.5px, transparent 5px);
+  cursor: pointer;
+}
+
+.lesson-dots > [aria-current] {
+  background: radial-gradient(circle, var(--confirm) 6px, transparent 6.5px);
+}
+
+/* The questions. */
+.questions {
+  display: grid;
+  gap: 9px;
+}
+
+.questions details {
+  border: 2px solid var(--outline);
+  border-radius: 13px;
+  background: var(--words-bg);
+}
+
+.questions summary {
+  padding: 11px 16px;
+  border-radius: 11px;
+  font-size: 15.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.questions summary:hover {
+  background: var(--bg-card-alt);
+}
+
+.questions p {
+  padding: 0 18px 0 34px;
+  font-size: 14.5px;
+  line-height: 1.8;
+}
+
+.questions p:last-child {
+  padding-bottom: 13px;
+}
+
+/* What the four read. */
+.papers-say {
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.papers-kind + .papers-kind {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 2px dashed color-mix(in srgb, var(--outline) 26%, transparent);
+}
+
+.papers-kind > header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.papers-kind > header > h2 {
+  font-size: 17px;
+}
+
+.papers-kind > header > .papers-say {
+  grid-column: 1 / -1;
+}
+
+.papers h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 14px 0 7px;
+  font-size: 14.5px;
+}
+
+.papers h3 > small {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.papers ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.papers li > button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-height: 58px;
+  padding: 7px 10px 7px 13px;
+  border: 2px solid var(--outline);
+  border-radius: 12px;
+  background: var(--words-bg);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.papers li > button:hover {
+  background: var(--bg-card-alt);
+}
+
+.paper-about {
+  flex: 1;
+  display: grid;
+  min-width: 0;
+}
+
+.paper-about > b {
+  overflow: hidden;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.paper-about > span {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.paper-readers {
+  flex: none;
+  display: flex;
+}
+
+.paper-readers > .head-picture {
+  --head: 26px;
+}
+
+.paper-readers > .head-picture + .head-picture {
+  margin-left: -7px;
+}
+
+/* The copies of one skill: whose is read below. */
+.paper-copies {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 14px;
+  margin: 8px 0 2px;
+  font-size: 13.5px;
+}
+
+.paper-copies > div {
+  display: flex;
+  gap: 8px;
+}
+
+.paper-copies button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 10px;
+  border: 2px solid color-mix(in srgb, var(--outline) 45%, transparent);
+  border-radius: 999px;
+  background: var(--bg-card);
+  cursor: pointer;
+}
+
+.paper-copies button:hover {
+  background: var(--bg-card-alt);
+}
+
+.paper-copies button[aria-checked="true"] {
+  border-color: var(--confirm);
+  background: color-mix(in srgb, var(--confirm) 15%, var(--bg-card));
+}
+
+.help-page .paper-none {
+  padding: 14px 0 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.paper-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.paper-bar > strong {
+  flex: 1;
+  overflow: hidden;
+  font-size: 16px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.help-page .paper-place {
+  padding: 8px 0 10px;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* A skill the person has, before it is put in. */
+.install {
+  display: grid;
+  gap: 14px;
+}
+
+.install[data-over] {
+  outline: 3px dashed var(--pending);
+  outline-offset: 8px;
+  border-radius: 10px;
+}
+
+/* As wide as the button at the other end, so that the name stays in the middle. */
+.install > .paper-bar::after {
+  content: '';
+  width: 74px;
+}
+
+.install-choose {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 38px 24px 34px;
+  border: 2px dashed color-mix(in srgb, var(--outline) 45%, transparent);
+  border-radius: 14px;
+  background: var(--words-bg);
+  font-size: 15px;
+  line-height: 1.75;
+  text-align: center;
+}
+
+.install-choose[role="status"] {
+  border-style: solid;
+}
+
+.install-choose > .paper-none {
+  padding: 0;
+}
+
+.install-choose > h2 {
+  font-size: 18px;
+}
+
+.install-choose > p {
+  text-wrap: balance;
+}
+
+.install-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.install [role="alert"] {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.7;
+}
+
+.install-seen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 292px;
+  align-items: start;
+  gap: 18px;
+}
+
+.install-what,
+.install-how {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+.install-what > h2 {
+  font-size: 17px;
+}
+
+/* Only so that what is read next is read from here. */
+.install-what > h2:focus {
+  outline: none;
+}
+
+.install-what .paper-none {
+  padding: 0;
+}
+
+.install-what summary {
+  width: fit-content;
+  padding: 2px 6px;
+  border-radius: 7px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.install-what .paper-text {
+  max-height: 300px;
+  margin-top: 8px;
+}
+
+.install-beware {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 2px solid color-mix(in srgb, var(--outline) 40%, transparent);
+  border-radius: 13px;
+  background: var(--bg-card);
+}
+
+.install-beware[data-risky] {
+  border-color: var(--pending);
+}
+
+.install-beware pre {
+  max-height: 132px;
+  margin: 4px 0 0;
+  padding: 7px 11px;
+  overflow: auto;
+  border-radius: 9px;
+  background: var(--words-bg);
+  font-size: 12.5px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.install-how fieldset {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.install-how legend,
+.install-does > b {
+  padding: 0 0 6px;
+  font-size: 14.5px;
+  font-weight: 700;
+}
+
+.install-how fieldset > label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 5px 11px;
+  border: 2px solid color-mix(in srgb, var(--outline) 28%, var(--bg-card));
+  border-radius: 12px;
+  background: var(--bg-card);
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.install-how input[type="radio"] {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--outline);
+}
+
+.install-how fieldset > label:has(:checked) {
+  border-color: var(--outline);
+  background: var(--bg-card-alt);
+}
+
+.install-how fieldset > label > span:not(.paper-readers) {
+  flex: 1;
+}
+
+.install small {
+  display: block;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.install-does {
+  display: grid;
+}
+
+.install-does > input {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 5px;
+  padding: 8px 11px;
+  border: 2px solid var(--outline);
+  border-radius: 11px;
+  background: var(--words-bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.install-there {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 2px solid var(--pending);
+  border-radius: 13px;
+  background: var(--bg-card);
+}
+
+/* The bar over it stands apart from it, whether or not its place is told between them. */
+.paper-bar + .paper-text { margin-top: 12px; }
+
+.paper-text {
+  max-height: calc(100vh - 290px);
+  padding: 14px 18px;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--outline) 35%, transparent) transparent;
+  border: 2px solid var(--outline);
+  border-radius: 13px;
+  background: var(--words-bg);
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+/* Under what is read, wherever that is rolled to. */
+.paper-reading > .link-card {
+  position: sticky;
+  bottom: 10px;
+  margin-top: 12px;
+}
+
+.help-page .link-card > p {
+  margin-bottom: 8px;
+}
+
+.paper-text > pre {
+  margin: 0 0 12px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  background: var(--bg-card-alt);
+  color: var(--text-muted);
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* What this app is. */
+.about {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  font-size: 14.5px;
+  line-height: 1.75;
+}
+
+.about > h2 {
+  font-size: 22px;
+}
+
+.about > h3 {
+  margin-top: 12px;
+  font-size: 15.5px;
+}
+
+.about .btn + .btn {
+  margin-left: 6px;
+}
+
+.about > ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.about > ul > li {
+  padding: 2px 11px;
+  border: 1.5px solid var(--disabled-border);
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+}
+
+.about > .about-terms {
+  display: grid;
+  gap: 2px;
+  padding-left: 20px;
+  list-style: disc;
+}
+
+.about > .about-terms > li {
+  padding: 0;
+  border: 0;
+  font-size: inherit;
+}
+
+.about > ul > li > small {
+  margin-left: 6px;
+  color: var(--text-muted);
+}
+
+/* The way to the first steps from the page that gets the four ready. */
+.setup-learn {
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text-on-frame);
+  font: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.setup-learn:hover {
+  color: var(--pending);
+}
+
+.setup-learn:focus-visible {
+  outline: 3px solid var(--focus);
+}
