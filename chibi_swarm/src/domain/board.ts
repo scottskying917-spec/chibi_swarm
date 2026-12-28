@@ -107,8 +107,31 @@ export function atMeeting(board: Board, vendor: Vendor): Pick {
   return named ?? pick(vendor, null, null);
 }
 
-/** How many different vendors have to work together. */
-export const TOGETHER_LEAST = 2;
+/** How many vendors have to be there for the chat to begin (the person's word, 2026-12-28; it was two before). */
+export const BEGIN_LEAST = 1;
+
+/** The one vendor whose models can be used, where every one was looked at and there is no other; null while there are more, or none, or one is still being looked at. */
+export function aloneOf(vendors: readonly VendorState[]): Vendor | null {
+  const can = vendors.filter(usable);
+  return can.length === 1 && VENDORS.every((vendor) => vendors.some((one) => one.vendor === vendor && one.checkedAt !== null)) ? can[0]!.vendor : null;
+}
+/** Those that may lead, the first who can before the others: the board's own, or the only one there is, also where the board has it lead nowhere. */
+export function leadersOf(board: Board, vendors: readonly VendorState[]): readonly Pick[] {
+  const { picks } = leadOf(board);
+  const alone = aloneOf(vendors);
+  return alone === null ? picks : [picks.find(({ vendor }) => vendor === alone) ?? atMeeting(board, alone)];
+}
+/**
+ * The board as the one who leads is told of it. With one vendor alone there is nobody of the others to call on: its own
+ * models keep their seats, a seat that names none of them is work the leading one does itself, and what it has no tool
+ * for, or needs others for, is left out. What the person has set up stays as it is.
+ */
+export function teamOf(board: Board, vendors: readonly VendorState[]): Board {
+  const alone = aloneOf(vendors);
+  if (alone === null) return board;
+  const seats = board.seats.map((one): Seat => (one.kind === 'controller' || isBlock(one) ? one : one.kind === 'voice' || !canFill(one.kind, alone) ? { ...one, on: false } : { ...one, picks: one.picks.filter(({ vendor }) => vendor === alone) }));
+  return { ...board, seats };
+}
 
 /** Whether it only holds the seats under it together. */
 export const isBlock = ({ kind }: { readonly kind: SeatKind }): boolean => kind === 'group' || kind === 'talk';
@@ -124,38 +147,40 @@ export const talkOf = (board: Board): Seat | undefined => board.seats.find((one)
 export const voicesOf = (board: Board): readonly Seat[] => (talkOf(board) === undefined ? [] : board.seats.filter((one) => one.kind === 'voice' && isManned(one)));
 
 /**
- * Whether the chat may begin: the person has saved the board once, two vendors on it can be used, one that may lead is
- * among them and has something left of its allowance, and the board has a part for another one than whoever leads. That
- * one may be out of its allowance: that passes, and the one who leads goes on by itself meanwhile (the person's word,
- * 2026-12-24; `missed`). `why`: what is still missing, the first of it that the person can do something about;
- * `checking` while who leads is not known yet.
+ * Whether the chat may begin: the person has saved the board once, and one that may lead can be used and has something
+ * left of its allowance. It needs nobody beside it: it does the work by itself then. `why`: what is still missing, the
+ * first of it that the person can do something about; `checking` while who leads is not known yet.
  */
-export function readiness(board: Board, vendors: readonly VendorState[], allowances: readonly Allowance[]): { ready: boolean; usable: Vendor[]; why: 'not-saved' | 'too-few' | 'no-lead' | 'used-up' | 'no-team' | 'checking' | null } {
-  const can = vendorsOn(board).filter((vendor) => usable(vendors.find((one) => one.vendor === vendor)));
+export function readiness(board: Board, vendors: readonly VendorState[], allowances: readonly Allowance[]): { ready: boolean; usable: Vendor[]; why: 'not-saved' | 'nobody' | 'no-lead' | 'used-up' | 'checking' | null } {
+  const alone = aloneOf(vendors);
+  const named = vendorsOn(board);
+  const can = VENDORS.filter((vendor) => (named.includes(vendor) || vendor === alone) && usable(vendors.find((one) => one.vendor === vendor)));
   const checking = vendors.length === 0 || vendors.some((one) => one.checkedAt === null);
   const why = (): ReturnType<typeof readiness>['why'] => {
     if (!board.confirmed) return 'not-saved';
-    if (can.length < TOGETHER_LEAST) return checking ? 'checking' : 'too-few';
-    if (!leadOf(board).picks.some((each) => can.includes(each.vendor))) return 'no-lead';
+    const there = vendors.filter(usable).length;
+    if (there < BEGIN_LEAST) return checking ? 'checking' : 'nobody';
+    // Whether the first one there is alone, and so whom it can call on, is known once the others were looked at.
+    if (there === 1 && checking) return 'checking';
+    if (!leadersOf(board, vendors).some((each) => can.includes(each.vendor))) return checking ? 'checking' : 'no-lead';
     const lead = leadPick(board, vendors, allowances);
-    if (lead === null) return 'used-up';
+    if (lead === null) return leadersOf(board, vendors).some(({ vendor }) => vendors.some((one) => one.vendor === vendor && one.checkedAt === null)) ? 'checking' : 'used-up';
     // In the first moments of the app one that is quicker to answer does not take what is another's to lead.
-    if (!isTheirs(board, vendors, lead)) return 'checking';
-    // By who would lead with nothing used up and none making way: that the first one is out does not take the team away that was set up.
-    const first = leadOf(board).picks.find((each) => can.includes(each.vendor))!;
-    return can.some((vendor) => vendor !== first.vendor && hasPart(board, vendor)) ? null : 'no-team';
+    return isTheirs(board, vendors, lead) ? null : 'checking';
   };
   const missing = why();
   return { ready: missing === null, usable: can, why: missing };
 }
 
-/** Those on the board who would be there but for their allowance, while nobody else has anything left to help `lead` with: it does all of the work by itself until then. None when there is somebody to call on, or may be: one that was not looked at yet. */
+/** Those on the board, with a part of the work or before `lead` among those who may lead, who would be there but for their allowance, while nobody else has anything left to help `lead` with: it does all of the work by itself until then. None when there is somebody to call on, or may be: one that was not looked at yet. */
 export function missed(board: Board, vendors: readonly VendorState[], allowances: readonly Allowance[], lead: Vendor): Vendor[] {
   const isOut = (vendor: Vendor): boolean => usedUp(allowances.find((one) => one.vendor === vendor));
   const named = vendorsOn(board).filter((vendor) => vendor !== lead);
   const others = named.filter((vendor) => usable(vendors.find((one) => one.vendor === vendor)));
   const checking = named.some((vendor) => vendors.some((one) => one.vendor === vendor && one.checkedAt === null));
-  return checking || isOut(lead) || others.some((vendor) => !isOut(vendor) && hasPart(board, vendor)) ? [] : others.filter(isOut);
+  const may = leadOf(board).picks.map(({ vendor }) => vendor);
+  const before = may.slice(0, Math.max(0, may.indexOf(lead)));
+  return checking || isOut(lead) || others.some((vendor) => !isOut(vendor) && hasPart(board, vendor)) ? [] : others.filter((vendor) => isOut(vendor) && (hasPart(board, vendor) || before.includes(vendor)));
 }
 
 /**
@@ -164,7 +189,7 @@ export function missed(board: Board, vendors: readonly VendorState[], allowances
  */
 export function leadPick(board: Board, vendors: readonly VendorState[], allowances: readonly Allowance[]): Pick | null {
   const stateOf = (vendor: Vendor): VendorState | undefined => vendors.find((one) => one.vendor === vendor);
-  const able = leadOf(board).picks.filter(({ vendor }) => usable(stateOf(vendor)) && !usedUp(allowances.find((one) => one.vendor === vendor)));
+  const able = leadersOf(board, vendors).filter(({ vendor }) => usable(stateOf(vendor)) && !usedUp(allowances.find((one) => one.vendor === vendor)));
   return able.find(({ vendor }) => stateOf(vendor)!.updating !== true) ?? able[0] ?? null;
 }
 

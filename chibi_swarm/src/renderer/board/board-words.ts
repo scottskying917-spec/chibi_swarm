@@ -3,7 +3,7 @@ import type { Board, Pick, Seat } from '../../contracts/board.ts';
 import type { NewModel, RoomNews, SeatDoing, SeatsAtWork, SetupRow } from '../../contracts/app-api.ts';
 import type { Allowance, VendorState } from '../../contracts/vendor-state.ts';
 import { isGone } from '../../domain/board-edit.ts';
-import { canFill, isBlock, leadOf, leadPick, missed, readiness, TOGETHER_LEAST } from '../../domain/board.ts';
+import { canFill, isBlock, leadOf, aloneOf, leadPick, missed, readiness } from '../../domain/board.ts';
 import { troubleOf, type Standing } from '../../domain/meeting.ts';
 import { effortWords, modelWords } from '../../domain/model-words.ts';
 import { NAMES } from '../../domain/name-tags.ts';
@@ -107,11 +107,11 @@ export function readyWords(board: Board, vendors: readonly VendorState[], allowa
   const { ready, usable, why } = readiness({ ...board, confirmed: true }, vendors, allowances);
   if (ready) {
     const lead = leadPick(board, vendors, allowances)!.vendor;
-    return { ready, words: missed(board, vendors, allowances, lead).length > 0 ? tr`✓ 隊友沒額度，先由 ${NAMES[lead]} 自己做` : tr`✓ ${usable.length} 家可以用` };
+    return { ready, words: aloneOf(vendors) !== null ? tr`✓ 都由 ${NAMES[lead]} 自己做` : missed(board, vendors, allowances, lead).length > 0 ? tr`✓ 隊友沒額度，先由 ${NAMES[lead]} 自己做` : tr`✓ ${usable.length} 家可以用` };
   }
   if (why === 'checking') return { ready, words: tr`還在檢查` };
-  if (why === 'too-few') return { ready, words: tr`還差 ${TOGETHER_LEAST - usable.length} 家可以用` };
-  return { ready, words: why === 'used-up' ? tr`主控的額度都用完了` : why === 'no-team' ? tr`還沒有別家的隊友` : tr`主控現在不能用` };
+  if (why === 'nobody') return { ready, words: tr`還沒有能用的 AI` };
+  return { ready, words: why === 'used-up' ? tr`主控的額度都用完了` : tr`主控現在不能用` };
 }
 
 /** What not all of the four can do alike, or at all, and who can: only for the seats that ask for it. */

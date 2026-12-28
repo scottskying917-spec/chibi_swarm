@@ -5,7 +5,7 @@ import type { Board, BoardSet } from '../../contracts/board.ts';
 import type { Phrase } from '../../contracts/phrases.ts';
 import type { QueueNews } from '../../contracts/queue.ts';
 import type { Allowance, VendorState } from '../../contracts/vendor-state.ts';
-import { leadOf, leadPick, missed, nextLead, usedUp, vendorsOn, type readiness } from '../../domain/board.ts';
+import { aloneOf, leadersOf, leadOf, leadPick, missed, nextLead, usedUp, vendorsOn, type readiness } from '../../domain/board.ts';
 import { beganWithMeeting, inMeeting, lastTrouble, noteWords, onItsWay, onTheWay, troubleWords, underWay } from '../../domain/chat-view.ts';
 import { nextWords } from '../../domain/next-words.ts';
 import { cameBackWords, endedSpent, goOnWords, notTakenOver, spareLead } from '../../domain/handover.ts';
@@ -113,10 +113,9 @@ type NotReady = NonNullable<ChatProps['readiness']['why']>;
 /** `whole`: in the middle of the empty chat. `short`: over the closed input of a conversation that can still be read. */
 export const NOT_READY: Readonly<Record<NotReady, { readonly whole: string; readonly short: string }>> = {
   'not-saved': { whole: tr`先排好團隊分工，就能開始聊天囉！`, short: tr`先到分工板排好團隊分工，才能繼續聊` },
-  'too-few': { whole: tr`至少要有兩家 AI 能用，才能一起工作。看看哪一家還沒準備好吧。`, short: tr`至少要有兩家 AI 能用，才能繼續聊` },
+  nobody: { whole: tr`還沒有能用的 AI。到「串接 AI」準備好一家，就能開始聊天。`, short: tr`還沒有能用的 AI，準備好一家才能繼續聊` },
   'no-lead': { whole: tr`現在沒有能當主控的 AI。到分工板換一位主控，就能開始聊天。`, short: tr`現在沒有能當主控的 AI，到分工板換一位才能繼續聊` },
   'used-up': { whole: tr`能當主控的 AI 額度都用完了。等補滿，或到分工板多排一位備用主控，就能繼續聊天。`, short: tr`能當主控的 AI 額度都用完了，等補滿再繼續聊` },
-  'no-team': { whole: tr`分工板上沒有別家能用的隊友。打開一個位子、選另一家的模型，就能開始聊天。`, short: tr`分工板上沒有別家能用的隊友，排一位才能繼續聊` },
   checking: { whole: tr`正在看看這台電腦有哪些 AI 可以用，等一下就好…`, short: tr`正在看看有哪些 AI 可以用，等一下就好…` },
 };
 type Open = Pick<ChatProps, 'readiness' | 'open'>;
@@ -130,6 +129,8 @@ export const closedFor = (chat: Open, state: Pick<RoomState, 'unread'>): string 
 export const STARTERS = [tr`介紹一下這個專案在做什麼`, tr`看看有沒有哪裡怪怪的，先不要改`, tr`幫我想想接下來可以做什麼`] as const;
 /** The same where no folder was chosen: there is nothing in it to look at yet. */
 export const FREE_STARTERS = [tr`你們四位各自擅長什麼`, tr`陪我把一個想法理清楚，一次問我一題`, tr`幫我排一份這週的待辦清單`] as const;
+/** The same with one vendor alone. */
+export const LONE_STARTERS = [tr`你可以幫我做哪些事`, FREE_STARTERS[1], FREE_STARTERS[2]] as const;
 
 /**
  * Who leads: the one at work in the open conversation, else whoever the next message there goes to. That is the one the
@@ -401,15 +402,17 @@ export function ChatPanel({ chat, state, room, covered, listOpen, list, onList, 
   const offer = spent || doing !== 'nothing' || open === null || offered === null || onPage.away.includes(turnKey(open, offered.turn)) ? null : offered;
   const spare = ready.ready ? spareLead(board, vendors, allowances, last) : null;
   const changes = doing === 'nothing' && ready.why === null && last !== vendor;
-  const back = firstBack(leadOf(board).picks.map((pick) => pick.vendor), allowances);
+  const back = firstBack(leadersOf(board, vendors).map((pick) => pick.vendor), allowances);
   /** Who goes on with it by itself, as far as is known. */
   const goesOnWith = spare ?? (ready.ready ? last : (back?.vendor ?? last));
   /** Those it has to do without for now, when that is everybody. */
   const without = ready.ready ? missed(board, vendors, allowances, vendor) : [];
+  /** There is one vendor and no more: nobody else is spoken of. */
+  const alone = aloneOf(vendors) !== null;
   const starters = (
-    <Empty vendor={vendor} words={tr`想請 ${NAMES[vendor]} 和大家做什麼？`}>
+    <Empty vendor={vendor} words={alone ? tr`想請 ${NAMES[vendor]} 做什麼？` : tr`想請 ${NAMES[vendor]} 和大家做什麼？`}>
       <div className="starters">
-        {(project.free === true ? FREE_STARTERS : STARTERS).map((words) => (
+        {(project.free !== true ? STARTERS : alone ? LONE_STARTERS : FREE_STARTERS).map((words) => (
           <button
             key={words}
             type="button"
@@ -432,8 +435,8 @@ export function ChatPanel({ chat, state, room, covered, listOpen, list, onList, 
     <Empty vendor={vendor} words={NOT_READY[ready.why].whole}>
       {spentOnes.length > 0 && <p className="chat-empty-more">{spentOnes.map((one) => outWords(one.vendor, one, Date.now())).join(tr`；`)}</p>}
       {ready.why !== 'checking' && (
-        <button type="button" className="btn btn-confirm" onClick={ready.why === 'too-few' ? chat.onSetup : chat.onBoard}>
-          {ready.why === 'too-few' ? tr`串接 AI` : tr`打開分工板`}
+        <button type="button" className="btn btn-confirm" onClick={ready.why === 'nobody' ? chat.onSetup : chat.onBoard}>
+          {ready.why === 'nobody' ? tr`串接 AI` : tr`打開分工板`}
         </button>
       )}
     </Empty>
@@ -583,6 +586,7 @@ export function ChatPanel({ chat, state, room, covered, listOpen, list, onList, 
         meets={meets}
         refill={refill}
         next={next}
+        {...(alone && { invites: tr`想請 ${NAMES[vendor]} 做什麼？` })}
         {...(meets ? { invites: tr`開會中，想接著問的可以先排著` } : refill ? { invites: tr`額度用完了，先寫好，補滿後自己送出去` } : beganWithMeeting(turns) && { invites: tr`接著問，由主控回答` })}
         onLater={() => {
           field.current?.focus();

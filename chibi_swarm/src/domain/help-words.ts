@@ -6,7 +6,7 @@ import { tr } from '../words/tr.ts';
 export type Lesson = { readonly id: 'meet' | 'wake' | 'seats' | 'folder' | 'say' | 'nod' | 'meeting' | 'energy'; readonly name: string; readonly lines: readonly [string, string] };
 export const LESSONS: readonly Lesson[] = [
   { id: 'meet', name: tr`認識夥伴`, lines: [tr`小房間裡住著四位個性不同的 AI 夥伴。`, tr`不用懂程式，像聊天一樣就能一起把事做好。`] },
-  { id: 'wake', name: tr`叫醒夥伴`, lines: [tr`在「串接 AI」按登入，用你原本的帳號就好。`, tr`醒來兩位就能開工，其他的以後再接也行。`] },
+  { id: 'wake', name: tr`叫醒夥伴`, lines: [tr`在「串接 AI」按登入，用你原本的帳號就好。`, tr`醒來一位就能開工，其他的以後再接也行。`] },
   { id: 'seats', name: tr`排好分工`, lines: [tr`分工板上排著誰當主控、誰來幫忙。`, tr`不用自己排：看一眼，按「儲存，開始聊天」就好。`] },
   { id: 'folder', name: tr`選資料夾`, lines: [tr`點左上角的「＋」選一個資料夾，他們就在那裡工作。`, tr`可以放好幾個，點上面的分頁就能換。`] },
   { id: 'say', name: tr`開口交代`, lines: [tr`在右邊用平常說話的方式寫，不用專業的詞。`, tr`截圖直接貼上，檔案拖進來，他們就看得到。`] },
@@ -19,7 +19,7 @@ export type Question = { readonly asks: string; readonly says: readonly string[]
 export const QUESTIONS: readonly Question[] = [
   {
     asks: tr`四位夥伴差在哪？一定要全部裝嗎？`,
-    says: [tr`他們是四家公司的 AI：Claude（Anthropic）、GPT（OpenAI）、Gemini（Google）、Grok（xAI）。個性不同，拿手的事也不一樣。`, tr`不用全裝。有兩家可以用，就能一起工作；其他的想到再接。`],
+    says: [tr`他們是四家公司的 AI：Claude（Anthropic）、GPT（OpenAI）、Gemini（Google）、Grok（xAI）。個性不同，拿手的事也不一樣。`, tr`不用全裝，有一家可以用就能開始，工作都由它做。接兩家以上，他們才能互相討論、互相檢查，額度用完時也有人接手。`],
   },
   {
     asks: tr`登入自己的帳號，這裡會另外收費嗎？`,

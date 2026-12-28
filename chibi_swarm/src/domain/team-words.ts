@@ -1,10 +1,11 @@
 import type { Vendor } from '../contracts/activity.ts';
 import { accessOf, type Access, type Board, type Pick, type Seat, type SeatKind } from '../contracts/board.ts';
 import { isBlock } from './board.ts';
-import { nameOf, passed, type PassedOver, WHY, type Why } from './who-words.ts';
+import { nameOf, passed, type PassedOver, VENDOR_NAMES, WHY, type Why } from './who-words.ts';
 import { CHANGE } from './asked-words.ts';
 import { BETTER } from './better-words.ts';
 import { LATER } from './later-words.ts';
+import { tr } from '../words/tr.ts';
 import { personsLanguage } from './person-language.ts';
 import { PROPOSE } from './propose-words.ts';
 import { talkTools, toldOfTalks } from './talk-words.ts';
@@ -89,16 +90,22 @@ const LOOKS =
 export const OWN_SHUT =
   'This project brings settings of its own that act by themselves, and the person has not let them be used. So its settings, hooks, tool servers, skills and commands are not loaded, and neither is its CLAUDE.md: before you work on the project, read CLAUDE.md yourself if there is one. Do not try to get around this, and leave those settings as they are unless the person asks you to change them.';
 
-/** What the leading model is told: its team, when it has one, and whom it talks to. */
-export function toldLead(board: Board): string {
+/** Told besides where only one of the four can be used: the person may still speak of the others, whom they see in the room. */
+const byItself = (alone: Vendor): string =>
+  `Of the four AIs that can work here only ${VENDOR_NAMES[alone]} is set up on this computer, so nobody of another vendor can be called on: the work is yours, with the seats named above, if any. When the person asks for one of the others, or for something that takes several or that you have no tool for, say in a few words that it takes another AI, which they can set up on the page 「${tr`串接 AI`}」 of the menu. Do not bring it up by yourself.`;
+
+/** What the leading model is told: its team, when it has one, and whom it talks to. `alone`: the only vendor that can be used. */
+export function toldLead(board: Board, alone: Vendor | null = null): string {
   const seats = seatsToCall(board);
   const talks = toldOfTalks(board);
-  if (seats.length === 0) return [SMALL, LOOKS, ...talks, ...(talks.length === 0 ? [] : [CHANGES]), LATERS, UNSIGNED, SHOWS, language()].join('\n');
+  const only = alone === null ? [] : [byItself(alone)];
+  if (seats.length === 0) return [...only, SMALL, LOOKS, ...talks, ...(talks.length === 0 ? [] : [CHANGES]), LATERS, UNSIGNED, SHOWS, language()].join('\n');
   const own = ownParts(board);
   return [
     `You lead a small team. The person set up who does which part of the work. Call on a teammate with the tool ${ASK_TOOL} (server "${TEAM_SERVER}") when a piece of work belongs to their part:`,
     ...seats.map((seat) => seatLine(board, seat)),
     ...(own.length === 0 ? [] : [`These parts name no model and are yours to do yourself: ${own.map((seat) => `${seat.name} (${seat.does})`).join('; ')}.`]),
+    ...only,
     SMALL,
     LOOKS,
     `Ask several teammates at once when their parts do not depend on each other; several that test can be at it together, each with a part of the tests of its own. When you get a ticket in place of an answer, call ${WAIT_TOOL} with it until the answer comes; do not ask again, and do not end your turn while a teammate is at work: their work would be stopped.`,

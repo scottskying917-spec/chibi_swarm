@@ -3,7 +3,7 @@ import type { Board, Pick } from '../contracts/board.ts';
 import type { Conclusion } from '../contracts/chat.ts';
 import { plainLine } from '../contracts/plain-text.ts';
 import type { Allowance, VendorState } from '../contracts/vendor-state.ts';
-import { atMeeting, leadOf, leadPick, usedUp } from './board.ts';
+import { aloneOf, atMeeting, leadersOf, leadPick, usedUp } from './board.ts';
 import { NAMES } from './name-tags.ts';
 import { backAt, resetWords } from './quota-words.ts';
 import { inAll, tr } from '../words/tr.ts';
@@ -32,11 +32,13 @@ export type Guest = { readonly pick: Pick; readonly trouble: Trouble | null };
 export const guestsOf = (board: Board, host: Vendor, standing: Standing): readonly Guest[] => VENDORS.filter((vendor) => vendor !== host).map((vendor) => ({ pick: atMeeting(board, vendor), trouble: troubleOf(vendor, standing) }));
 /** Who leads a meeting on this board, and who may come beside that one. */
 export function calledOn(board: Board, standing: Standing): { readonly host: Pick; readonly guests: readonly Guest[] } {
-  const host = leadPick(board, standing.vendors, standing.allowances) ?? leadOf(board).picks[0]!;
+  const host = leadPick(board, standing.vendors, standing.allowances) ?? leadersOf(board, standing.vendors)[0]!;
   return { host, guests: guestsOf(board, host.vendor, standing) };
 }
 /** Those who come: every one who can and whom the person has not left out. */
 export const comingOf = (guests: readonly Guest[], leftOut: ReadonlySet<Vendor>): readonly Vendor[] => guests.flatMap(({ pick, trouble }) => (trouble === null && !leftOut.has(pick.vendor) ? [pick.vendor] : []));
+/** Why there is no meeting where nobody can come: with one vendor alone that does not pass by itself. */
+export const nobodyWords = (vendors: readonly VendorState[]): string => (aloneOf(vendors) === null ? tr`現在除了主控沒有人能來` : tr`要兩家以上的 AI 才能一起討論。到「串接 AI」再接一家就可以了。`);
 /** Whether nobody can come, as far as is known: there is no meeting of the leading one alone. */
 export const nobodyComes = (guests: readonly Guest[]): boolean => guests.every(({ trouble }) => trouble?.out === true);
 

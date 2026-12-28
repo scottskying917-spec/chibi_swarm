@@ -21,7 +21,7 @@ import type { Allowance, VendorState } from '../contracts/vendor-state.ts';
 import { eventForPage, recordForPage } from '../domain/chat-log.ts';
 import { follow, NO_LOG } from '../domain/chat-view.ts';
 import { boardIn, FIRST_SET } from '../domain/board-set.ts';
-import { inOurs, leadOf, leadPick, nextLead, readiness } from '../domain/board.ts';
+import { inOurs, leadersOf, leadOf, leadPick, nextLead, readiness } from '../domain/board.ts';
 import { agentOf, placeOf, projectKey } from '../domain/from-hook.ts';
 import { cameBackWords, endedSpent, goOnWords, spareLead } from '../domain/handover.ts';
 import { isMore, lessOf } from '../domain/mode.ts';
@@ -512,7 +512,7 @@ export function createOfficeApp(deps: OfficeAppDeps): OfficeApp {
   /** Keeps the computer awake while someone works, and while something goes out by itself soon. One that waits for the person's answer needs no computer that is awake. */
   function sayAwake(): void {
     const soon = (at: number | null): boolean => at !== null && at - now() <= AWAKE_FOR;
-    const back = firstBack(leadOf(board).picks.map(({ vendor }) => vendor), allowances);
+    const back = firstBack(leadersOf(board, vendors).map(({ vendor }) => vendor), allowances);
     const works = [...turns.keys()].some((chat) => !waiting.includes(chat)) || updating.size > 0 || drawing > 0;
     /** What waits for the person, for a terminal to be closed, or for nobody knows how long, waits asleep as well: its time alone keeps nobody up. */
     const canGo = (chat: string): boolean => {
@@ -1220,7 +1220,7 @@ export function createOfficeApp(deps: OfficeAppDeps): OfficeApp {
   }
 
   /** Who leads a new conversation: the one asked for, as the board has it, else the first on the board that can. */
-  const leadFor = (vendor: Vendor | null): Pick | null => (vendor === null ? leadPick(board, vendors, allowances) : (leadOf(board).picks.find((one) => one.vendor === vendor) ?? { vendor, model: null, effort: null }));
+  const leadFor = (vendor: Vendor | null): Pick | null => (vendor === null ? leadPick(board, vendors, allowances) : (leadersOf(board, vendors).find((one) => one.vendor === vendor) ?? { vendor, model: null, effort: null }));
 
   type Reply = { ok: true; value: unknown } | { ok: false; why: string };
   const did: Reply = { ok: true, value: null };

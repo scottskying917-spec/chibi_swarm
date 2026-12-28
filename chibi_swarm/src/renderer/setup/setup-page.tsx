@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { VENDORS, type Vendor } from '../../contracts/activity.ts';
 import type { HookRow, SetupRow } from '../../contracts/app-api.ts';
 import type { VendorState } from '../../contracts/vendor-state.ts';
-import { TOGETHER_LEAST, usable } from '../../domain/board.ts';
+import { BEGIN_LEAST, usable } from '../../domain/board.ts';
 import { NAMES } from '../../domain/name-tags.ts';
 import type { Theme } from '../../domain/prefs.ts';
 import { BoardScene } from '../board/board-scene.tsx';
@@ -124,7 +124,7 @@ function SetupCard({ vendor, step, row, side, now, state, acts, from, first, mov
 
 /** How many more are needed, in words. */
 export function missingWords(vendors: readonly VendorState[]): string | null {
-  const more = TOGETHER_LEAST - vendors.filter(usable).length;
+  const more = BEGIN_LEAST - vendors.filter(usable).length;
   return more > 0 ? tr`還差 ${more} 家` : null;
 }
 
@@ -178,7 +178,7 @@ export function SetupPage({ first, from = null, vendors, setups, hooks, onHook, 
       {tr`回分工板`}
     </button>
   ) : (
-    <button type="button" className="btn btn-confirm board-save" disabled={more !== null} title={more === null ? undefined : tr`至少要 ${TOGETHER_LEAST} 家可以用`} onClick={onBoard}>
+    <button type="button" className="btn btn-confirm board-save" disabled={more !== null} title={more === null ? undefined : tr`至少要 ${BEGIN_LEAST} 家可以用`} onClick={onBoard}>
       {first ? tr`下一步：排分工` : tr`到分工板`}
     </button>
   );
@@ -202,7 +202,7 @@ export function SetupPage({ first, from = null, vendors, setups, hooks, onHook, 
         <div className="setup-body">
           <div className="setup-title">
             <strong>{first ? tr`歡迎！先把你的 AI 夥伴叫醒` : tr`你的 AI 夥伴`}</strong>
-            <span>{tr`用你自己的帳號登入，至少兩家可以用，就能讓他們一起工作。`}</span>
+            <span>{tr`用你自己的帳號登入，有一家可以用就能開始。接兩家以上，他們還能互相討論、互相檢查。`}</span>
             <button type="button" className="setup-learn" onClick={onLearn}>
               {tr`第一次用？先看新手教學`}
             </button>

@@ -6,7 +6,7 @@ import type { HowMuch } from '../../contracts/host.ts';
 import type { Allowance, VendorState } from '../../contracts/vendor-state.ts';
 import { readiness } from '../../domain/board.ts';
 import { noteWords, type Why } from '../../domain/chat-view.ts';
-import { calledOn, comingOf, nobodyComes, type Guest } from '../../domain/meeting.ts';
+import { calledOn, comingOf, nobodyComes, nobodyWords, type Guest } from '../../domain/meeting.ts';
 import { modelWords } from '../../domain/model-words.ts';
 import { NAMES } from '../../domain/name-tags.ts';
 import { NO_WISH, wishedFor, wishWords, type Wish } from '../../domain/proposal.ts';
@@ -144,7 +144,7 @@ export function MeetingCard({ place, board, vendors, allowances, now, asked, bus
   if (nobodyComes(guests)) {
     return (
       <Lines>
-        <p className="meeting-not">{tr`現在除了主控沒有人能來`}</p>
+        <p className="meeting-not">{nobodyWords(vendors)}</p>
         <ul className="meeting-why">
           {guests.map(({ pick, trouble }) => (
             <li key={pick.vendor}>{trouble!.whole}</li>

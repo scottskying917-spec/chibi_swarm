@@ -4,7 +4,7 @@ import { effectsOn, type AppState, type SeatsAtWork } from '../contracts/app-api
 import type { RoomTemplate } from '../contracts/office-data.ts';
 import type { Arrangement } from '../contracts/rooms.ts';
 import { keptIn } from '../domain/board-set.ts';
-import { leadOf, readiness } from '../domain/board.ts';
+import { aloneOf, leadOf, readiness } from '../domain/board.ts';
 import { LIMIT_TEXT, MOOD_SHOWS } from '../domain/character.ts';
 import { headsOf } from '../domain/heads.ts';
 import { liveDesks, OPEN_CHAT, outsideCards, seatedDesks, SEEN } from '../domain/live-room.ts';
@@ -137,11 +137,13 @@ const TRYOUT_NAME = tr`示範辦公室`;
 /** What the four have left as the try-out opens: made-up numbers, moved from the 「試玩」 panel, so that every look of the faces can be seen. */
 const DEMO_QUOTAS: Readonly<Record<Vendor, number>> = { claude: 100, gpt: 80, gemini: 45, grok: 20 };
 const VENDORS = Object.keys(DEMO_QUOTAS) as Vendor[];
+/** Whose the leading place in the room is as long as nobody works: the board's first to lead, or the only one there is. */
+const firstLead = ({ board, vendors }: AppState): Vendor => aloneOf(vendors) ?? leadOf(board).picks[0]!.vendor;
 /** What the four do in a project, by what was told last of it, with the one leading who is the board's first to lead. Null: there is no project. */
 function liveIn(app: AppState, project: string | null): LiveDesks | null {
   if (project === null) return null;
   const news = app.rooms[project];
-  return liveDesks(news, leadOf(app.board).picks[0]!.vendor, news === undefined ? Date.now() : toldAt(news), app.talks[project] ?? null);
+  return liveDesks(news, firstLead(app), news === undefined ? Date.now() : toldAt(news), app.talks[project] ?? null);
 }
 /** The room of a project as it is arranged, in this style: by the person, or as it came. */
 const ownRoom = (app: AppState, { project, style }: Place): StyledRoom => roomWith(style, project === null ? null : app.arranged[project]?.[style]);
@@ -225,7 +227,7 @@ function Office({ app, prefs, change }: { app: AppState; prefs: Prefs; change(pa
   const wanted = arranging?.project === place.project ? { ...place, style: arranging.history.now.style } : place;
   const roomOf = (at: Place): StyledRoom => (arranging !== null && arranging.project === at.project ? roomOfArranging(arranging, at.style) : ownRoom(app, at));
   // The one who leads, by the board; and what the four do in a project, or null where made-up work is shown.
-  const boardLead = leadOf(app.board).picks[0]!.vendor;
+  const boardLead = firstLead(app);
   const playing = isPlaying(prefs);
   const inWindow = useTerminals();
   /** Which version of the app this is. */

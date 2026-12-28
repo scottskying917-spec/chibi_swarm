@@ -2,20 +2,20 @@ import { VENDORS, type Vendor } from '../contracts/activity.ts';
 import type { Board } from '../contracts/board.ts';
 import type { Attached, ChatEvent, ChatRecord } from '../contracts/chat.ts';
 import type { Allowance, VendorState } from '../contracts/vendor-state.ts';
-import { leadOf, usable, usedUp } from './board.ts';
+import { leadersOf, usable, usedUp } from './board.ts';
 import { answerText, cameLate, changedOf, lastTrouble, onItsWay, turnView, wasInTerminal, type ChatLog, type Part, type TurnLog } from './chat-view.ts';
 import { NAMES } from './name-tags.ts';
 import { inAll, tr } from '../words/tr.ts';
 
 /** A conversation that goes on with another one who leads: who that can be, and what it is told of what was said before it came. */
 
-/** The next of the board's leading ones that can take over from `from` just now; null when none can. `spent`: these ran out in it as well, whatever is said to be left of theirs. */
+/** The next of those that may lead that can take over from `from` just now; null when none can. `spent`: these ran out in it as well, whatever is said to be left of theirs. */
 export function spareLead(board: Board, vendors: readonly VendorState[], allowances: readonly Allowance[], from: Vendor, spent: ReadonlySet<Vendor> = new Set()): Vendor | null {
   const can = (vendor: Vendor): boolean => {
     const state = vendors.find((one) => one.vendor === vendor);
     return usable(state) && state!.updating !== true && !usedUp(allowances.find((one) => one.vendor === vendor));
   };
-  return leadOf(board).picks.find(({ vendor }) => vendor !== from && !spent.has(vendor) && can(vendor))?.vendor ?? null;
+  return leadersOf(board, vendors).find(({ vendor }) => vendor !== from && !spent.has(vendor) && can(vendor))?.vendor ?? null;
 }
 
 /** The most of what was said before that goes with a message, in characters; of one thing said; and of the files. */

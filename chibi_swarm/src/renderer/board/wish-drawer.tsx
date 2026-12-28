@@ -3,7 +3,7 @@ import type { Vendor } from '../../contracts/activity.ts';
 import type { Board, Purpose } from '../../contracts/board.ts';
 import { readiness } from '../../domain/board.ts';
 import { noteWords, type Why } from '../../domain/chat-view.ts';
-import { calledOn, comingOf, nobodyComes } from '../../domain/meeting.ts';
+import { calledOn, comingOf, nobodyComes, nobodyWords } from '../../domain/meeting.ts';
 import { wishedFor, type Wish } from '../../domain/proposal.ts';
 import { NOT_READY } from '../chat/chat-panel.tsx';
 import { boardQuestion, costWords, MeetingWho, type Question } from '../frame/meeting.tsx';
@@ -40,7 +40,7 @@ function whyNot({ board, known, place, meets }: Pick<WishDrawerProps, 'board' | 
   if (meets) return tr`他們正在開會，等這一場結束再請大家討論`;
   const { why } = readiness(board, known.vendors, known.allowances);
   if (why === 'not-saved') return tr`先把分工板儲存一次，才能請大家討論`;
-  if (nobodyComes(calledOn(board, known).guests)) return tr`現在除了主控沒有人能來`;
+  if (nobodyComes(calledOn(board, known).guests)) return nobodyWords(known.vendors);
   return why === null ? null : NOT_READY[why].whole;
 }
 

@@ -63,7 +63,7 @@ export type Asker = {
 /** What a job uses of the conversation it is done for. */
 export type Lead = {
   readonly folder: string;
-  /** The board as it was when the turn under way began. */
+  /** The board as it was when the turn under way began, as those who could be used then can do it. */
   board(): Board;
   /** How much the person leaves to the models: a teammate is held to it like the one who leads. */
   mode(): Mode;

@@ -6,7 +6,7 @@ import type { ChatEventOf } from '../contracts/chat.ts';
 
 export type PassedOver = ChatEventOf<'teammate'>['passedOver'][number];
 
-const VENDOR_NAMES: Readonly<Record<Vendor, string>> = { claude: 'Claude', gpt: 'GPT', gemini: 'Gemini', grok: 'Grok' };
+export const VENDOR_NAMES: Readonly<Record<Vendor, string>> = { claude: 'Claude', gpt: 'GPT', gemini: 'Gemini', grok: 'Grok' };
 
 /** One who fills a seat, by name: `GPT (gpt-6.3-astra, high)`. */
 export function nameOf(pick: Pick): string {

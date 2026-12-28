@@ -25,6 +25,7 @@ import { meetingAloneWords, meetingGoesOnWords, meetingSeats, meetingWasOverWord
 import { proposalFrom } from '../domain/proposal.ts';
 import { boardForm, boardFacts, boardMeetingWords, faultyWords, proposedWords, proposeFirstWords, proposeGuide } from '../domain/propose-words.ts';
 import { ASK_TOOL, BETTER_TOOL, CHANGE_TOOL, CONCLUDE_TOOL, LATER_TOOL, PROPOSE_TOOL, TALK_TOOL, TEAM_SERVER, WAIT_TOOL, type ToolWords } from '../domain/team-tools.ts';
+import { aloneOf, teamOf } from '../domain/board.ts';
 import { noTurnWords, OWN_SHUT, teamTools, toldLead } from '../domain/team-words.ts';
 import { wordsPutIn, withWords } from '../domain/with-words.ts';
 import { appendChat, keepPicture, pictureFile, readChat, readPicture, summarize } from '../storage/chat-store.ts';
@@ -112,6 +113,8 @@ type Turn = {
   readonly number: number;
   /** The board it began with: what changes on the board holds from the next turn on. */
   readonly board: Board;
+  /** The same as those who could be used then can do it (`teamOf`). */
+  readonly team: Board;
   /** Which of the person's boards that is. */
   readonly used: string;
   /** Where the project's folder really was when it began; null when that could not be found out. */
@@ -689,10 +692,12 @@ export function createSession(parts: SessionParts, known: Known): Session {
   }
 
   const board = (): Board => turn?.board ?? parts.facts().board;
+  /** The same as those who can be used can do it. */
+  const team = (): Board => turn?.team ?? teamOf(parts.facts().board, parts.facts().vendors);
 
   const lead: Lead = {
     folder,
-    board,
+    board: team,
     mode: inForce,
     pictures: () => turn?.pictures ?? [],
     jobs: () => (turn === null || turn.stopping || turn.ending ? null : turn.jobs),
@@ -1138,7 +1143,7 @@ export function createSession(parts: SessionParts, known: Known): Session {
 
   /** What the leading model's calls to its team come to, and what happens when their way is cut. */
   const served = (on: Life): Served => ({
-    tools: () => toolsOf(board(), turn),
+    tools: () => toolsOf(team(), turn),
     call: (name, args, signal) => {
       const slice = parts.slices[vendor];
       const table = turn?.table;
@@ -1177,7 +1182,7 @@ export function createSession(parts: SessionParts, known: Known): Session {
       if (program === null) throw new Unusable(whyNone(facts, vendor));
       // It can be another than a moment ago: what it is started with is what is remembered.
       on.shut = await shutFor(parts.ownSettings, vendor, folder);
-      on.tools = toolsOf(of.board, of).map((tool) => tool.name);
+      on.tools = toolsOf(of.team, of).map((tool) => tool.name);
       if (on.tools.length > 0) on.bridge = await parts.openBridge(served(on), parts.later);
       const { command, script, env } = facts.bridge;
       const tools = on.bridge === null ? null : { name: TEAM_SERVER, command, args: [script], env, secret: on.bridge.env, tools: on.tools };
@@ -1241,7 +1246,7 @@ export function createSession(parts: SessionParts, known: Known): Session {
     }
     // It can have begun to end while that was looked at: a turn put on it now would never be over.
     while (life?.leaving) await life.leaving;
-    const told = toldLead(facts.board);
+    const told = toldLead(teamOf(facts.board, facts.vendors), aloneOf(facts.vendors));
     const old = life;
     // With no word from the vendor of what to take up again, starting anew would lose what was said so far.
     const lacks = old !== null && needs.some((tool) => !old.tools.includes(tool));
@@ -1521,7 +1526,7 @@ export function createSession(parts: SessionParts, known: Known): Session {
       },
       leaving: (gone) => void (of.jobsGone = Promise.all([of.jobsGone, gone]).then(() => undefined)),
     });
-    const of: Turn = { number: turns, board: parts.facts().board, used: parts.facts().used, meeting, about, proposes: about === null ? null : 'wanted', counted: null, table, root: parts.realRoot(folder).catch(() => null), sent: false, tells: null, stopping: false, broken: false, ending: false, jobs: [], changed: new Set(), theirs: new Map(), unanswered: new Set(), mayHave: false, before: null, pictures, began: parts.now(), words: new Map(), made: [], showing: Promise.resolve(), shown: new Set(), filmBytes: 0, next: null, showsNoMore: false, jobsGone: Promise.resolve(), putIns: new Map(), out, wentOut, over, finish };
+    const of: Turn = { number: turns, board: parts.facts().board, team: teamOf(parts.facts().board, parts.facts().vendors), used: parts.facts().used, meeting, about, proposes: about === null ? null : 'wanted', counted: null, table, root: parts.realRoot(folder).catch(() => null), sent: false, tells: null, stopping: false, broken: false, ending: false, jobs: [], changed: new Set(), theirs: new Map(), unanswered: new Set(), mayHave: false, before: null, pictures, began: parts.now(), words: new Map(), made: [], showing: Promise.resolve(), shown: new Set(), filmBytes: 0, next: null, showsNoMore: false, jobsGone: Promise.resolve(), putIns: new Map(), out, wentOut, over, finish };
     turn = of;
     if (meeting !== null) on.adapter?.setMode(inForce());
     betters ||= about === 'better';

@@ -27,7 +27,7 @@ Windows only. Get it from [Releases](../../releases/latest), either way:
 
 The app is not signed, so Windows may warn you: choose **More info** → **Run anyway**. Removing the app keeps your conversations, boards and projects.
 
-The first time, the app takes you to **Connect AI**. Press **Install** or **Sign in** for each AI you want. Two of them are enough to start.
+The first time, the app takes you to **Connect AI**. Press **Install** or **Sign in** for each AI you want. One is enough to start. With two or more they can also hold meetings, check each other's work and take over when an allowance runs out.
 
 **Updates**: when there is a new version, a small card appears at the bottom left of the office and says what changed. Nothing is installed until you press the button.
 
@@ -36,7 +36,7 @@ The first time, the app takes you to **Connect AI**. Press **Install** or **Sign
 | To use | You need |
 |---|---|
 | The try-out, the six rooms, the board, the sounds | Nothing else |
-| The chat | At least two of the official programs, installed and signed in: Claude Code, Codex, Antigravity (`agy`), Grok. **Connect AI** in the app walks you through it |
+| The chat | At least one of the official programs, installed and signed in (two or more for meetings): Claude Code, Codex, Antigravity (`agy`), Grok. **Connect AI** in the app walks you through it |
 | Usage left | The program of each AI you want to see |
 | Seeing what you do in your own terminal | Press **Link** for that AI in **Connect AI**. It shows you the lines it would add first, and you can take them out at any time |
 

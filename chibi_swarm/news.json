@@ -2,33 +2,33 @@
   "version": "1.0.0",
   "news": [
     "第一個正式版，也更省電：房間少用將近一半的處理器，樣子不變。",
+    "有一家 AI 就能開始：只用 Claude、GPT、Gemini 或 Grok 都可以；接兩家以上，還能互相討論、互相檢查。",
     "他們做完後，輸入框會用淡淡的字猜你接下來想說什麼：按 Tab 填進去，不想要就照常打字。",
     "別的專案做完時，上面的分頁會一閃一閃發亮；點通知，就打開做完的那個對話。",
     "開會可以「互相討論」：他們輪流回應彼此、找出漏洞，最後談出一個答案；你也能中途插話。",
     "他們忙的時候想到什麼，直接按 Enter：不用停下來，他們做完手上那一步就會看到。",
     "想定時做事，直接在聊天說「每天早上九點整理一次」，按「排好」就會準時送出。",
-    "AI 做的圖片會多存一份到「文件」。Windows 擋下時，會自動改放在你的使用者資料夾。",
     "授權寫清楚了：程式碼可以拿去用，圖不開放；你自己捏的角色可以自由使用和分享。"
   ],
   "elsewhere": {
     "en": [
       "The first full release, and a lighter one: the room needs almost half less of the processor and looks the same.",
+      "One AI is enough to begin: Claude, GPT, Gemini or Grok alone. With two or more they can also talk things over and check each other.",
       "When they are done, the input faintly suggests what you may want to say next. Press Tab to put it in, or just type as usual.",
       "When another project is done, its tab at the top twinkles. A click on the notification opens the very conversation that is done.",
       "In a meeting they can now talk it over: they answer each other, find the weak spots and settle on one answer. You can put in a word too.",
       "Thought of something while they are at work? Just press Enter: nothing is stopped, and they see it as soon as the step in hand is done.",
       "To have something done at a set time, just say it in the chat: \"every morning at nine, tidy the list\". Press \"Set it\" and it goes out on time.",
-      "A copy of every picture the AIs make goes to your Documents. If Windows blocks that, it goes to your user folder by itself.",
       "The terms are clear now: the code is free to reuse, the pictures are not. Characters you make yourself are free to use and share."
     ],
     "ja": [
       "最初の正式版です。動きも軽くなりました。お部屋が使うCPUは半分近くに減り、見た目はそのままです。",
+      "AIは1つあれば始められます。Claude、GPT、Gemini、Grokのどれか1つで大丈夫です。2つ以上つなぐと、話し合ったり確認し合ったりもできます。",
       "作業が終わると、入力欄に次に言いそうなことが薄く表示されます。Tabで入力でき、いつもどおり書いてもかまいません。",
       "ほかのプロジェクトが終わると、上のタブがきらきら光ります。通知を押すと、終わった会話がそのまま開きます。",
       "会議で「話し合う」を選べます。互いに答え合い、弱点を見つけて、1つの答えにまとめます。途中で口をはさむこともできます。",
       "作業中に思いついたことは、そのままEnterで送れます。止めなくても、今の手順が終わりしだい読んでくれます。",
       "決まった時間に頼みたいときは、チャットで「毎朝9時に整理して」と言って「予約する」を押すだけです。",
-      "AIが作った画像は「ドキュメント」にも保存されます。Windowsに止められたときは、自動でユーザーフォルダーに入ります。",
       "使える範囲を明記しました。コードは自由に使えますが、画像は使えません。自分で作ったキャラクターは自由に使って共有できます。"
     ]
   }
