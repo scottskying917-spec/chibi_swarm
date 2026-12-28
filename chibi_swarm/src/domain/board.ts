@@ -111,10 +111,11 @@ export function vendorsOn(board: Board): Vendor[] {
   return VENDORS.filter((vendor) => named.has(vendor));
 }
 
-/** The model one of the four comes to a meeting with: the one it speaks with in a discussion on this board, else the one it leads with, else that of any seat that is on; the one its vendor uses where the board names none. */
+/** The model one of the four comes to a meeting with: the one it speaks with first in a discussion on this board, else the one it leads with, which sums up as well; else the one it would step in with there, or that of any seat that is on; the one its vendor uses where the board names none. */
 export function atMeeting(board: Board, vendor: Vendor): Pick {
   const seats = board.seats.filter((one) => one.on);
-  const named = [...seats.filter((one) => one.kind === 'voice'), leadOf(board), ...seats].flatMap((one) => one.picks).find((each) => each.vendor === vendor);
+  const voices = seats.filter((one) => one.kind === 'voice');
+  const named = [...voices.flatMap((one) => one.picks.slice(0, 1)), ...[leadOf(board), ...voices, ...seats].flatMap((one) => one.picks)].find((each) => each.vendor === vendor);
   return named ?? pick(vendor, null, null);
 }
 
