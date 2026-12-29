@@ -31,10 +31,13 @@
   background: var(--bg-card);
 }
 
-[data-effects="on"] .news-over { animation: news-dim 240ms ease-out; }
-[data-effects="on"] .news-card { animation: update-in 420ms cubic-bezier(0.34, 1.5, 0.64, 1); }
-@keyframes news-dim {
-  from { background: rgba(15, 16, 30, 0); }
+[data-effects="on"] .news-over { animation: news-in 200ms ease-out; }
+[data-effects="on"] .news-over[data-leaving] { animation: news-out 160ms ease-in forwards; }
+@keyframes news-in {
+  from { opacity: 0; }
+}
+@keyframes news-out {
+  to { opacity: 0; }
 }
 
 .news-card > .update-gift { width: 58px; height: 58px; }

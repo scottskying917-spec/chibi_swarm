@@ -1,5 +1,5 @@
 {
-  "version": "1.0.1",
+  "version": "1.0.2",
   "news": [
     "打開更快：房間大約 0.75 秒就好，之前要 1 秒。",
     "輸入框打「/」會列出常用指令：開新對話、整理對話、開會、你常用的話，還有主控會的技能。",
@@ -7,7 +7,8 @@
     "有新版時，房間裡的禮物盒會發光，按一下就能更新。",
     "第一次打開時，右上角就能換語言：繁體中文、English、日本語。",
     "查新版時網路剛好不通，過幾分鐘會自己再查一次。",
-    "更新後第一次打開，會先告訴你這一版改了什麼。"
+    "更新後第一次打開，會先告訴你這一版改了什麼。",
+    "更新內容的視窗會快速淡入、淡出，不再突然消失。"
   ],
   "elsewhere": {
     "en": [
@@ -17,7 +18,8 @@
       "When there is a newer version, the gift box in the room glows. Click it to update.",
       "On the very first page you can now switch the language at the top right: 繁體中文, English or 日本語.",
       "If there is no connection when it looks for a newer version, it tries again by itself a few minutes later.",
-      "The first time you open it after an update, it tells you what is new."
+      "The first time you open it after an update, it tells you what is new.",
+      "The window that tells you what is new now fades in and out quickly instead of vanishing at once."
     ],
     "ja": [
       "起動が速くなりました。お部屋は約0.75秒で準備できます（これまでは約1秒）。",
@@ -26,7 +28,8 @@
       "新しいバージョンがあると、お部屋のプレゼント箱が光ります。クリックすると更新できます。",
       "最初の画面の右上で、言語を切り替えられます（繁體中文・English・日本語）。",
       "新しいバージョンの確認中にネットがつながらなくても、数分後に自動でもう一度確認します。",
-      "更新後に初めて開くと、変わったところをお知らせします。"
+      "更新後に初めて開くと、変わったところをお知らせします。",
+      "更新内容のお知らせが、すばやくふわっと現れて消えるようになりました。"
     ]
   }
 }

@@ -9,6 +9,12 @@ import './news-card.css';
 /** After the app became a newer one: what is new in it, over everything else. A press anywhere beside it, or Escape, puts it away and does nothing else. */
 export function NewsCard({ about, onClose }: { about: About; onClose(): void }): React.JSX.Element {
   const box = useRef<HTMLDialogElement>(null);
+  /** It fades away first, where things move at all, and takes the presses for as long. */
+  const leave = (): void => {
+    const own = box.current!;
+    own.dataset.leaving = '';
+    void Promise.allSettled(own.getAnimations().map((one) => one.finished)).then(() => own.close());
+  };
   useEffect(() => {
     box.current!.showModal();
     // The dialog itself has the keyboard: no ring is drawn round a part of it that was not asked for.
@@ -16,7 +22,7 @@ export function NewsCard({ about, onClose }: { about: About; onClose(): void }):
     return layers.came();
   }, []);
   return (
-    <dialog ref={box} className="news-over" tabIndex={-1} aria-labelledby="news-title" onClose={onClose} onClick={(event) => event.target === event.currentTarget && box.current!.close()}>
+    <dialog ref={box} className="news-over" tabIndex={-1} aria-labelledby="news-title" onClose={onClose} onCancel={(event) => (event.preventDefault(), leave())} onClick={(event) => event.target === event.currentTarget && leave()}>
       <div className="news-card">
         <Gift />
         <h2 id="news-title">{tr`更新好了！`}</h2>
