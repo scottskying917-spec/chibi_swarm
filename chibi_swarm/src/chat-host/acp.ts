@@ -6,6 +6,7 @@ import { plainId, plainLine } from '../contracts/plain-text.ts';
 import { toolKindOfAcp } from '../domain/tool-kind.ts';
 import { asText, Unusable } from './adapter.ts';
 import type { Mode } from '../contracts/chat.ts';
+import { asWords, commandsOf, isWithoutModel } from '../domain/commands.ts';
 import type { Adapter, AdapterStart, StartAdapter } from './adapter.ts';
 import { list, num, obj, str } from './json.ts';
 import type { Json } from './json.ts';
@@ -21,6 +22,7 @@ type Through = { readonly server: string; readonly tool: string };
 
 /** What sets the two agents apart. */
 type Agent = {
+  readonly vendor: 'gemini' | 'grok';
   /** What its program is started with, by what this one may do. */
   readonly args: (access: AdapterStart['access']) => readonly string[];
   /** What it has to find in its folder, by what it may do: the place in there, and what is in it. */
@@ -62,6 +64,7 @@ const heldTo = (does: string, tools: readonly string[]) => ({
 });
 const AGY_HELD = { see: heldTo('You answer one message of the app, in the form that is asked for there.', []), draw: heldTo('You make the picture the app asks for, and put it where it says.', ['generate_image']) };
 const AGY: Agent = {
+  vendor: 'gemini',
   args: (access) => ['acp', ...(access === 'see' || access === 'draw' ? ['--agent', AGY_AGENT] : [])],
   finds: AGY_HELD,
   effort: 'thought_level',
@@ -116,14 +119,18 @@ const GROK_OWN = {
     off('diagnostics', 'error_reporting'),
   ].join('\n'),
 };
+type Env = Readonly<Record<string, string | undefined>>;
+const grokHome = (env: Env): string => env.GROK_HOME ?? join(env.USERPROFILE ?? env.HOME ?? homedir(), '.grok');
+/** Whether the person's organization has set things for their Grok: it goes by all of its own settings then, whatever it is started for. */
+export const isGrokManaged = async (env: Env): Promise<boolean> =>
+  (await Promise.all(['requirements.toml', 'managed_config.toml'].map((name) => stat(join(grokHome(env), name)).then(() => true, () => false)))).includes(true);
 const GROK: Agent = {
+  vendor: 'grok',
   args: (access) => [...(GROK_HELD[access] ?? []), 'agent', '--no-leader', 'stdio'],
   finds: { see: GROK_OWN, draw: GROK_OWN },
   finding: async (at, env) => {
-    const theirs = env.GROK_HOME ?? join(env.USERPROFILE ?? env.HOME ?? homedir(), '.grok');
-    // What their organization has set for them is in there, and holds for the app too: it stays with all of theirs then, and with the rules above.
-    const isManaged = await Promise.all(['requirements.toml', 'managed_config.toml'].map((name) => stat(join(theirs, name)).then(() => true, () => false)));
-    const own: Readonly<Record<string, string>> = isManaged.includes(true) ? {} : { GROK_HOME: dirname(at), GROK_AUTH_PATH: env.GROK_AUTH_PATH ?? join(theirs, 'auth.json') };
+    // What their organization has set for them holds for the app too: it stays with all of theirs then, and with the rules above.
+    const own: Readonly<Record<string, string>> = (await isGrokManaged(env)) ? {} : { GROK_HOME: dirname(at), GROK_AUTH_PATH: env.GROK_AUTH_PATH ?? join(grokHome(env), 'auth.json') };
     return own;
   },
   effort: 'reasoning_effort',
@@ -332,7 +339,18 @@ const starting = (agent: Agent): StartAdapter => async (start: AdapterStart): Pr
     sayIdentity();
   }
 
+  /** What it can be told to do by name, as it said last, by the conversation: that can come before the app has heard what this one is called. */
+  const able = new Map<unknown, unknown>();
+  function sayCommands(): void {
+    if (!begun || start.once || !able.has(session)) return;
+    tell.commands(agent.vendor, commandsOf(list(able.get(session)).map(obj).map((one) => ({ name: str(one.name), does: str(one.description), hint: str(obj(one.input).hint) }))));
+  }
+
   function told(method: string, params: Json): void {
+    if (method === 'session/update' && obj(params.update).sessionUpdate === 'available_commands_update') {
+      able.set(params.sessionId, obj(params.update).availableCommands);
+      return sayCommands();
+    }
     if (params.sessionId !== session) return;
     const its = method === '_x.ai/queue/changed' ? str(params.runningPromptId) : null;
     if (its !== null && its !== byItself && its.startsWith(BY_ITSELF) && given.length > 0) {
@@ -519,6 +537,7 @@ const starting = (agent: Agent): StartAdapter => async (start: AdapterStart): Pr
   }
   begun = true;
   sayIdentity();
+  sayCommands();
 
   /** Says this to the agent and waits for its end. `withThese`: what the person put in that it brings, while another prompt is under way. */
   function prompt(words: readonly Block[], withThese: readonly Put[] = []): void {
@@ -626,7 +645,7 @@ const starting = (agent: Agent): StartAdapter => async (start: AdapterStart): Pr
   }
 
   return {
-    send: (text, pictures = []) => {
+    send: (text, pictures = [], isCommand = false) => {
       if (!tell.begin()) return;
       // It was asked for what is in the picture: its answer without that would be of something else.
       if (start.access === 'see' && pictures.length > 0 && !seesPictures) return tell.endTurn('failed', 'version');
@@ -636,8 +655,12 @@ const starting = (agent: Agent): StartAdapter => async (start: AdapterStart): Pr
       out.clear();
       const shown = seesPictures ? pictures.map((one): Block => ({ type: 'image', mimeType: `image/${one.type}`, data: asText(one) })) : [];
       const unseen = seesPictures || pictures.length === 0 ? [] : [setApart(`${pictures.length} picture(s) went with this message, and you cannot be shown pictures. Tell the person so.`)];
-      const words = [...[...(toldFirst === null ? [] : [setApart(toldFirst)]), ...unseen].map(inWords), ...planOnly(), ...shown, inWords(text)];
-      toldFirst = null;
+      const besides = [...[...(toldFirst === null ? [] : [setApart(toldFirst)]), ...unseen].map(inWords), ...planOnly(), ...shown];
+      // It takes a command for one only where that is the first thing it reads.
+      const isLone = isCommand && isWithoutModel(text);
+      const words = !isCommand ? [...besides, inWords(asWords(text))] : isLone ? [inWords(text)] : [inWords(text), ...besides];
+      // The model hears nothing of one its program does by itself: what it is to know first goes with the next.
+      if (!isLone) toldFirst = null;
       if (turning === 0) return prompt(words);
       held = words;
       void turned.then(() => {

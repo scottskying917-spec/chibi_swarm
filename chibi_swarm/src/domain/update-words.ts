@@ -1,4 +1,4 @@
-import type { About, Looked, UpdateNow, UpdateTrouble } from '../contracts/update.ts';
+import { isNewer, type About, type Looked, type UpdateNow, type UpdateTrouble } from '../contracts/update.ts';
 import { languageNow, tr } from '../words/tr.ts';
 
 /** What the person is told of a newer one of the app, and what they can do about it. */
@@ -19,6 +19,9 @@ export function newsNow({ news, elsewhere }: About): readonly string[] {
   const language = languageNow();
   return (language === 'zh' ? undefined : elsewhere?.[language]) ?? news;
 }
+
+/** Whether the person is to be shown what is new in the app itself. `seen`: of which version they were shown it last, or began with; null: that was not kept yet, as before 1.0.1. */
+export const newsDue = (version: string, seen: string | null, isFirstStart: boolean): boolean => !isFirstStart && (seen === null || isNewer(version, seen));
 
 /** `busy`: something goes on that ends when the app is closed. Null: there is none. */
 export function updateShown(update: UpdateNow, busy: boolean): UpdateShown | null {

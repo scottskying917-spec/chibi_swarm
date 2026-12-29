@@ -669,6 +669,41 @@
   border-color: var(--pending);
 }
 
+.install-check {
+  display: grid;
+  gap: 7px;
+  padding: 12px 14px;
+  border: 2px solid color-mix(in srgb, var(--outline) 40%, transparent);
+  border-radius: 13px;
+  background: var(--bg-card);
+}
+
+.install-check[data-verdict='danger'] {
+  border-color: var(--danger, #c0392b);
+}
+
+.install-check[data-verdict='careful'] {
+  border-color: var(--pending);
+}
+
+.install-check-who {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.install-check ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 20px;
+  list-style: disc;
+}
+
+.install-check small {
+  color: var(--text-muted);
+}
+
 .install-beware pre {
   max-height: 132px;
   margin: 4px 0 0;

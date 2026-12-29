@@ -1,6 +1,6 @@
 import type { Vendor } from '../../contracts/activity.ts';
 import type { AppAsk, AppNews, AppReply } from '../../contracts/app-api.ts';
-import { ATTACHED_MOST, plainBlock, plainLine, type Attached, type ChatCommand, type ChatEvent, type MeetsAbout, type Mode, type Sent } from '../../contracts/chat.ts';
+import { ATTACHED_MOST, plainBlock, plainLine, type Attached, type ChatCommand, type ChatEvent, type Command, type MeetsAbout, type Mode, type Sent } from '../../contracts/chat.ts';
 import type { Search } from '../../contracts/host.ts';
 import type { QueueAsk } from '../../contracts/queue.ts';
 import { follow, NO_LOG, onItsWay, openAsks, refused, underWay, type ChatLog, type ChatNews, type Note, type TurnLog, type Why } from '../../domain/chat-view.ts';
@@ -75,6 +75,8 @@ export type RoomState = {
   readonly modes: ReadonlyMap<string, Mode>;
   /** What the person may say next in a conversation, as the vendor's program guessed it after its last turn. */
   readonly nexts: ReadonlyMap<string, string>;
+  /** What the one who leads a conversation can be told to do by name, as its program said last. */
+  readonly able: ReadonlyMap<string, { readonly vendor: Vendor; readonly commands: readonly Command[] }>;
   /** Who would lead what is not begun there yet, and who would have when that much was left to them. */
   readonly leads: ReadonlyMap<string, Vendor>;
   readonly leftTo: ReadonlyMap<string, Vendor>;
@@ -185,7 +187,7 @@ export function modeIn({ modes, leads, leftTo, open, log }: Pick<RoomState, 'mod
 }
 
 export function createChatRoom(parts: RoomParts): ChatRoom {
-  let state: RoomState = { open: null, log: NO_LOG, reading: false, unread: null, answered: new Set(), drafts: new Map(), attached: new Map(), sending: new Map(), modes: new Map(), nexts: new Map(), notes: new Map(), stopped: new Map(), under: new Map(), rewriting: new Map(), filled: new Map(), leads: new Map(), leftTo: new Map(), ...parts.unsent?.left };
+  let state: RoomState = { open: null, log: NO_LOG, reading: false, unread: null, answered: new Set(), drafts: new Map(), attached: new Map(), sending: new Map(), modes: new Map(), nexts: new Map(), able: new Map(), notes: new Map(), stopped: new Map(), under: new Map(), rewriting: new Map(), filled: new Map(), leads: new Map(), leftTo: new Map(), ...parts.unsent?.left };
   const watchers = new Set<() => void>();
   let begun = false;
   let queue: { readonly news: AppNews; readonly at: number }[] = [];
@@ -292,6 +294,11 @@ export function createChatRoom(parts: RoomParts): ChatRoom {
       }
       if (news.type === 'passing' && news.event.type === 'next') {
         set({ nexts: new Map(state.nexts).set(news.event.chat, news.event.text) });
+        continue;
+      }
+      if (news.type === 'passing' && news.event.type === 'commands') {
+        const { chat, vendor, commands } = news.event;
+        set({ able: new Map(state.able).set(chat, { vendor, commands }) });
         continue;
       }
       if (chatOf(news) === state.open) (early ?? mine).push(news);

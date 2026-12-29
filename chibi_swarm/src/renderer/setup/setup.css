@@ -36,6 +36,15 @@
   font-size: 14px;
 }
 
+.setup-language {
+  flex: none;
+  color: var(--text);
+}
+
+.setup-language .setting-wait {
+  color: var(--text-muted-frame);
+}
+
 .setup-cards {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 272px));

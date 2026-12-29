@@ -56,6 +56,8 @@ export type Updates = {
 /** The first look by itself is a little after the start, which has enough to do. */
 export const FIRST_LOOK = 15_000;
 export const LOOK_EVERY = 6 * 60 * 60_000;
+/** After a look that got nowhere, as before the network is there, it looks again sooner, and waits twice as long each time. */
+export const LOOK_AGAIN = 5 * 60_000;
 /** So long nothing at all may come before it is given up. */
 export const SILENT_MOST = 60_000;
 /**
@@ -247,11 +249,16 @@ export function createUpdates({ source, folder, version: mine, installed, fetch,
       .finally(() => (looking = null));
     return looking;
   };
-  const again = (ms: number): void => {
-    cancel = later(() => {
-      void look();
-      again(LOOK_EVERY);
+  const again = (ms: number, soon = LOOK_AGAIN): void => {
+    const own = later(() => {
+      void look().then((came) => {
+        // It was told not to look any more, or to begin anew, while it looked.
+        if (cancel !== own) return;
+        if (came === 'unknown') again(soon, Math.min(2 * soon, LOOK_EVERY));
+        else again(LOOK_EVERY);
+      });
     }, ms);
+    cancel = own;
   };
 
   return {
@@ -299,6 +306,7 @@ export function createUpdates({ source, folder, version: mine, installed, fetch,
     stop() {
       stopped = true;
       cancel?.();
+      cancel = null;
       ending.abort();
     },
   };

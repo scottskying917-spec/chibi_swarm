@@ -1,0 +1,59 @@
+/* What is new, once after an update (news-card.tsx). The dialog is as large as the window and is itself what dims it: so the bar at the top, by which the window is moved, takes the press too. */
+.news-over {
+  -webkit-app-region: no-drag;
+  box-sizing: border-box;
+  width: 100vw;
+  max-width: none;
+  height: 100vh;
+  max-height: none;
+  margin: 0;
+  padding: 24px;
+  border: 0;
+  outline: none;
+  background: rgba(15, 16, 30, 0.62);
+  color: var(--text);
+  font-family: var(--font-ui);
+}
+
+.news-over[open] { display: grid; place-items: center; }
+.news-over::backdrop { background: none; }
+
+.news-card {
+  display: grid;
+  justify-items: center;
+  box-sizing: border-box;
+  width: min(440px, 100%);
+  max-height: 100%;
+  padding: 20px 24px 14px;
+  border: var(--outline-w) solid var(--outline);
+  border-radius: var(--radius-card);
+  box-shadow: 0 5px 0 color-mix(in srgb, var(--confirm) 60%, var(--outline)), 0 14px 34px rgba(15, 16, 30, 0.4);
+  background: var(--bg-card);
+}
+
+[data-effects="on"] .news-over { animation: news-dim 240ms ease-out; }
+[data-effects="on"] .news-card { animation: update-in 420ms cubic-bezier(0.34, 1.5, 0.64, 1); }
+@keyframes news-dim {
+  from { background: rgba(15, 16, 30, 0); }
+}
+
+.news-card > .update-gift { width: 58px; height: 58px; }
+.news-card > h2 { margin: 6px 0 0; font-size: 20px; font-weight: 700; }
+.news-of { margin: 2px 0 10px; color: var(--text-muted); font-size: 13px; }
+
+.news-card > ul {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 11px 16px 11px 32px;
+  overflow-y: auto;
+  border-radius: 12px;
+  background: var(--bg-card-alt);
+  font-size: 14px;
+  line-height: 1.6;
+  list-style: disc;
+}
+.news-card > ul > li + li { margin-top: 6px; }
+.news-card > ul:focus-visible { outline: 3px solid var(--focus); outline-offset: -2px; }
+.news-hint { margin: 10px 0 0; color: var(--text-muted); font-size: 12.5px; }

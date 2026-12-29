@@ -22,6 +22,8 @@ import { asleep, helped, ledBy, paused, played, rested, shownLive, steppedOn, ty
 import { allowanceWords, leadFirst, shownOf } from '../domain/quota-words.ts';
 import { moodScript, RUNS } from '../domain/tryout.ts';
 import { whereIs } from '../domain/tryout-play.ts';
+import { newsDue } from '../domain/update-words.ts';
+import ABOUT_THIS from '../../news.json' with { type: 'json' };
 import { appLink, ask, toldAt, useApp } from './app-link.ts';
 import { BoardPage } from './board/board-page.tsx';
 import type { Shown } from './board/proposal-panel.tsx';
@@ -57,6 +59,7 @@ import { pageTrip } from './looks/the-page-trip.ts';
 import { RoomToolbar } from './frame/room-toolbar.tsx';
 import { TopBar } from './frame/top-bar.tsx';
 import { HelpPage, type HelpTab } from './help/help-page.tsx';
+import { NewsCard } from './frame/news-card.tsx';
 import { endsWithApp, UpdateAway } from './frame/update-card.tsx';
 import { useWindowColour } from './frame/window-colour.ts';
 import { hearFilms, leaveMusicBehind, music } from './music.ts';
@@ -64,6 +67,7 @@ import { redrawn } from './looks/the-redrawing.ts';
 import { minis, useMinis } from './minis.ts';
 import { hearRing, ringFor } from './ring.ts';
 import { useRoomChange, type Place } from './room-change.ts';
+import { parcel } from './rooms/parcel.ts';
 import { mountRoom, roomDay, roomLooks, roomPlace, roomView, setRoomCosts } from './room-stage.ts';
 import { ArrangeBar, ArrangeButton, PieceButtons, PieceSteps } from './rooms/arrange-controls.tsx';
 import { arrangementOf, roomOfArranging } from './rooms/arranging.ts';
@@ -77,6 +81,7 @@ import type { SetupActs } from './setup/setup-acts.tsx';
 import { NewerAway, SetupAway, SetupHere } from './setup/setup-here.tsx';
 import type { FromBoard } from './setup/setup-page.tsx';
 import { mountStage } from './stage.ts';
+import type { LanguagesProps } from './frame/settings-menu.tsx';
 import { TryoutPanel } from './tryout-panel.tsx';
 import { tr } from '../words/tr.ts';
 
@@ -195,6 +200,10 @@ function Office({ app, prefs, change }: { app: AppState; prefs: Prefs; change(pa
     const first = welcomes && !app.board.confirmed && !prefs.welcomed;
     return { page: first ? 'setup' : (was?.page ?? 'board'), first, from: null };
   });
+  /** What is new in this version, once after an update: a person who begins with it has nothing to compare it with. */
+  const [tellsNews, setTellsNews] = useState(() => welcomes && newsDue(ABOUT_THIS.version, prefs.newsSeen, back.first));
+  const beginsWithThis = useEffectEvent(() => welcomes && !tellsNews && prefs.newsSeen === null && change({ newsSeen: ABOUT_THIS.version }));
+  useEffect(() => void beginsWithThis(), []);
   const [turned, setTurned] = useState(back.first || was?.turned === true);
   /** Help lies over what is on the back; `alone`: the office was turned over for it, and turns back after it. */
   const [help, setHelp] = useState<{ readonly tab: HelpTab; readonly alone: boolean } | null>(was?.help ?? null);
@@ -236,6 +245,11 @@ function Office({ app, prefs, change }: { app: AppState; prefs: Prefs; change(pa
   useEffect(() => void ask({ type: 'about' }).then((reply) => setVersion(reply.ok ? reply.value.version : null)), []);
   /** What was told of a newer one of the app when the person put that away. */
   const [updatePut, setUpdatePut] = useState<string | null>(null);
+  const isUpdate = app.update.is !== 'none';
+  useEffect(() => {
+    parcel.shines(isUpdate ? () => setUpdatePut(null) : null);
+    return () => parcel.shines(null);
+  }, [isUpdate]);
   const liveOf = (project: string | null): LiveDesks | null => {
     const live = playing ? null : liveIn(app, project);
     return live !== null && arranging?.project === project ? seatedDesks(live) : live;
@@ -307,6 +321,11 @@ function Office({ app, prefs, change }: { app: AppState; prefs: Prefs; change(pa
   const onPage = usePageTrip(pageTrip);
   const forChat = usePagePictures(pagePictures);
   const makes = draws || arranges.doing !== null || forChat.job !== null;
+  const languages: LanguagesProps = {
+    settings: app.settings,
+    waits: draws || forChat.job !== null ? 'picture' : arranges.doing !== null ? 'room' : [...inWindow.values()].some(({ stands }) => stands === 'starting' || stands === 'open') ? 'terminal' : null,
+    onSettings: (settings) => void ask({ type: 'settings-save', settings }),
+  };
   const pageAsks = onPage.trip?.whose === 'looks' ? tripWaits(onPage) : null;
   const pictureAsks = pictureWaits(forChat, onPage);
   /** That page is before the person. */
@@ -421,7 +440,7 @@ function Office({ app, prefs, change }: { app: AppState; prefs: Prefs; change(pa
   const seenAt = (vendor: Vendor, result = news?.desks[vendor]?.result ?? null) => {
     if (shown.project !== null && result !== null) void ask({ type: 'desk-seen', project: shown.project, vendor, result });
   };
-  useSeen(doneHere(news, openChat), !demo && !prefs.chatFolded && !turned && !arranged, ({ vendor, result }) => seenAt(vendor, result));
+  useSeen(doneHere(news, openChat), !demo && !prefs.chatFolded && !turned && !arranged && !tellsNews, ({ vendor, result }) => seenAt(vendor, result));
   const settings = useEffectEvent(() => app.settings);
   const goTo = useEffectEvent((key: string, who: Vendor, chat: string | null) => {
     // What they are to see is in the chat, also when it is of the project they are arranging.
@@ -481,6 +500,7 @@ function Office({ app, prefs, change }: { app: AppState; prefs: Prefs; change(pa
   const [led, setLed] = useState<Led | null>(null);
   /** The person goes to the chat to say something: on the way there, or there. */
   const [toSay, setToSay] = useState<'coming' | 'here' | null>(null);
+  const [meetingCalls, setMeetingCalls] = useState(0);
   const leadings = useRef(0);
   const leadTo = (who: Vendor) => {
     foldAfter.current = false;
@@ -596,6 +616,17 @@ function Office({ app, prefs, change }: { app: AppState; prefs: Prefs; change(pa
     <DressedAs value={dressed}>
     <OfficeFrame
       theme={prefs.theme}
+      over={
+        tellsNews && (
+          <NewsCard
+            about={ABOUT_THIS}
+            onClose={() => {
+              setTellsNews(false);
+              change({ newsSeen: ABOUT_THIS.version });
+            }}
+          />
+        )
+      }
       style={shown.style}
       effects={effects}
       changing={changing}
@@ -631,6 +662,7 @@ function Office({ app, prefs, change }: { app: AppState; prefs: Prefs; change(pa
             onHook={async (vendor, on) => (await ask({ type: 'hook-set', vendor, on })).ok}
             openLink={openLink}
             acts={setupActs}
+            languages={languages}
             looking={looking.goesOn}
             moves={effects}
             onLook={() => looking.look(true)}
@@ -747,6 +779,7 @@ function Office({ app, prefs, change }: { app: AppState; prefs: Prefs; change(pa
         <>
         <MeetingButton
           project={shown.project}
+          calls={meetingCalls}
           place={meetsIn}
           board={app.board}
           vendors={app.vendors}
@@ -833,9 +866,7 @@ function Office({ app, prefs, change }: { app: AppState; prefs: Prefs; change(pa
             littles: littles.shown,
             onLittles: (shown) => minis.set({ ...littles, shown }),
             onTheme: (theme) => change({ theme }),
-            settings: app.settings,
-            waits: draws || forChat.job !== null ? 'picture' : arranges.doing !== null ? 'room' : [...inWindow.values()].some(({ stands }) => stands === 'starting' || stands === 'open') ? 'terminal' : null,
-            onSettings: (settings) => void ask({ type: 'settings-save', settings }),
+            ...languages,
             onHear: hearRing,
           }}
         />
@@ -975,6 +1006,8 @@ function Office({ app, prefs, change }: { app: AppState; prefs: Prefs; change(pa
             newModels: app.newModels,
             voiceKnown: prefs.voiceKnown,
             onVoiceKnown: () => change({ voiceKnown: true }),
+            // One there is already is shown, as the button does.
+            onMeeting: () => (!demo && talk?.meeting === true && talk.state !== 'done' ? showChat(talk.chat) : setMeetingCalls((count) => count + 1)),
             onBoard: () => turnTo('board'),
             onLead: async (board) => (await ask({ type: 'boards-save', boards: keptIn(app.boards, board) })).ok,
             onProposal: (proposed) => turnTo('board', null, proposed),

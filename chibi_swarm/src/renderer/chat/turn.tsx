@@ -6,6 +6,7 @@ import type { Proposal } from '../../contracts/board.ts';
 import { isFilm, type Conclusion } from '../../contracts/chat.ts';
 import { changeWords } from '../../domain/better.ts';
 import { answerText, askWords, endWords, mateWords, passedWords, stepWords, troubleWords, turnView, wasInTerminal, type Help, type Part, type Step, type TurnLog, type TurnView, type Why } from '../../domain/chat-view.ts';
+import { COMPACT } from '../../domain/commands.ts';
 import { notTakenOver, tookOver } from '../../domain/handover.ts';
 import { MOOD_SHOWS } from '../../domain/character.ts';
 import { NAMES } from '../../domain/name-tags.ts';
@@ -408,7 +409,7 @@ const Said = ({ said, vendor, acts, saidBelow, last, change }: { said: NonNullab
     <div className={`said said-${said.state}`}>
       {change !== null && <ChangeButton button={button} onPress={onPress} />}
       {attached}
-      {said.text !== '' && <SaidWords text={said.meeting === true ? tr`開會：${said.text}` : said.text} />}
+      {said.text !== '' && <SaidWords text={said.meeting === true ? tr`開會：${said.text}` : said.text === `/${COMPACT}` ? tr`整理對話` : said.text} />}
       {said.state === 'sending' && <p className="said-state">{tr`送出中…`}</p>}
       {said.state === 'unsure' && <p className="said-state">{tr`不確定有沒有送出去。需要的話，再說一次。`}</p>}
       {said.state === 'failed' && <p className="said-state said-lost">{tr`沒有送出去`}</p>}
@@ -420,7 +421,7 @@ const Said = ({ said, vendor, acts, saidBelow, last, change }: { said: NonNullab
 
 /** `saidBelow`: why it came to a stand is told by a card of its own under the conversation. Drawn anew only when something of this turn is. */
 export const TurnBlock = memo(function TurnBlock({ turn, vendor, acts, saidBelow = false, found = null, last = false, next = null, change = null }: { turn: TurnLog; vendor: Vendor; acts: TurnActs; saidBelow?: boolean; /** The person was led here by what they looked for: which time that was. */ found?: number | null; /** Nothing came after it, and nothing is on its way. */ last?: boolean; /** What the person said next; null while they have said nothing. */ next?: string | null; /** The person can change what they said in it; null: they cannot. */ change?: Change | null }): React.JSX.Element {
-  const { said, parts, thinking, remembering, end } = useMemo(() => turnView(turn), [turn]);
+  const { said, parts, thinking, compact, remembering, end } = useMemo(() => turnView(turn), [turn]);
   /** It was said in a terminal: only the words of both are known. */
   const there = wasInTerminal(turn);
   const words = answerText(parts);
@@ -438,7 +439,7 @@ export const TurnBlock = memo(function TurnBlock({ turn, vendor, acts, saidBelow
       {words !== '' && <CopyButton text={words} label={tr`複製這個回答`} />}
     </div>
   );
-  const answers = rest.length > 0 || thinking || over !== null;
+  const answers = rest.length > 0 || thinking || over !== null || compact === 'done';
   return (
     <article className="turn" data-turn={turn.number}>
       {found !== null && <span key={found} className="turn-found" aria-hidden="true" />}
@@ -455,9 +456,10 @@ export const TurnBlock = memo(function TurnBlock({ turn, vendor, acts, saidBelow
           {thinking && (
             <p className="talk-doing">
               <Dots />
-              {remembering ? tr`正在記住檔案現在的樣子，好讓你隨時能換回來…` : MOOD_SHOWS.think.text}
+              {remembering ? tr`正在記住檔案現在的樣子，好讓你隨時能換回來…` : compact === 'doing' ? tr`正在把前面的對話整理成重點…` : MOOD_SHOWS.think.text}
             </p>
           )}
+          {compact === 'done' && <p className="talk-doing">{tr`整理好了，重點都還記得。直接接著聊就好。`}</p>}
           {over !== null && <Trouble said={over} acts={acts} last={last} />}
           {foot}
         </div>

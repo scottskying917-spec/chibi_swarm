@@ -12,7 +12,7 @@ import { plainLine } from './plain-text.ts';
 import type { OwnSettings } from './own-settings.ts';
 import { Phrases, type Phrase } from './phrases.ts';
 import { QUEUE_ASKS, type QueuedWith, type QueueNews } from './queue.ts';
-import { SKILL_DOES_MOST, SKILL_FOR, type SkillLook, type SkillPut } from './skill.ts';
+import { SKILL_DOES_MOST, SKILL_FOR, type SkillCheck, type SkillLook, type SkillPut } from './skill.ts';
 import { FILES_LISTED, type FileNow, type Went } from './undo.ts';
 import { Arrangement, Arrangements, RoomPhoto, StyleName, TemplateId, TemplateName, type SavedRoom } from './rooms.ts';
 import type { Looked, UpdateNow } from './update.ts';
@@ -423,6 +423,8 @@ export const AppAsk = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('skill-put'), id: Key, project: Key.nullable(), for: z.enum(SKILL_FOR), does: z.string().max(SKILL_DOES_MOST).refine((text) => plainLine(text) === text, 'one plain line'), instead: z.boolean() }),
   /** Takes a skill of the list away, to the bin. */
   z.strictObject({ type: z.literal('skill-remove'), id: PaperId }),
+  /** Has the one who leads read through what was looked at last, before it is put in; `look-draw-stop` gives it up. */
+  z.strictObject({ type: z.literal('skill-check'), id: Key }),
   z.strictObject({ type: z.literal('about') }),
   /**
    * Looks now for a newer one of the app; fetches the one there is; closes the app and has the newer one, which is on
@@ -492,6 +494,7 @@ type Values = {
   'skill-pick': SkillLook | null;
   'skill-look': SkillLook;
   'skill-put': SkillPut;
+  'skill-check': SkillCheck;
   about: About;
   'update-look': Looked;
   'terminal-open': OpenTerminal;

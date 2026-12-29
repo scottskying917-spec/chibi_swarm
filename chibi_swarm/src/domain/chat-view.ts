@@ -2,6 +2,7 @@ import type { ToolKind, Vendor } from '../contracts/activity.ts';
 import type { ChatRow } from '../contracts/app-api.ts';
 import type { Proposal } from '../contracts/board.ts';
 import { ATTACHED_MOST, type Attached, type ChatEvent, type ChatEventOf, type ChatRecord, type MeetsAbout, type Subject, type TurnEnd } from '../contracts/chat.ts';
+import { isCompact } from './commands.ts';
 import type { HostRefusal } from '../contracts/host.ts';
 import { QUEUE_MOST } from '../contracts/queue.ts';
 import { MOOD_SHOWS } from './character.ts';
@@ -271,6 +272,8 @@ export type TurnView = {
   readonly parts: readonly Part[];
   /** Under way, with nothing on screen that shows it. */
   readonly thinking: boolean;
+  /** The person has what was said so far put in short; `done` once it is, with nothing said to it. */
+  readonly compact: 'doing' | 'done' | null;
   /** The app is still looking at the project's files, and the words have not gone out. */
   readonly remembering: boolean;
   readonly end: { readonly reason: TurnEnd; readonly why: Why | null } | null;
@@ -501,7 +504,9 @@ export function turnView(turn: TurnLog): TurnView {
   const busy = shown.some((part) => (part.is === 'text' && !part.whole) || (part.is === 'steps' && part.steps.some((step) => step.status === 'running')) || (part.is === 'mate' && (part.state === 'waiting' || part.state === 'working')) || (part.is === 'talk' && (part.state === 'talking' || part.state === 'summing')) || (part.is === 'ask' && part.state === 'waiting'));
   const calls = turn.prompt?.meeting === true || shown.some((part) => part.is === 'talk' && part.meeting);
   const said = turn.prompt === null ? null : ({ text: turn.prompt.text, attached: turn.prompt.attached ?? [], state: turn.number !== null ? 'taken' : (turn.lost?.how ?? 'sending'), why: turn.lost?.why ?? null, ...(calls && { meeting: true as const }) } as const);
-  return { said, parts: shown, thinking: running && !busy, remembering: running && looks?.type === 'remembering' && !looks.over, end: ended?.type === 'turn-ended' ? { reason: ended.reason, why: ended.trouble } : null };
+  const isTidied = turn.prompt !== null && isCompact(turn.prompt.text) && shown.length === 0;
+  const compact = !isTidied ? null : running ? 'doing' : ended?.type === 'turn-ended' && ended.reason === 'completed' ? 'done' : null;
+  return { said, parts: shown, compact, thinking: running && !busy, remembering: running && looks?.type === 'remembering' && !looks.over, end: ended?.type === 'turn-ended' ? { reason: ended.reason, why: ended.trouble } : null };
 }
 
 /** What a turn's answer says, for copying it: the model's own words alone, and what a discussion came to. */

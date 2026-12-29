@@ -1,35 +1,32 @@
 {
-  "version": "1.0.0",
+  "version": "1.0.1",
   "news": [
-    "第一個正式版，也更省電：房間少用將近一半的處理器，樣子不變。",
-    "有一家 AI 就能開始，分工會照你接好的排。GPT、Gemini 用免費帳號也可以；Claude 要付費方案。",
-    "他們做完後，輸入框會用淡淡的字猜你接下來想說什麼：按 Tab 填進去，不想要就照常打字。",
-    "別的專案做完時，上面的分頁會一閃一閃發亮；點通知，就打開做完的那個對話。",
-    "開會想請誰都可以，兩位就能開，沒有固定的主控。他們會輪流回應彼此、找出漏洞，談出一個答案；你也能中途插話。",
-    "他們忙的時候想到什麼，直接按 Enter：不用停下來，他們做完手上那一步就會看到。",
-    "想定時做事，直接在聊天說「每天早上九點整理一次」，按「排好」就會準時送出。",
-    "授權寫清楚了：程式碼可以拿去用，圖不開放；你自己捏的角色可以自由使用和分享。"
+    "打開更快：房間大約 0.75 秒就好，之前要 1 秒。",
+    "輸入框打「/」會列出常用指令：開新對話、整理對話、開會、你常用的話，還有主控會的技能。",
+    "裝技能之前，可以請主控先看一遍，告訴你有沒有危險。裝不裝還是你決定。",
+    "有新版時，房間裡的禮物盒會發光，按一下就能更新。",
+    "第一次打開時，右上角就能換語言：繁體中文、English、日本語。",
+    "查新版時網路剛好不通，過幾分鐘會自己再查一次。",
+    "更新後第一次打開，會先告訴你這一版改了什麼。"
   ],
   "elsewhere": {
     "en": [
-      "The first full release, and a lighter one: the room needs almost half less of the processor and looks the same.",
-      "One AI is enough to begin, and the team board is arranged for those you connected. GPT and Gemini work with a free account; Claude needs a paid plan.",
-      "When they are done, the input faintly suggests what you may want to say next. Press Tab to put it in, or just type as usual.",
-      "When another project is done, its tab at the top twinkles. A click on the notification opens the very conversation that is done.",
-      "Call any two or more to a meeting. Nobody is in charge. They answer each other and settle on one answer. You can put in a word too.",
-      "Thought of something while they are at work? Just press Enter: nothing is stopped, and they see it as soon as the step in hand is done.",
-      "To have something done at a set time, just say it in the chat: \"every morning at nine, tidy the list\". Press \"Set it\" and it goes out on time.",
-      "The terms are clear now: the code is free to reuse, the pictures are not. Characters you make yourself are free to use and share."
+      "Opens faster: the room is ready in about 0.75 seconds. It used to take 1.",
+      "Type \"/\" in the input for a list of shortcuts: new chat, tidy up, meeting, your saved phrases and the skills the lead has.",
+      "Before you add a skill, the lead can read it for you and say whether it looks dangerous. Adding it is still up to you.",
+      "When there is a newer version, the gift box in the room glows. Click it to update.",
+      "On the very first page you can now switch the language at the top right: 繁體中文, English or 日本語.",
+      "If there is no connection when it looks for a newer version, it tries again by itself a few minutes later.",
+      "The first time you open it after an update, it tells you what is new."
     ],
     "ja": [
-      "最初の正式版です。動きも軽くなりました。お部屋が使うCPUは半分近くに減り、見た目はそのままです。",
-      "AIは1つあれば始められ、分担はつないだAIに合わせて組まれます。GPTとGeminiは無料アカウントでも使えます。Claudeには有料プランが必要です。",
-      "作業が終わると、入力欄に次に言いそうなことが薄く表示されます。Tabで入力でき、いつもどおり書いてもかまいません。",
-      "ほかのプロジェクトが終わると、上のタブがきらきら光ります。通知を押すと、終わった会話がそのまま開きます。",
-      "会議には好きな相手を2人から呼べます。決まったリーダーはいません。互いに答え合い、弱点を見つけて、1つの答えにまとめます。途中で口をはさむこともできます。",
-      "作業中に思いついたことは、そのままEnterで送れます。止めなくても、今の手順が終わりしだい読んでくれます。",
-      "決まった時間に頼みたいときは、チャットで「毎朝9時に整理して」と言って「予約する」を押すだけです。",
-      "使える範囲を明記しました。コードは自由に使えますが、画像は使えません。自分で作ったキャラクターは自由に使って共有できます。"
+      "起動が速くなりました。お部屋は約0.75秒で準備できます（これまでは約1秒）。",
+      "入力欄に「/」と打つと、よく使う指示が並びます。新しい会話、会話の整理、会議、保存した言葉、リーダーのスキルなどです。",
+      "スキルを入れる前に、危ないところがないかリーダーに読んでもらえます。入れるかどうかはあなたが決めます。",
+      "新しいバージョンがあると、お部屋のプレゼント箱が光ります。クリックすると更新できます。",
+      "最初の画面の右上で、言語を切り替えられます（繁體中文・English・日本語）。",
+      "新しいバージョンの確認中にネットがつながらなくても、数分後に自動でもう一度確認します。",
+      "更新後に初めて開くと、変わったところをお知らせします。"
     ]
   }
 }

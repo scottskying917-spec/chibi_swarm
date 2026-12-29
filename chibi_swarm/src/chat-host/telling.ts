@@ -84,6 +84,7 @@ export function telling(start: Pick<AdapterStart, 'say' | 'withdrawn' | 'gone' |
   let requests = 0;
   /** What was last said of the conversation itself: the same is not said twice. */
   let identity = '';
+  let known = '';
 
   /** Whether `item` is a request to allow something, and not a question. */
   const isRequest = (item: Request | Question): item is Request => 'options' in item;
@@ -169,6 +170,13 @@ export function telling(start: Pick<AdapterStart, 'say' | 'withdrawn' | 'gone' |
     next(text: string): void {
       const line = plainLine(text).trim();
       if (!over && turn === null && line !== '' && line.length <= NEXT_MOST) start.say({ type: 'next', text: line });
+    },
+    /** What its program can be told to do by name, whenever any of that is new. */
+    commands(vendor: SaidOf<'commands'>['vendor'], commands: SaidOf<'commands'>['commands']): void {
+      const now = JSON.stringify(commands);
+      if (over || now === known) return;
+      known = now;
+      start.say({ type: 'commands', vendor, commands });
     },
     /** Something of the turn that needs no keeping. */
     passing(said: SaidOf<'usage' | 'plan' | 'files-changed'>): void {

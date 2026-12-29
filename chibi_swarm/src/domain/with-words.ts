@@ -5,6 +5,8 @@
  * picture they had made elsewhere.
  */
 
+import { COMPACT, commandIn, goesAs } from './commands.ts';
+
 /** So many of the files that changed are named. */
 const NAMED_MOST = 40;
 /** So much of a message that was changed is told, to know it by. */
@@ -16,6 +18,10 @@ const named = (names: readonly string[]): string => [...names.slice(0, NAMED_MOS
 export type WithWords = {
   /** The person's words; none when only something went with them. */
   readonly text: string;
+  /** What the program of the one who leads can be told to do by name, as far as it has said. */
+  readonly able?: ReadonlySet<string>;
+  /** That takes no more words with being told to put in short what was said. */
+  readonly bare?: boolean;
   /** What the others said to it already, where the person called a meeting; null: nobody was asked before. */
   readonly said?: string | null;
   /** What the message said that this one takes the place of, for one who has it; null: it takes the place of none. */
@@ -50,7 +56,7 @@ export const wordsPutIn = (text: string): string =>
   ].join('\n\n');
 
 /** All of it with the person's words at the end, as it goes out. */
-export function withWords({ text, said = null, instead = null, unheard = [], before, files, filesBefore, picturesBefore, pictures, hasTeam, outdated, putBack, putForth, fromPage }: WithWords): string {
+export function withWords({ text, able = new Set(), bare = false, said = null, instead = null, unheard = [], before, files, filesBefore, picturesBefore, pictures, hasTeam, outdated, putBack, putForth, fromPage }: WithWords): string {
   const [there, nowhere] = [fromPage.filter((file) => file !== null), fromPage.includes(null)];
   const notes = [
     ...(instead === null ? [] : [note(`the person has changed their last message${instead === '' ? '' : `, ${JSON.stringify([...instead].slice(0, QUOTED_MOST).join(''))}${[...instead].length > QUOTED_MOST ? ' (it went on)' : ''}`}. What they say below takes the place of it: do not go by your answer to the earlier one. Files that were changed for it are still changed, unless another note says that they were put back. What was attached to it still counts.`)]),
@@ -66,5 +72,14 @@ export function withWords({ text, said = null, instead = null, unheard = [], bef
     ...(pictures === 0 || !hasTeam ? [] : [note(`the ${pictures === 1 ? 'picture' : 'pictures'} that came with this message ${pictures === 1 ? 'goes' : 'go'} along by ${pictures === 1 ? 'itself' : 'themselves'} to every teammate you call on in this turn, except to one that only looks things up on the net.`)]),
   ];
   const words = text === '' ? note('the person wrote nothing this time and only sent what came with the message.') : text;
-  return [...notes, ...(before === null ? [] : [before]), ...(said === null ? [] : [said]), words].join('\n\n');
+  const more = [...notes, ...(before === null ? [] : [before]), ...(said === null ? [] : [said])];
+  const as = said === null ? goesAs(text, { more: more.length > 0, offered: able, bare }) : 'words';
+  if (as === 'command') return [text.trimStart(), ...more].join('\n\n');
+  const name = `/${commandIn(text)?.name}`;
+  const about = {
+    held: [note(`the person's message begins with ${name}. If that is meant as a command of a program, it is none that can be used in this app: nothing was done, and you are not to act on it. Tell them so in one sentence, and that the app has its own buttons, and a list that opens when they type a slash. If it is only part of what they say, like a path, take it as that.`)],
+    late: [note(`the person wrote the command ${name}, which has to go by itself, and something else had to be told with it: nothing was done. Do not act on it. Tell them so in one sentence, and to send ${name === `/${COMPACT}` ? 'it' : name} alone once more.`)],
+    words: [],
+  }[as];
+  return [...more, ...about, words].join('\n\n');
 }

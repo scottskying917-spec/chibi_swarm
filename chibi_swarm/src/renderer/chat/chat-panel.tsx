@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import type { Vendor } from '../../contracts/activity.ts';
 import type { ChatRow, NewModel } from '../../contracts/app-api.ts';
 import type { Board, BoardSet } from '../../contracts/board.ts';
@@ -17,6 +18,8 @@ import { pageOffer } from '../../domain/page-picture.ts';
 import { aloneHeldWords } from '../../domain/queue-words.ts';
 import { aloneWords, firstBack, outWords, resetWords } from '../../domain/quota-words.ts';
 import { quoteOf } from '../../domain/quote.ts';
+import { COMPACT } from '../../domain/commands.ts';
+import { slashQuery, slashRows, type AppAct, type SlashRow } from '../../domain/slash.ts';
 import { ask } from '../app-link.ts';
 import { QUOTA_PICTURES } from '../frame/quota-art.ts';
 import { PosePicture } from '../looks/dressed.tsx';
@@ -39,6 +42,7 @@ import { QueueList } from './queue-list.tsx';
 import { arranger } from '../rooms/use-arranging.ts';
 import { isCovered } from './quote.tsx';
 import { createSteps, isOneLine } from './said-before.ts';
+import { useAble, useSlash } from './slash-menu.tsx';
 import { TalkInput } from './talk-input.tsx';
 import { takeFiles } from './take-files.ts';
 import './talk.css';
@@ -46,7 +50,7 @@ import { Talk } from './talk.tsx';
 import type { Shown } from '../board/proposal-panel.tsx';
 import type { TerminalView } from './terminals.ts';
 import type { TurnActs } from './turn.tsx';
-import { typeInto } from './type-into.ts';
+import { typeInstead, typeInto } from './type-into.ts';
 import { VoiceButton } from './voice-button.tsx';
 import { sentences, tr } from '../../words/tr.ts';
 
@@ -87,6 +91,8 @@ export type ChatProps = {
   /** The person has been told who listens when they speak instead of writing. */
   readonly voiceKnown: boolean;
   onVoiceKnown(): void;
+  /** Opens the card that calls a meeting. */
+  onMeeting(): void;
   /** Turns the office over to the board. */
   onBoard(): void;
   /** The board in use is to be this one. False when it was not saved. */
@@ -337,7 +343,7 @@ export function ChatPanel({ chat, state, room, covered, listOpen, list, onList, 
     if (event.key !== 'Escape' || event.isComposing || event.keyCode === 229 || event.repeat || field.current === null || project === null) return;
     const at = document.activeElement;
     // A note at the input goes with it, and with nothing to write in at hand it is for the room that is arranged.
-    if (document.querySelector('.voice-note') !== null || (at !== field.current && arranger.seen() !== null)) return;
+    if (document.querySelector('.voice-note, .slash-menu') !== null || (at !== field.current && arranger.seen() !== null)) return;
     if (isCovered(field.current) || !(at === null || at === document.body || at === field.current || (at instanceof HTMLButtonElement && field.current.closest('.chat-live')?.contains(at) === true))) return;
     const where = { chat: open, project: project.key };
     if (!room.unsay(where)) return;
@@ -351,6 +357,12 @@ export function ChatPanel({ chat, state, room, covered, listOpen, list, onList, 
     window.addEventListener('keydown', press, true);
     return () => window.removeEventListener('keydown', press, true);
   }, []);
+  const draft = project === null ? '' : (state.drafts.get(placeKey({ chat: open, project: project.key })) ?? '');
+  // One that has not said it here yet has said it elsewhere in this project, or is asked for the skills on this computer.
+  const toldHere = open === null ? undefined : state.able.get(open);
+  const told = toldHere?.vendor === vendor ? toldHere : chat.chats.map((row) => state.able.get(row.chat)).find((one) => one?.vendor === vendor);
+  const slashes = useSlash(draft);
+  const able = useAble(project?.key ?? null, vendor, told?.commands ?? null, slashQuery(draft) !== null);
   const [dropping, drops] = useDrop(project === null || closed !== null || covered ? null : (files) => void take(files));
 
   if (project === null) {
@@ -409,6 +421,29 @@ export function ChatPanel({ chat, state, room, covered, listOpen, list, onList, 
   const without = ready.ready ? missed(board, vendors, allowances, vendor) : [];
   /** There is one vendor and no more: nobody else is spoken of. */
   const alone = aloneOf(vendors) !== null;
+  /** It has something to put in short, and can: the one who leads has to be the one who has it. */
+  const canCompact = doing === 'nothing' && !refill && inTerminal === null && !changes && latest !== undefined && latest.number !== null && (vendor === 'claude' || vendor === 'gpt' || able.some(({ name }) => name === COMPACT));
+  const canDo: readonly AppAct[] = [...(meets ? [] : (['meeting'] as const)), 'new', 'plan', ...(canCompact ? (['compact'] as const) : []), 'board'];
+  const onSlash = (row: SlashRow): void => {
+    if (row.group === 'phrases') slashes.shut();
+    if (row.group !== 'app') return typeInstead(field.current, row.group === 'own' ? `${row.code} ` : row.name);
+    room.write(place, '');
+    switch (row.act) {
+      case 'meeting':
+        return chat.onMeeting();
+      case 'new':
+        if (open !== null) chat.onOpen(null);
+        return field.current?.focus();
+      case 'plan':
+        return room.setMode(place, 'plan');
+      case 'compact':
+        steps.over(key);
+        // By itself: what is attached stays for what they say next.
+        return void (open !== null && room.choose({ ...place, chat: open }, `/${COMPACT}`));
+      case 'board':
+        return chat.onBoard();
+    }
+  };
   const starters = (
     <Empty vendor={vendor} words={alone ? tr`想請 ${NAMES[vendor]} 做什麼？` : tr`想請 ${NAMES[vendor]} 和大家做什麼？`}>
       <div className="starters">
@@ -586,7 +621,8 @@ export function ChatPanel({ chat, state, room, covered, listOpen, list, onList, 
         meets={meets}
         refill={refill}
         next={next}
-        {...(alone && { invites: tr`想請 ${NAMES[vendor]} 做什麼？` })}
+        slash={closed === null ? slashes.list(vendor, slashRows(canDo, chat.phrases, able), onSlash) : null}
+        {...(alone && { invites: tr`想請 ${NAMES[vendor]} 做什麼？打「/」有常用指令` })}
         {...(meets ? { invites: tr`開會中，想接著問的可以先排著` } : refill ? { invites: tr`額度用完了，先寫好，補滿後自己送出去` } : beganWithMeeting(turns) && { invites: tr`接著問，由主控回答` })}
         onLater={() => {
           field.current?.focus();
@@ -595,7 +631,7 @@ export function ChatPanel({ chat, state, room, covered, listOpen, list, onList, 
         }}
         held={queued?.items.some(({ when }) => when.is === 'next') === true ? queued.held : null}
         behind={queued?.behind === true}
-        onStep={(by, at) => steps.press(by, key, at, { words: () => room.saidBefore(place), write: (text) => room.write(place, text), isOneLine: () => isOneLine(at), after: (work) => void setTimeout(work) })}
+        onStep={(by, at) => steps.press(by, key, at, { words: () => room.saidBefore(place), write: (text) => flushSync(() => (slashes.shut(), room.write(place, text))), isOneLine: () => isOneLine(at), after: (work) => void setTimeout(work) })}
         onSend={() => {
           steps.over(key);
           void room.send(place, chat.onceMade());

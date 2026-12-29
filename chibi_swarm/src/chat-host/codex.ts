@@ -3,7 +3,8 @@ import type { ChatEventOf } from '../contracts/chat.ts';
 import { plainBlock, plainId, plainLine, taskLine } from '../contracts/plain-text.ts';
 import { asText, Unusable } from './adapter.ts';
 import type { Mode } from '../contracts/chat.ts';
-import type { Adapter, AdapterStart, StartAdapter, ToolServer, Trouble } from './adapter.ts';
+import { COMPACT, commandIn, commandsOf, isCompact } from '../domain/commands.ts';
+import type { Adapter, AdapterStart, Picture, StartAdapter, ToolServer, Trouble } from './adapter.ts';
 import { list, num, obj, str } from './json.ts';
 import type { Json } from './json.ts';
 import { planOf } from './plan.ts';
@@ -548,8 +549,33 @@ export const startCodex: StartAdapter = async (start: AdapterStart): Promise<Ada
     const models = list(outcome.result.data).map(obj).filter((one) => one.hidden !== true).flatMap((one) => modelOf(str(one.model) ?? str(one.id), str(one.displayName)));
     tell.session(thread, model, models.slice(0, 100));
   });
+  /** Its skills by their names, and where each lies. The model knows of all of them anyway, those a project brings along too: to be named here gives none of them more than it has. */
+  let skills: ReadonlyMap<string, string> = new Map();
+  if (!start.once) {
+    running.ask('skills/list', { cwds: [folder] }, (outcome) => {
+      const all = 'result' in outcome ? list(outcome.result.data).flatMap((one) => list(obj(one).skills)).map(obj) : [];
+      const own = all.filter((one) => one.enabled === true && str(one.path) !== null);
+      const found = new Map<string, string>();
+      // Of two with one name the first, as they are named to the person.
+      for (const one of own) if (!found.has(str(one.name) ?? '')) found.set(str(one.name) ?? '', str(one.path)!);
+      skills = found;
+      tell.commands('gpt', commandsOf([{ name: COMPACT, does: null, builtIn: true }, ...own.map((one) => ({ name: str(one.name), does: str(obj(one.interface).shortDescription) ?? str(one.shortDescription) ?? str(one.description) }))]));
+    });
+  }
+  /** What the person says, as it takes it: one of its skills goes by where it lies, and is named in the words. */
+  function inputOf(text: string, pictures: readonly Picture[], isCommand: boolean): Json[] {
+    const command = isCommand ? commandIn(text) : null;
+    const path = command === null ? undefined : skills.get(command.name);
+    const said = path === undefined ? text : `$${text.slice(1)}`;
+    return [...pictures.map((one) => ({ type: 'localImage', path: one.path })), ...(path === undefined ? [] : [{ type: 'skill', name: command!.name, path }]), { type: 'text', text: said, text_elements: [] }];
+  }
+  /** What the turn was asked for with was not taken: it is over. */
+  function notBegun(refusal: Parameters<typeof troubleOfRefusal>[0]): void {
+    for (const { drop } of early.splice(0)) drop();
+    tell.endTurn('failed', troubleOfRefusal(refusal));
+  }
   return {
-    send: (text, pictures = []) => {
+    send: (text, pictures = [], isCommand = false) => {
       if (!tell.begin()) return;
       turn = null;
       stopWanted = false;
@@ -558,15 +584,16 @@ export const startCodex: StartAdapter = async (start: AdapterStart): Promise<Ada
       used = { inputTokens: 0, outputTokens: 0, any: false };
       changed.clear();
       items.clear();
+      // It says which turn that is once it has begun with it.
+      if (isCommand && isCompact(text)) return running.ask('thread/compact/start', { threadId: thread }, (outcome) => ('result' in outcome ? undefined : notBegun(outcome.refusal)));
       const wanted = start.access === 'write' ? asCodex(mode) : settled;
       const [was, more] = [settled, wanted === settled ? {} : modeSettings(wanted, guard)];
       settled = wanted;
-      running.ask('turn/start', { threadId: thread, input: [...pictures.map(({ path }) => ({ type: 'localImage', path })), { type: 'text', text, text_elements: [] }], ...more }, (outcome) => {
+      running.ask('turn/start', { threadId: thread, input: inputOf(text, pictures, isCommand), ...more }, (outcome) => {
         if ('result' in outcome) return turnIs(str(obj(outcome.result.turn).id));
         // Not begun, it has not taken up the mode either.
         settled = was;
-        for (const { drop } of early.splice(0)) drop();
-        tell.endTurn('failed', troubleOfRefusal(outcome.refusal));
+        notBegun(outcome.refusal);
       });
     },
     putIn: (text, heard) =>

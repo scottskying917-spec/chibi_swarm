@@ -1,11 +1,12 @@
 import * as z from 'zod';
 import { VENDORS, type Vendor } from '../contracts/activity.ts';
+import { VERSION } from '../contracts/update.ts';
 import { tr } from '../words/tr.ts';
 
 /**
  * What the frame remembers between starts: which project was shown (its key), which of the two looks it wears, whether the chat is dark, how large its words are, whether they know who listens when they speak instead of writing, where the divider is,
  * whether the try-out is open while there is no project yet, whether the allowances over the room have shown once by
- * themselves that they open, of which version of each vendor's own program the person was told that it is there, which conversations the person pinned, whether the person has been through the page that gets the four ready, and
+ * themselves that they open, of which version of each vendor's own program the person was told that it is there, which conversations the person pinned, whether the person has been through the page that gets the four ready, of which version of the app they saw what is new, and
  * where they were when they closed the app: the conversation open in each project (null: a new one), which of the four
  * was picked, and how near the room was (`zoom`). Read back field by field, so one wrong field costs only itself.
  *
@@ -21,14 +22,14 @@ export const TALK_SIZES = ['small', 'middle', 'large'] as const;
 export type TalkSize = (typeof TALK_SIZES)[number];
 export const TALK_SIZE_NAMES: Readonly<Record<TalkSize, string>> = { small: tr`小`, middle: tr`中`, large: tr`大` };
 /** `split`: the room side's share once the person has moved the divider; null until then, so the start follows the window's width. */
-export type Prefs = { readonly project: string | null; readonly theme: Theme; readonly chatDark: boolean; readonly talkSize: TalkSize; readonly voiceKnown: boolean; readonly split: number | null; readonly chatFolded: boolean; readonly tryoutOpen: boolean; readonly quotaTaught: boolean; readonly welcomed: boolean; readonly newerPut: Readonly<Partial<Record<Vendor, string>>>; readonly pinned: readonly string[]; readonly open: OpenIn; readonly who: Vendor; readonly zoom: number };
+export type Prefs = { readonly project: string | null; readonly theme: Theme; readonly chatDark: boolean; readonly talkSize: TalkSize; readonly voiceKnown: boolean; readonly split: number | null; readonly chatFolded: boolean; readonly tryoutOpen: boolean; readonly quotaTaught: boolean; readonly welcomed: boolean; readonly newsSeen: string | null; readonly newerPut: Readonly<Partial<Record<Vendor, string>>>; readonly pinned: readonly string[]; readonly open: OpenIn; readonly who: Vendor; readonly zoom: number };
 export type OpenIn = Readonly<Record<string, string | null>>;
 /** So many conversations can be pinned: the one pinned longest ago makes way. */
 const PINNED_MOST = 200;
 /** The pinned ones after this one was pinned, or was not to be any more. */
 export const pinnedAfter = (pinned: readonly string[], chat: string, on: boolean): readonly string[] => [...pinned.filter((one) => one !== chat), ...(on ? [chat] : [])].slice(-PINNED_MOST);
 /** What the frame has at the first start. */
-export const DEFAULT_PREFS: Prefs = { project: null, theme: 'v1', chatDark: false, talkSize: 'middle', voiceKnown: false, split: null, chatFolded: false, tryoutOpen: true, quotaTaught: false, welcomed: false, newerPut: {}, pinned: [], open: {}, who: 'claude', zoom: 1 };
+export const DEFAULT_PREFS: Prefs = { project: null, theme: 'v1', chatDark: false, talkSize: 'middle', voiceKnown: false, split: null, chatFolded: false, tryoutOpen: true, quotaTaught: false, welcomed: false, newsSeen: null, newerPut: {}, pinned: [], open: {}, who: 'claude', zoom: 1 };
 
 /** Each field, or its default when it is missing or wrong. Fields it does not name are dropped. */
 const PREFS = z.object({
@@ -41,6 +42,7 @@ const PREFS = z.object({
   tryoutOpen: z.boolean().catch(DEFAULT_PREFS.tryoutOpen),
   quotaTaught: z.boolean().catch(DEFAULT_PREFS.quotaTaught),
   welcomed: z.boolean().catch(DEFAULT_PREFS.welcomed),
+  newsSeen: z.string().regex(VERSION).nullable().catch(DEFAULT_PREFS.newsSeen),
   newerPut: z.partialRecord(z.enum(VENDORS), z.string().max(40)).readonly().catch(DEFAULT_PREFS.newerPut),
   pinned: z.array(z.string().max(80)).max(PINNED_MOST).readonly().catch(DEFAULT_PREFS.pinned),
   open: z.record(z.string().max(80), z.string().max(80).nullable()).readonly().catch(DEFAULT_PREFS.open),

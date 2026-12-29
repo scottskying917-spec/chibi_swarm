@@ -25,6 +25,8 @@ export type OfficeFrameProps = {
   /** Whether what moves for the look of it moves: the scenery, the light over a change of project, the office turning over. */
   effects: boolean;
   /** The change to another project that is under way. */
+  /** What lies over all of it, if anything. */
+  over?: React.ReactNode;
   changing: Changing | null;
   /** The office is turned over: its back is what shows. */
   turned: boolean;
@@ -274,6 +276,7 @@ export function OfficeFrame(props: OfficeFrameProps): React.JSX.Element {
         </section>
       </main>
       </TurnOver>
+      {props.over}
       {props.changing !== null && <Sweep key={props.changing.time} style={props.changing.to} />}
     </div>
   );

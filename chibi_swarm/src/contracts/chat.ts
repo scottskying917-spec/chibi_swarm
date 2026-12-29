@@ -29,6 +29,11 @@ const ModelId = z.string().regex(/^[\w.:-]{1,64}$/);
 const Block = (max: number) => z.string().max(max).refine((text) => plainBlock(text) === text, 'text for a card has no control or reordering characters');
 const Line = (max: number) => z.string().max(max).refine((text) => plainLine(text) === text, 'a line for a card has no control or reordering characters, tabs or line ends');
 
+/** `hint`: what is to be written after the name. */
+export const Command = z.strictObject({ name: z.string().regex(/^[\p{L}\p{N}_][\p{L}\p{N}_:.-]{0,79}$/u), does: Line(120), hint: Line(60).nullable() });
+export type Command = z.infer<typeof Command>;
+export const COMMANDS_MOST = 300;
+
 /**
  * Why a vendor's program cannot be used just now. Each has its own plain words and its own button on screen.
  * `session-missing`: the vendor no longer has the conversation that was to be taken up again. `own-settings`: the project
@@ -346,11 +351,13 @@ const Events = z.discriminatedUnion('type', [
   event('mode', { mode: z.enum(MODES), why: z.enum(['refused', 'planned', 'planning', 'new-lead', 'moved']) }),
   /** What the person may say next, as the vendor's program guesses it once a turn is over: for the empty field alone. */
   event('next', { text: Line(200).min(1) }),
+  /** What the program of the one who leads can be told to do with a slash and a name, as it says itself: its skills, and what it does by itself. All of them each time. */
+  event('commands', { vendor: z.enum(VENDORS), commands: z.array(Command).max(COMMANDS_MOST) }),
   /** How much of each allowance is used, and when it was learned: one that is old is shown as not known. */
   event('quota', { windows: z.array(z.strictObject({ id: z.string().regex(/^[\w.:-]{1,64}$/), usedPct: z.number().min(0).max(100), resetsAt: Time.nullable() })).max(8), fetchedAt: Time }),
 ]);
 
-const OUTSIDE_A_TURN: ReadonlySet<string> = new Set(['connection', 'session', 'quota', 'mode', 'next']);
+const OUTSIDE_A_TURN: ReadonlySet<string> = new Set(['connection', 'session', 'quota', 'mode', 'next', 'commands']);
 
 export const ChatEvent = Events.superRefine((e, ctx) => {
   const wrong = (message: string) => ctx.addIssue({ code: 'custom', message });
@@ -443,7 +450,7 @@ const KEPT = { v: z.literal(1), at: Time, chat: ChatId };
 const Project = z.strictObject({ key: Id, label: z.string().min(1).max(120) });
 
 /** For the screen of the moment, and in no record: a model's thinking, figures that are asked for afresh, and how much is left to the models. */
-export const NEVER_KEPT: ReadonlySet<ChatEvent['type']> = new Set(['thinking', 'remembering', 'usage', 'quota', 'mode', 'next']);
+export const NEVER_KEPT: ReadonlySet<ChatEvent['type']> = new Set(['thinking', 'remembering', 'usage', 'quota', 'mode', 'next', 'commands']);
 
 /**
  * An event as a conversation's record holds it (`kept` in `domain/chat-log.ts` makes one). The record refuses anything

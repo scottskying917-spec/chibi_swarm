@@ -9,10 +9,11 @@ type Field = Pick<HTMLTextAreaElement, 'value' | 'selectionStart' | 'selectionEn
 export type StepParts = {
   /** What was said before, the oldest first. */
   words(): readonly string[];
+  /** Is on the page by the time it comes back. */
   write(text: string): void;
   /** Whether what is written takes up one line only. */
   isOneLine(): boolean;
-  /** Runs `work` once the key has done to the cursor what it does by itself; or once what was written is on the page. */
+  /** Runs `work` once the key has done to the cursor what it does by itself. */
   after(work: () => void): void;
 };
 export type Steps = {
@@ -33,7 +34,8 @@ export function createSteps(): Steps {
     on.at += by;
     const text = on.all[on.at]!;
     parts.write(text);
-    parts.after(() => field.value === text && field.setSelectionRange(text.length, text.length));
+    // At once: any later, it would take the cursor from where the person has moved it meanwhile.
+    if (field.value === text) field.setSelectionRange(text.length, text.length);
   }
 
   return {

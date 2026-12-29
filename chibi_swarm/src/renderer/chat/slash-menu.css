@@ -1,0 +1,67 @@
+/* The list over the input that a slash opens (slash-menu.tsx). Every colour is the theme's. */
+.slash-menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  left: 0;
+  z-index: 3;
+  max-width: 560px;
+  max-height: min(380px, 52vh);
+  padding: 6px;
+  overflow-y: auto;
+  border: var(--outline-w) solid var(--outline);
+  border-radius: var(--radius-btn);
+  box-shadow: var(--shadow-card);
+  background: var(--bg-card);
+}
+
+.slash-head {
+  margin: 8px 10px 3px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.slash-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px 8px;
+  align-items: baseline;
+  padding: 6px 10px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.slash-row[aria-selected='true'] {
+  background: var(--bg-card-alt);
+  box-shadow: inset 0 0 0 2px var(--focus);
+}
+
+.slash-row > b {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.slash-row > code {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.slash-row > small {
+  flex: 1 0 100%;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.slash-foot {
+  position: sticky;
+  bottom: -6px;
+  margin: 4px -6px -6px;
+  padding: 5px 16px 7px;
+  background: var(--bg-card);
+  color: var(--text-muted);
+  font-size: 12px;
+}

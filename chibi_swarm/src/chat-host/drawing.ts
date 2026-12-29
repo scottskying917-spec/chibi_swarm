@@ -7,12 +7,13 @@ import { isFilm } from '../contracts/chat.ts';
 import type { Drawn, GivenPicture, NoneDrawn, NotDrawn, OnPage, PageDrawing, Painter, ToDraw } from '../contracts/drawing.ts';
 import { DRESSED_MOST, type Dressed, type ToDress } from '../contracts/dressing.ts';
 import type { HostFacts } from '../contracts/host.ts';
-import { toldArranger, toldChanger, toldDresser, toldPainter, toldPoser } from '../domain/draw-words.ts';
+import { toldArranger, toldChanger, toldDresser, toldPainter, toldPoser, toldReader } from '../domain/draw-words.ts';
 import { picturesOf, readMarkdown } from '../domain/markdown.ts';
 import { picturesSpent } from '../domain/pictures-spent.ts';
 import { isInside } from '../storage/real-place.ts';
 import { pathKey } from '../storage/safe-file.ts';
 import { cameAt, pictureAt, pictureWhere, picturesSince } from '../storage/shown-picture.ts';
+import { isGrokManaged } from './acp.ts';
 import { Unusable, type Adapter, type Picture, type Said, type StartAdapter } from './adapter.ts';
 import type { Later } from './bridge.ts';
 import { shutFor, type OwnGate } from './own.ts';
@@ -237,8 +238,15 @@ export function createDrawing(parts: DrawingParts): Drawing {
   }
 
   async function dress({ kind, vendor, words, picture }: ToDress, folder: string, ended: Promise<NotDrawn>): Promise<Dressed> {
+    // What a stranger wrote is read by one that has nothing of the person's about it, or by none.
+    if (kind === 'skill' && vendor === 'grok' && (await isGrokManaged(parts.facts().env.grok))) return { why: 'declined' };
     const pictures = picture === null ? [] : [await given(folder, 'picture', picture)];
-    return alone({ pick: dresserOf(parts.facts(), vendor), access: 'see', told: (kind === 'room' ? toldArranger : toldDresser)(picture !== null), words, pictures }, folder, ended, ({ how, said }): Dressed => {
+    return alone({ pick: dresserOf(parts.facts(), vendor), access: 'see', told: { look: toldDresser, room: toldArranger, skill: toldReader }[kind](picture !== null), words, pictures }, folder, ended, ({ how, said }): Dressed => {
+      if (kind === 'skill') {
+        // Half a look at what may do harm is none, and what was said on the way to the end is not what came of it.
+        const last = said.findLast((one) => one.trim() !== '');
+        return how !== 'done' ? { why: how === 'cut-short' ? 'no-answer' : how } : last === undefined ? { why: 'no-answer' } : { text: last };
+      }
       if (how !== 'done' && how !== 'cut-short') return { why: how };
       // Also of one that was cut short: whether there is a character or a room in it is seen where it is read, and the last one counts.
       // It may have said more after it, and that may look like one: all that could be are handed on, the last ones first to have room.

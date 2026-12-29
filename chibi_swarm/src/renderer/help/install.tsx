@@ -3,7 +3,7 @@ import type { Vendor } from '../../contracts/activity.ts';
 import type { Paper } from '../../contracts/app-api.ts';
 import type { OwnState } from '../../contracts/own-settings.ts';
 import { plainLine } from '../../contracts/plain-text.ts';
-import { SKILL_DOES_MOST, SKILL_FOR, SKILL_READERS, type SkillFor, type SkillLook, type SkillPut, type SkillSeen, type SkillWrong } from '../../contracts/skill.ts';
+import { SKILL_DOES_MOST, SKILL_FOR, SKILL_READERS, type SkillCheck, type SkillFor, type SkillLook, type SkillPut, type SkillSeen, type SkillWrong } from '../../contracts/skill.ts';
 import { NAMES } from '../../domain/name-tags.ts';
 import { hand } from '../app-link.ts';
 import { useDrop } from '../chat/attached.tsx';
@@ -11,6 +11,7 @@ import { useLink } from '../chat/link-card.tsx';
 import { ModelWords } from '../chat/words.tsx';
 import { HeadPicture } from '../frame/room-toolbar.tsx';
 import type { Ask } from './papers.tsx';
+import { CheckFirst } from './skill-check.tsx';
 import { tr } from '../../words/tr.ts';
 
 /**
@@ -138,6 +139,7 @@ function Seen({ seen, project, papers, ask, openLink, isPutting, onPutting, onOt
   const [everywhere, setEverywhere] = useState(project === null);
   const [whom, setWhom] = useState<SkillFor>('all');
   const [does, setDoes] = useState('');
+  const [check, setCheck] = useState<SkillCheck | null>(null);
   const [state, setState] = useState<'ready' | 'there' | { readonly says: string }>('ready');
   const [title, go] = [useRef<HTMLHeadingElement>(null), useRef<HTMLButtonElement>(null)];
   // The button that was pressed for it is gone with its page.
@@ -145,6 +147,7 @@ function Seen({ seen, project, papers, ask, openLink, isPutting, onPutting, onOt
   const said = plainLine(does).trim();
   const isMissing = seen.does === null && said === '';
   const risky = seen.programs.length + seen.acts.length > 0;
+  const isDanger = check !== null && 'verdict' in check && check.verdict === 'danger';
   const readers = SKILL_READERS[whom];
   const alike = papers.filter((paper) => paper.kind === 'skill' && paper.name === seen.name);
   const twin = alike.some((paper) => paper.everywhere !== everywhere);
@@ -202,6 +205,7 @@ function Seen({ seen, project, papers, ask, openLink, isPutting, onPutting, onOt
             <small>{tr`它自己沒有寫。AI 靠這句話決定什麼時候拿出來看。`}</small>
           </label>
         )}
+        <CheckFirst key={seen.id} id={seen.id} ask={ask} onFound={setCheck} />
         <details>
           <summary>{tr`看完整內容`}</summary>
           <div className="paper-text" tabIndex={0} aria-label={seen.name}>
@@ -272,8 +276,8 @@ function Seen({ seen, project, papers, ask, openLink, isPutting, onPutting, onOt
           <>
             {typeof state === 'object' && <p role="alert">{state.says}</p>}
             <div className="install-row">
-              <button ref={go} type="submit" className="btn btn-confirm" disabled={isMissing || isBusy}>
-                {isBusy ? tr`正在裝…` : risky ? tr`我看過了，裝起來` : tr`裝起來`}
+              <button ref={go} type="submit" className={`btn ${isDanger ? 'btn-plain' : 'btn-confirm'}`} disabled={isMissing || isBusy}>
+                {isBusy ? tr`正在裝…` : risky || isDanger ? tr`我看過了，裝起來` : tr`裝起來`}
               </button>
               <button type="button" className="btn btn-plain" disabled={isBusy} onClick={onOther}>
                 {tr`選別的`}

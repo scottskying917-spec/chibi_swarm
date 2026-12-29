@@ -65,7 +65,7 @@ The first time, the app takes you to **Connect AI**. Press **Install** or **Sign
 - **Use a picture** (experimental): an AI redraws it in the style of the four. It comes out differently every time, so you may have to draw it again.
 - Send your character to a friend as one file.
 
-**And also**: skills you can teach them, notifications only when you are needed or everything is done, background music, voice typing, and a mode that saves memory.
+**And also**: a list of shortcuts when you type "/", skills you can teach them (the lead can read one first and say whether it looks dangerous), notifications only when you are needed or everything is done, background music, voice typing, and a mode that saves memory.
 
 ## Privacy
 

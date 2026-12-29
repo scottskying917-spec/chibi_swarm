@@ -15,6 +15,7 @@ import { ACCOUNTS, endsSoon, isWaiting, MARK_WORDS, MARKS, needOf, NEEDS, readyW
 import { useClock } from './use-clock.ts';
 import { useGone } from './use-gone.ts';
 import { Waving } from './waving.tsx';
+import { Languages, type LanguagesProps } from '../frame/settings-menu.tsx';
 import './setup.css';
 import { tr } from '../../words/tr.ts';
 
@@ -39,6 +40,8 @@ export type SetupPageProps = {
   readonly screens: SetupScreens;
   readonly sides: ReadonlyMap<string, SetupSide>;
   readonly acts: SetupActs;
+  /** In which language all is said: at the first start it is Windows' own, and may be another than the person reads. */
+  readonly languages: LanguagesProps;
   /** The four are being looked at just now. */
   readonly looking: boolean;
   readonly theme: Theme;
@@ -146,7 +149,7 @@ function useDetails(setups: readonly SetupRow[], calls: readonly SetupRow[]): re
   return [shown, setOpen];
 }
 
-export function SetupPage({ first, from = null, vendors, setups, hooks, onHook, screens, sides, acts, looking, theme, moves, openLink, onLook, onBoard, onLearn, onClose }: SetupPageProps): React.JSX.Element {
+export function SetupPage({ first, from = null, vendors, setups, hooks, onHook, screens, sides, acts, languages, looking, theme, moves, openLink, onLook, onBoard, onLearn, onClose }: SetupPageProps): React.JSX.Element {
   const more = missingWords(vendors);
   const now = useClock(setups.some((row) => row.stands === 'going'));
   const step = (vendor: Vendor) => stepOf(vendor, vendors, setups, sides);
@@ -194,6 +197,11 @@ export function SetupPage({ first, from = null, vendors, setups, hooks, onHook, 
         )}
         <h1>{tr`串接 AI`}</h1>
         <span className="board-hint" />
+        {first && (
+          <div className="setup-language">
+            <Languages {...languages} />
+          </div>
+        )}
         {look}
         {!first && board}
       </header>

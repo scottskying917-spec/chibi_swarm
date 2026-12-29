@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 import { PAPER_MOST } from '../contracts/app-api.ts';
 import type { SkillFor, SkillLook, SkillPut } from '../contracts/skill.ts';
 import { headOf } from '../domain/paper-head.ts';
+import type { SkillToCheck } from '../domain/skill-check.ts';
 import { isInside, kindAt } from '../storage/real-place.ts';
 import { inTurn, patiently } from '../storage/safe-file.ts';
 import { actsOf, folderName, readSkill, SKILL_SHELVES, SKILL_TEXT, withHead, type SkillRead } from '../storage/skill-files.ts';
@@ -28,6 +29,8 @@ export type SkillPutAsk = {
 export type Skills = {
   look(path: string): Promise<SkillLook>;
   put(ask: SkillPutAsk): Promise<SkillPut>;
+  /** All that would be put there, to be read through first; null: it is not known any more. */
+  toCheck(id: string): SkillToCheck | null;
   /** Takes these folders away, each to the bin; they are asked for when nothing else is under way. False: there are none, or one of them is still there. */
   take(folders: () => Promise<readonly string[]>): Promise<boolean>;
 };
@@ -130,6 +133,11 @@ export function createSkills({ newId, trash }: SkillsDeps): Skills {
           beside: read.beside,
         },
       };
+    },
+    toCheck(id) {
+      if (looked === null || looked.id !== id) return null;
+      const { text, files, programs } = looked.read;
+      return { text, files: files.map(({ at, bytes }) => ({ at, bytes, runs: programs.includes(at) })) };
     },
     put: (ask) => inTurn('skills', () => put(ask).catch((): SkillPut => 'failed')),
     take: (folders) =>

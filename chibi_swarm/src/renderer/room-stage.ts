@@ -38,6 +38,7 @@ import { begunAgain } from '../domain/leisure.ts';
 import { drawsAt } from './decor-clock.ts';
 import { leisureLink } from './leisure-link.ts';
 import { createLeisureSigns } from './leisure-signs.ts';
+import { drawShine, parcel } from './rooms/parcel.ts';
 import { createChanges, createPictureStore, type Asked, type Wants } from './picture-store.ts';
 import { between, poseAt, type PartNow } from '../minis/engine/mini.js';
 import { miniArts, miniFigure, type MiniFigure } from './mini-figures.ts';
@@ -259,6 +260,8 @@ export type RoomReport = {
   kept: number;
   /** Whether the room is still gliding to that zoom: `fit` is then somewhere on the way. */
   gliding: boolean;
+  /** The middle of the parcel that shines, in points of the room. None: there is none. */
+  parcel?: readonly [number, number];
   error?: string;
 };
 
@@ -721,6 +724,9 @@ async function startRoom(): Promise<Stage> {
   markOver.alpha = MARK_THROUGH;
   let gridAs = '';
   [grid.label, markUnder.label, markOver.label] = ['grid', 'mark under', 'mark over'];
+  /** The light behind the parcel that shines, and its sparks. */
+  const [shine, sparks] = [new Graphics(), new Graphics()];
+  [shine.label, sparks.label] = ['parcel light', 'parcel sparks'];
   const report: RoomReport = { kept: 1, phase: 'loading', style: placed.style, drawn: [], figures: {}, strides: {}, minis: {}, places: {}, frames: 0, faults: 0, draws: 0, pictures: store.counts(), fit: { scale: 1, x: 0, y: 0 }, zoom: 1, gliding: false };
   // Counted where the stage is really drawn, whoever asked for it; a test is told of every time.
   app.renderer.runners.postrender.add({
@@ -1196,6 +1202,35 @@ async function startRoom(): Promise<Stage> {
     arrangeStage.saw({ at: { x: x + ((left + right) / 2) * scale, top: y + top * scale, bottom: y + bottom * scale }, held });
   }
 
+  /** The parcel that shines, if one is to: the first there is in the room. */
+  function parcelNow(): Extract<Layer, { is: 'picture' }> | null {
+    if (!parcel.isShining() || arranging !== null || shown === null) return null;
+    const piece = shown.room.pieces.find(({ kind }) => kind === 'parcel');
+    const layer = piece === undefined ? undefined : layers.find(({ key }) => key === `piece:${piece.id}`);
+    return layer?.is === 'picture' ? layer : null;
+  }
+  function shineOn(now: number): void {
+    const layer = parcelNow();
+    const node = layer === null ? undefined : nodes.get(layer.key);
+    if (layer === null || node === undefined) {
+      delete report.parcel;
+      for (const one of [shine, sparks]) if (one.parent !== null) world.removeChild(one);
+      return;
+    }
+    if (shine.parent === null) world.addChild(shine, sparks);
+    [shine.zIndex, sparks.zIndex] = [node.zIndex - 0.25, node.zIndex + 0.25];
+    drawShine(shine, sparks, layer.box, now, calm());
+    report.parcel = [layer.box.x + layer.box.w / 2, layer.box.y + layer.box.h / 2];
+  }
+  /** Whether a point of the room is on the parcel that shines, and nothing stands before it there. */
+  function onParcel(x: number, y: number): boolean {
+    const layer = parcelNow();
+    return layer !== null && `piece:${pieceUnder(x, y)}` === layer.key;
+  }
+  parcel.watch(() => {
+    shineOn(clock());
+    if (!app.ticker.started) app.render();
+  });
   /** What a piece takes up, going round it once, and how far that and its picture reach, in points of the room. */
   function reachOf(room: RoomTemplate, piece: Piece): { corners: readonly number[]; left: number; right: number; top: number; bottom: number } {
     const layer = layers.find(({ key }) => key === `piece:${piece.id}`);
@@ -1526,6 +1561,7 @@ async function startRoom(): Promise<Stage> {
       return figure === undefined ? [] : [{ member, x: figure.root.x, y: figure.root.y }];
     });
     signs.draw({ cast: onStage, now, ink: scene.room.ink, colours: vendorColours, floor: layers.findIndex(({ key }) => key === 'shadows') + 0.5, still: calm() });
+    shineOn(now);
     // Everyone is now where this frame draws them: a pointer that stays still may be on somebody else, or on nobody.
     if (hover !== null && idle()) {
       const on = pointedAt();
@@ -2079,7 +2115,8 @@ async function startRoom(): Promise<Stage> {
   }
   /** What the pointer looks like there. */
   function cursorOn(on: { who: Vendor | null; bubble: boolean; mini: string | null }): string {
-    return on.bubble ? 'pointer' : on.who !== null || on.mini !== null ? 'grab' : view.fitted ? '' : 'move';
+    const isParcel = on.who === null && on.mini === null && hover !== null && onParcel((hover[0] - report.fit.x) / report.fit.scale, (hover[1] - report.fit.y) / report.fit.scale);
+    return on.bubble || isParcel ? 'pointer' : on.who !== null || on.mini !== null ? 'grab' : view.fitted ? '' : 'move';
   }
   // The person's hand: a press on one of the four that moves on picks it up; it hangs from the pointer, swings, gets
   // dizzy when shaken hard, and comes down where it is let go. A press let go where it began is a click on it. A bubble
@@ -2092,6 +2129,10 @@ async function startRoom(): Promise<Stage> {
     pointer = [event.clientX, event.clientY];
     hover = hoverAt(event);
     const { who: vendor, bubble, mini } = pointedAt();
+    if (vendor === null && mini === null && onParcel(...pointAt(event))) {
+      parcel.open();
+      return;
+    }
     // A press beside the four moves a room that is looked at nearer; fitted, there is nowhere to move it to.
     if (arranging === null && vendor === null && mini === null && view.fitted) return;
     // Captured, the pointer is followed outside the canvas too. A pointer the browser will not capture still presses.

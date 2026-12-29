@@ -32,6 +32,7 @@ export type SettingsMenuProps = {
 };
 
 export const SOUND_NAMES: Readonly<Record<SoundSet, string>> = { bell: tr`叮咚小鈴`, bubble: tr`啵啵泡泡`, wood: tr`森林木琴` };
+export type LanguagesProps = Pick<SettingsMenuProps, 'settings' | 'waits' | 'onSettings'>;
 const WAITS: Readonly<Record<NonNullable<SettingsMenuProps['waits']>, string>> = { picture: tr`正在畫圖，畫完才能換語言`, room: tr`正在幫你排房間，排好才能換語言`, terminal: tr`終端機還開著，在那裡輸入 /exit 結束後才能換語言` };
 const THEMES = Object.keys(THEME_NAMES) as readonly Theme[];
 
@@ -84,14 +85,23 @@ export function Volume({ label, now, onChange, onLet }: { label: string; now: nu
   );
 }
 
+/** The languages, each by its own name, and why another cannot be taken just now. */
+export function Languages({ settings, waits = null, onSettings }: LanguagesProps): React.JSX.Element {
+  return (
+    <>
+      <Choice label={tr`語言`} of={LANGUAGES} names={LANGUAGE_NAMES} now={settings.language} first waits={waits !== null} onChoose={(language) => language !== settings.language && onSettings({ ...settings, language })} />
+      {waits !== null && <p className="setting-wait">{WAITS[waits]}</p>}
+    </>
+  );
+}
+
 /** What is in the card. */
 export function SettingsList({ theme, onTheme, chatDark, onChatDark, talkSize, onTalkSize, littles, onLittles, settings, waits = null, onSettings, onHear }: SettingsMenuProps): React.JSX.Element {
   const change = (part: Partial<Settings>) => onSettings({ ...settings, ...part });
   return (
     <>
       <Group name={tr`語言`} alone>
-        <Choice label={tr`語言`} of={LANGUAGES} names={LANGUAGE_NAMES} now={settings.language} first waits={waits !== null} onChoose={(language) => language !== settings.language && change({ language })} />
-        {waits !== null && <p className="setting-wait">{WAITS[waits]}</p>}
+        <Languages settings={settings} waits={waits} onSettings={onSettings} />
       </Group>
       <Group name={tr`外觀`}>
         <Choice label={tr`外觀`} of={THEMES} names={THEME_NAMES} now={theme} onChoose={onTheme} />

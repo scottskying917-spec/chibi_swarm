@@ -2,10 +2,12 @@ import type { Vendor } from '../contracts/activity.ts';
 import { PUT_IN_MOST, type TurnEnd } from '../contracts/chat.ts';
 import { HOLDS_ALL, QUEUE_MOST, type GoesOn, type Held, type QueuedWith, type QueueFile, type QueueItem, type QueueList, type QueueNews, type QueueRow, type QueueWhen, type QueueWhy } from '../contracts/queue.ts';
 import { LATER_WORDS_MOST, type Later } from '../contracts/later.ts';
+import { commandIn } from '../domain/commands.ts';
 import { block } from '../domain/model-form.ts';
 import { firstTime, LATE_MOST, nextTime } from '../domain/queue-time.ts';
 import { clock as clockIn } from '../domain/quota-words.ts';
 import type { KeptFile, Whence } from '../storage/kept-file.ts';
+import { tr } from '../words/tr.ts';
 
 /**
  * What the person has said for later, for each conversation, and when it goes out. It is here and not with the page:
@@ -466,7 +468,7 @@ export function createQueue(deps: QueueDeps): Queue {
       // That it did not go on by itself was before this: it is nothing for this one to wait for.
       if (when.is === 'next' && list.held !== null && HELD_ALONE.has(list.held) && !list.items.some(isNext)) list.held = null;
       list.items.push(item);
-      if (when.is === 'next' && deps.way(chat) === 'busy') saidIn.set(item.id, those.length === 0 && item.text.length <= PUT_IN_MOST && deps.takesIn(chat) ? deps.now() : null);
+      if (when.is === 'next' && deps.way(chat) === 'busy') saidIn.set(item.id, those.length === 0 && commandIn(item.text) === null && item.text.length <= PUT_IN_MOST && deps.takesIn(chat) ? deps.now() : null);
       const isKept = await changed();
       const there = lists.get(chat);
       if (!isKept && there?.items.some(({ id }) => id === item.id) === true && !isFlying(chat, item)) {
@@ -483,7 +485,7 @@ export function createQueue(deps: QueueDeps): Queue {
     async arrange(chat, puts, takes) {
       if (deps.way(chat) === 'gone') return 'gone';
       const list = listOf(chat);
-      const goes = puts.filter(({ id }) => !list.items.some((one) => one.id === id)).map(({ id, text, at, every }) => itemOf(id, text, 0, { is: 'at', at, every }));
+      const goes = puts.filter(({ id }) => !list.items.some((one) => one.id === id)).map(({ id, text, at, every }) => itemOf(id, inWords(text), 0, { is: 'at', at, every }));
       const all = goes.filter((item) => item !== null);
       const left = list.items.filter(({ id, of }) => of === null && !takes.includes(id)).length + all.length;
       const why = all.length < goes.length ? 'past' : left > QUEUE_MOST ? 'full' : null;
@@ -671,6 +673,10 @@ export function createQueue(deps: QueueDeps): Queue {
   };
 
   /** One as it waits there; null: its time is over. */
+  /** What a model wrote down for later is said in words when its time comes: only what the person writes themselves is a command. */
+  function inWords(text: string): string {
+    return commandIn(text) === null ? text : tr`請做這件事：${text.trim()}`;
+  }
   function itemOf(id: string, text: string, had: number, when: QueueWhen): QueueItem | null {
     const item = { id, text: text.trim(), had, missed: null, of: null, out: false };
     if (when.is === 'next') return { ...item, when, clock: null };

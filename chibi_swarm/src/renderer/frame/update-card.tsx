@@ -58,16 +58,20 @@ function UpdateSteps({ update, busy, ask, open }: AboutUpdate & { /** What is ne
   );
 }
 
+export const Gift = (): React.JSX.Element => (
+  <svg className="update-gift" viewBox="0 0 44 44" width="44" height="44" aria-hidden="true">
+    <path className="gift-box" d="M8 20h28v15a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z" />
+    <path className="gift-lid" d="M7.5 13h29a2.5 2.5 0 0 1 2.5 2.5v3a2.5 2.5 0 0 1-2.5 2.5h-29A2.5 2.5 0 0 1 5 18.5v-3A2.5 2.5 0 0 1 7.5 13z" />
+    <path className="gift-band" d="M22 13v26" />
+    <path className="gift-bow" d="M22 13c-3-7-11-8-11-3.5 0 3 6 3.5 11 3.5zm0 0c3-7 11-8 11-3.5 0 3-6 3.5-11 3.5z" />
+  </svg>
+);
+
 /** A card at the room's bottom left: there is a newer one of the app. Put away, it comes back when there is something new to say of it, or with the next start. */
 export function UpdateCard({ onClose, ...about }: AboutUpdate & { onClose(): void }): React.JSX.Element {
   return (
     <section className="update-card" aria-label={tr`新版`}>
-      <svg className="update-gift" viewBox="0 0 44 44" width="44" height="44" aria-hidden="true">
-        <path className="gift-box" d="M8 20h28v15a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z" />
-        <path className="gift-lid" d="M7.5 13h29a2.5 2.5 0 0 1 2.5 2.5v3a2.5 2.5 0 0 1-2.5 2.5h-29A2.5 2.5 0 0 1 5 18.5v-3A2.5 2.5 0 0 1 7.5 13z" />
-        <path className="gift-band" d="M22 13v26" />
-        <path className="gift-bow" d="M22 13c-3-7-11-8-11-3.5 0 3 6 3.5 11 3.5zm0 0c3-7 11-8 11-3.5 0 3-6 3.5-11 3.5z" />
-      </svg>
+      <Gift />
       <UpdateSteps {...about} open={false} />
       <button type="button" className="update-close" aria-label={tr`之後再說`} title={tr`之後再說`} onClick={onClose}>
         <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">

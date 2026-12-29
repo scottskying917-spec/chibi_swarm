@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { MODES, PUT_IN_MOST, type Mode } from '../../contracts/chat.ts';
 import { HOLDS_ALL, type Held } from '../../contracts/queue.ts';
+import { commandIn } from '../../domain/commands.ts';
 import { besideTerminal } from '../../domain/chat-view.ts';
 import { menuKeys } from '../frame/popover.tsx';
 import { ClipButton, filesPasted, Waiting } from './attached.tsx';
 import type { Attachment } from './chat-room.ts';
 import { useDismiss } from './dismiss.ts';
+import { SLASH_ID, SlashMenu, slashRowId, type Slash } from './slash-menu.tsx';
 import type { TerminalView } from './terminals.ts';
 import './talk.css';
 import { tr } from '../../words/tr.ts';
@@ -139,6 +141,8 @@ export type TalkInputProps = {
   invites?: string;
   /** What the person may say next: it stands faintly in the empty field, and Tab puts it in. */
   next?: string | null;
+  /** What a slash at the beginning brings up; null while it brings up nothing. */
+  slash?: Slash | null;
   /** Nobody who may lead has allowance left: what is sent here goes out once somebody has. */
   refill?: boolean;
   /** Has what is written go to those at work, or after what is under way, or wait for allowance. Without it nothing can wait. */
@@ -153,12 +157,12 @@ export type TalkInputProps = {
   onStop(): void;
 };
 
-export function TalkInput({ field, draft, onDraft, attached, taking, onFiles, onDetach, within, beside, chosen, doing, closed, note, glad = false, mode, onMode, late = false, onPlanned, inTerminal, meets = false, invites = tr`想請他們做什麼？`, next = null, refill = false, onLater, held = null, behind = false, onStep, onSend, onStop }: TalkInputProps): React.JSX.Element {
+export function TalkInput({ field, draft, onDraft, attached, taking, onFiles, onDetach, within, beside, chosen, doing, closed, note, glad = false, mode, onMode, late = false, onPlanned, inTerminal, meets = false, invites = tr`想請他們做什麼？打「/」有常用指令`, next = null, slash = null, refill = false, onLater, held = null, behind = false, onStep, onSend, onStop }: TalkInputProps): React.JSX.Element {
   const isWhole = closed === null && !taking && inTerminal?.taking !== true && (draft.trim() !== '' || attached.length > 0);
   const waits = onLater !== undefined && (doing === 'running' || (refill && doing === 'nothing'));
   const sends = isWhole && doing === 'nothing' && !waits;
   /** They have it while they are at work, without being stopped. What has something attached, and what is said while several speak at a meeting, waits for the end of that. */
-  const isHeard = !meets && !behind && (held === null || !HOLDS_ALL.has(held)) && attached.length === 0 && draft.trim().length <= PUT_IN_MOST;
+  const isHeard = !meets && !behind && (held === null || !HOLDS_ALL.has(held)) && attached.length === 0 && draft.trim().length <= PUT_IN_MOST && commandIn(draft.trim()) === null;
   return (
     <div className="talk-input">
       {note !== null && (
@@ -183,6 +187,7 @@ export function TalkInput({ field, draft, onDraft, attached, taking, onFiles, on
         </div>
       )}
       <div className="talk-field-room">
+        {slash !== null && <SlashMenu {...slash} field={field} />}
         <textarea
           ref={field}
           className="talk-field"
@@ -191,6 +196,7 @@ export function TalkInput({ field, draft, onDraft, attached, taking, onFiles, on
           disabled={closed !== null}
           placeholder={closed === null ? (next ?? invites) : ''}
           aria-label={tr`訊息`}
+          {...(slash !== null && { 'aria-controls': SLASH_ID, 'aria-activedescendant': slashRowId(slash.at), 'aria-autocomplete': 'list' as const })}
           maxLength={400_000}
           onChange={(event) => onDraft(event.target.value)}
           onPaste={(event) => {
@@ -202,6 +208,18 @@ export function TalkInput({ field, draft, onDraft, attached, taking, onFiles, on
           onKeyDown={(event) => {
             const { key, shiftKey, keyCode } = event;
             const isPlain = !shiftKey && !event.ctrlKey && !event.altKey && !event.metaKey && !event.nativeEvent.isComposing && keyCode !== 229;
+            if (slash !== null && isPlain) {
+              const row = slash.rows[slash.at]!;
+              if (key === 'ArrowUp' || key === 'ArrowDown') {
+                event.preventDefault();
+                return slash.onAt((slash.at + (key === 'ArrowDown' ? 1 : slash.rows.length - 1)) % slash.rows.length);
+              }
+              // Written out to the last letter, one of the leading one's own goes out as it stands.
+              if (key === 'Tab' || (key === 'Enter' && !(row.group === 'own' && row.code === draft))) {
+                event.preventDefault();
+                return event.repeat ? undefined : slash.onPick(row);
+              }
+            }
             if ((key === 'ArrowUp' || key === 'ArrowDown') && isPlain && onStep?.(key === 'ArrowUp' ? -1 : 1, event.currentTarget) === true) event.preventDefault();
             if (key === 'Tab' && isPlain && next !== null && draft === '') {
               event.preventDefault();

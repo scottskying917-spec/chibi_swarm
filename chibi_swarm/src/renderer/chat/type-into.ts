@@ -10,3 +10,8 @@ export function typeInto(field: HTMLTextAreaElement | null, words: string, at?: 
   // The one way there is to type for somebody: the browser keeps it for just that.
   document.execCommand('insertText', false, words);
 }
+/** The same in the place of all that is written there. */
+export function typeInstead(field: HTMLTextAreaElement | null, words: string): void {
+  field?.select();
+  typeInto(field, words);
+}

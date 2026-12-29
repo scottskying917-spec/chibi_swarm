@@ -229,6 +229,8 @@ export function MeetingCard({ place, board, vendors, allowances, now, asked, bus
 export type MeetingButtonProps = Pick<MeetingCardProps, 'place' | 'board' | 'vendors' | 'allowances' | 'onBoard' | 'onHowMuch'> & {
   /** The project on show, by its key; null: there is none. */
   project: string | null;
+  /** How often its card was asked for from somewhere else: once more opens it. */
+  calls?: number;
   /** The conversation of the project on show in which a meeting is under way. */
   underWay: string | null;
   onShow(chat: string): void;
@@ -236,8 +238,13 @@ export type MeetingButtonProps = Pick<MeetingCardProps, 'place' | 'board' | 'ven
   onBegin(question: Question): Promise<Why | null>;
 };
 
-export function MeetingButton({ project, underWay, onShow, onBegin, onBoard, ...known }: MeetingButtonProps): React.JSX.Element {
+export function MeetingButton({ project, calls = 0, underWay, onShow, onBegin, onBoard, ...known }: MeetingButtonProps): React.JSX.Element {
   const [open, setOpen] = useState(false);
+  const [heard, setHeard] = useState(calls);
+  if (heard !== calls) {
+    setHeard(calls);
+    setOpen(true);
+  }
   // Kept while the card is closed and for each project by itself, so that nothing written is lost, or asked elsewhere.
   const [cards, setCards] = useState<ReadonlyMap<string | null, Kept>>(new Map());
   const { asked, busy, refused } = cards.get(project) ?? NOTHING_KEPT;

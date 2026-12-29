@@ -2,7 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { Mode } from '../contracts/chat.ts';
+import type { Command, Mode } from '../contracts/chat.ts';
+import { asWords, commandsOf } from '../domain/commands.ts';
 import type { OwnLimits } from '../contracts/own-settings.ts';
 import { plainBlock, plainId } from '../contracts/plain-text.ts';
 import { asText, Unusable } from './adapter.ts';
@@ -176,6 +177,8 @@ export const startClaude: StartAdapter = async (start: AdapterStart): Promise<Ad
   const guesses = start.access === 'write' && !start.once;
   let session = start.vendorSession ?? randomUUID();
   let model: string | null = null;
+  /** Something was said in this turn. */
+  let hasSaid = false;
   let models: readonly { readonly id: string; readonly label: string }[] = [];
   let ready: (() => void) | null = null;
   let unusable: ((why: Trouble) => void) | null = null;
@@ -198,6 +201,8 @@ export const startClaude: StartAdapter = async (start: AdapterStart): Promise<Ad
   /** It was ended because it did not take up what leaves it less: whatever it still says of its mode is heeded no more. */
   let refused = false;
 
+  /** What it can be told to do by name. */
+  let commands: Command[] = [];
   const sayIdentity = (): void => tell.session(session, model, [...models]);
   const respond = (id: unknown, response: Json): void => running?.send({ type: 'control_response', response: { subtype: 'success', request_id: id, response } });
 
@@ -335,6 +340,9 @@ export const startClaude: StartAdapter = async (start: AdapterStart): Promise<Ad
       return endsUnless(end, true);
     }
     failure = null;
+    // What its program did by itself, without the model, may be told of here alone: as that there was nothing to put in short.
+    const alone = str(result.result)?.trim() ?? '';
+    if (!hasSaid && alone !== '') tell.whole(randomUUID(), plainBlock(alone));
     const reason = result.stop_reason === 'refusal' ? 'refused' : result.stop_reason === 'max_tokens' ? 'max-tokens' : 'completed';
     // Its program goes on with that at once and by itself: for the person it is one and the same turn.
     if (!isPutIn) return tell.endTurn(reason);
@@ -381,6 +389,7 @@ export const startClaude: StartAdapter = async (start: AdapterStart): Promise<Ad
     for (const part of list(inner.content).map(obj)) {
       if (part.type === 'text') {
         const at = answer.wholes++;
+        hasSaid = true;
         tell.whole(answer.blocks[at] ?? `${id}:${at}`, str(part.text) ?? '');
       }
       const call = plainId(str(part.id));
@@ -504,6 +513,7 @@ export const startClaude: StartAdapter = async (start: AdapterStart): Promise<Ad
         // `default` names whichever of the others is the vendor's own choice.
         const all = offered.filter((one) => one.value !== 'default').flatMap((one) => modelOf(str(one.resolvedModel) ?? str(one.value), str(one.displayName)));
         models = [...new Map(all.map((one) => [one.id, one])).values()].slice(0, 100);
+        commands = commandsOf(list(obj(obj(message.response).response).commands).map(obj).map((one) => ({ name: str(one.name), does: str(one.menuDescription) ?? str(one.description), hint: str(one.argumentHint), builtIn: one.builtin === true })));
         const wanted = offered.find((one) => one.value === start.model);
         model = modelOf(str(wanted?.resolvedModel) ?? start.model, null)[0]?.id ?? null;
         ready?.();
@@ -563,16 +573,18 @@ export const startClaude: StartAdapter = async (start: AdapterStart): Promise<Ad
   }
   unusable = null;
   sayIdentity();
+  if (!start.once) tell.commands('claude', commands);
   if (start.access === 'write') turnTo(MODE_NAMES[start.mode]);
   return {
-    send: (text, pictures = []) => {
+    send: (text, pictures = [], isCommand = false) => {
       if (!tell.begin()) return;
       failure = null;
+      hasSaid = false;
       puts.clear();
       taken = [];
       ending = null;
       const shown = pictures.map((one) => ({ type: 'image', source: { type: 'base64', media_type: `image/${one.type}`, data: asText(one) } }));
-      program.send({ type: 'user', uuid: randomUUID(), message: { role: 'user', content: [...shown, { type: 'text', text }] }, parent_tool_use_id: null });
+      program.send({ type: 'user', uuid: randomUUID(), message: { role: 'user', content: [...shown, { type: 'text', text: isCommand ? text : asWords(text) }] }, parent_tool_use_id: null });
     },
     putIn: async (text, heard) => {
       if (!follows || !tell.goesOn() || ending !== null) return false;

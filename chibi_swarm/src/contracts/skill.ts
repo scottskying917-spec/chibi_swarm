@@ -1,5 +1,6 @@
 import type { Vendor } from './activity.ts';
 import type { PaperText } from './app-api.ts';
+import type { NotDressed } from './dressing.ts';
 
 /**
  * A skill the person has from somewhere and wants the four to know: looked at first, and put where they read theirs
@@ -46,6 +47,12 @@ export type SkillLook = { readonly seen: SkillSeen } | { readonly wrong: SkillWr
  * project. `gone`: it is not known any more what was looked at. `failed`: it could not be written.
  */
 export type SkillPut = 'done' | 'kept' | 'half' | 'there' | 'linked' | 'outside' | 'gone' | 'failed';
+
+/**
+ * What came of having one of the four read a skill through first (`domain/skill-check.ts`). `whole`: all of it was read.
+ * `nobody`: none of them can. It is a hint: nothing goes by it by itself.
+ */
+export type SkillCheck = { readonly vendor: Vendor; readonly verdict: 'danger' | 'careful' | 'fine'; readonly does: string; readonly points: readonly string[]; readonly whole: boolean } | { readonly vendor: Vendor | null; readonly why: NotDressed | 'nobody' | 'gone' };
 
 /** What the person says a skill is for, where it does not say so itself: no longer than all of the four take. */
 export const SKILL_DOES_MOST = 300;

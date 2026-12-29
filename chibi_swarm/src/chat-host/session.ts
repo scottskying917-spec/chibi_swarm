@@ -27,6 +27,7 @@ import { boardForm, boardFacts, boardMeetingWords, faultyWords, proposedWords, p
 import { ASK_TOOL, BETTER_TOOL, CHANGE_TOOL, CONCLUDE_TOOL, LATER_TOOL, PROPOSE_TOOL, TALK_TOOL, TEAM_SERVER, WAIT_TOOL, type ToolWords } from '../domain/team-tools.ts';
 import { aloneOf, teamOf } from '../domain/board.ts';
 import { noTurnWords, OWN_SHUT, teamTools, toldLead } from '../domain/team-words.ts';
+import { COMPACTS_BARE, commandIn, goesAs, isWithoutModel } from '../domain/commands.ts';
 import { wordsPutIn, withWords } from '../domain/with-words.ts';
 import { appendChat, keepPicture, pictureFile, readChat, readPicture, summarize } from '../storage/chat-store.ts';
 import { FILES_LISTED, type ChangedBy, type Way } from '../contracts/undo.ts';
@@ -57,6 +58,8 @@ import { tr } from '../words/tr.ts';
 
 /** Words that come in many small pieces are written down together, no later than this after the first of them. */
 const TOGETHER_FOR = 250;
+/** A command waits so long, in milliseconds, for the program to say what it can be told to do by name. After that there is none. */
+const ABLE_WITHIN = 5_000;
 /** The most one event's text can hold. */
 const TEXT_MOST = 200_000;
 /** An answer the program got and lived on with for this long was taken: not every vendor says so. */
@@ -95,6 +98,10 @@ type Life = Line & {
   readonly effort: Effort | null;
   /** The names of the tools it was given for its team: none, and there is no way to one. */
   tools: readonly string[];
+  /** What it can be told to do by name; null: it has not said yet. */
+  able: ReadonlySet<string> | null;
+  /** To be told once it has: a command of the person's waits for that. */
+  toldAble: (() => void) | null;
   /** The way to its team was cut, and cannot be opened again in this life. */
   cut: boolean;
   /** It ended before it was ready. */
@@ -971,6 +978,11 @@ export function createSession(parts: SessionParts, known: Known): Session {
       if (said.why === 'refused') for (const job of turn?.jobs ?? []) job.setMode?.(mode);
       return void emit(on, null, { ...said, mode });
     }
+    if (said.type === 'commands') {
+      on.able = new Set(said.commands.map(({ name }) => name));
+      on.toldAble?.();
+      return void emit(on, null, said);
+    }
     if (said.type === 'next') {
       if (turn === null) emit(on, null, said);
       // Guessed at while its end is still being put on the record: told after that.
@@ -1261,7 +1273,7 @@ export function createSession(parts: SessionParts, known: Known): Session {
     }
     let settled!: () => void;
     const started = new Promise<void>((resolve) => (settled = resolve));
-    const on: Life = { connection: parts.newId(), seq: 0, adapter: null, bridge: null, told, shut, model, effort, tools: [], cut: false, lost: null, turns: 0, unwanted: new AbortController(), started, settled, leaving: null };
+    const on: Life = { connection: parts.newId(), seq: 0, adapter: null, bridge: null, told, shut, model, effort, tools: [], able: null, toldAble: null, cut: false, lost: null, turns: 0, unwanted: new AbortController(), started, settled, leaving: null };
     const before = (): Promise<void> =>
       old === null
         ? Promise.resolve()
@@ -1507,6 +1519,19 @@ export function createSession(parts: SessionParts, known: Known): Session {
     return { record: [...attached], pictures, places: [...new Set(places)], files: [] };
   }
 
+  /** Until its program has said what it can be told to do by name, or has had time enough for that. */
+  async function toldAble(on: Life): Promise<void> {
+    if (on.able !== null || on.adapter === null) return;
+    await new Promise<void>((done) => {
+      const late = parts.later(ABLE_WITHIN, done);
+      on.toldAble = () => {
+        late();
+        done();
+      };
+    });
+    on.able ??= new Set();
+  }
+
   /** Begins a turn, on the record and for the page, before anything is started for it: it can be stopped from here on. */
   function beginTurn(on: Life, message: string, pictures: readonly Picture[], meeting: readonly Vendor[] | null, about: MeetsAbout | null): { of: Turn; written: Promise<boolean> } {
     turns += 1;
@@ -1644,6 +1669,7 @@ export function createSession(parts: SessionParts, known: Known): Session {
       await started;
       const files = await remembered;
       const isWritten = await written;
+      if (commandIn(text) !== null) await toldAble(on);
       // Nothing goes out to one that may still go by what was left to it before.
       await untilSettled(on.adapter);
       if (!isWritten || of.stopping || of.ending || on.adapter === null) return parts.undo.drop(files);
@@ -1653,7 +1679,17 @@ export function createSession(parts: SessionParts, known: Known): Session {
       const places = before.words === null ? [] : [...handed].map((whole) => placeOf(folder, whole));
       const filesBefore = places.flatMap((place) => (place === null || place.inProject || came.places.includes(place.path) ? [] : [place.path]));
       const these = (way: Way): string[] => [...put].flatMap(([file, went]) => (went === way ? [file] : []));
-      const words = withWords({ text, said, instead: before.changed, before: before.words, files: came.places, filesBefore, picturesBefore: before.pictures.map((one) => one.name), pictures: came.pictures.length, hasTeam: !meets && teamTools(of.board).some(({ name }) => name !== LATER_TOOL), outdated: [...outdated].filter((file) => !put.has(file)), putBack: these('back'), putForth: these('forth'), fromPage, unheard: vendor === ledSoFar ? [...unheard].flatMap(([word, one]) => (before.puts.has(word) ? [] : [one])) : [] });
+      const able = on.able ?? new Set<string>();
+      const bare = vendor === COMPACTS_BARE;
+      const isLone =
+        said === null && isWithoutModel(text) && goesAs(text, { more: false, offered: able, bare }) === 'command' &&
+        before.words === null && before.changed === null && before.pictures.length === 0 && came.places.length === 0 && came.pictures.length === 0;
+      // Its program does it by itself: the model would hear nothing of what is to be told besides, so that waits for the next.
+      if (isLone) {
+        on.adapter.send(text.trimStart(), [], true);
+        return of.wentOut();
+      }
+      const words = withWords({ text, able, bare, said, instead: before.changed, before: before.words, files: came.places, filesBefore, picturesBefore: before.pictures.map((one) => one.name), pictures: came.pictures.length, hasTeam: !meets && teamTools(of.board).some(({ name }) => name !== LATER_TOOL), outdated: [...outdated].filter((file) => !put.has(file)), putBack: these('back'), putForth: these('forth'), fromPage, unheard: vendor === ledSoFar ? [...unheard].flatMap(([word, one]) => (before.puts.has(word) ? [] : [one])) : [] });
       outdated.clear();
       if (unheard.size > 0) of.tells = { put: new Map(), pictures: [], unheard };
       if (put.size > 0 || fromPage.length > 0) {
@@ -1663,7 +1699,7 @@ export function createSession(parts: SessionParts, known: Known): Session {
         void save([{ v: 1, at: at(), chat, type: 'files-told' }], true);
       }
       unheard = new Map();
-      on.adapter.send(words, [...before.pictures, ...came.pictures]);
+      on.adapter.send(words, [...before.pictures, ...came.pictures], commandIn(words) !== null);
       of.wentOut();
     };
     if (!meets) {

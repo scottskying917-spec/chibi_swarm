@@ -84,8 +84,12 @@ export async function untilSettled(adapter: Pick<Adapter, 'settled'> | null): Pr
 }
 
 export type Adapter = {
-  /** Hands the person's words over as the next turn, with the pictures that go with them. One turn at a time: not called again before `turn-ended` was said. */
-  send(text: string, pictures?: readonly Picture[]): void;
+  /**
+   * Hands the person's words over as the next turn, with the pictures that go with them. One turn at a time: not called
+   * again before `turn-ended` was said. `isCommand`: they begin with one the person wrote, to be done by the program.
+   * Else nothing in them is, whatever they begin with.
+   */
+  send(text: string, pictures?: readonly Picture[], isCommand?: boolean): void;
   /**
    * Gives the model what the person says while it is at work, without stopping it: it takes it up once the step it is at
    * is over, and that is when `heard` is called. False: this turn takes nothing any more, or the program has no way for

@@ -11,6 +11,7 @@ import { PAGE_ADDRESS } from '../contracts/drawing.ts';
 import type { FromHost, HostFacts, HostProject, Programs } from '../contracts/host.ts';
 import type { Language } from '../contracts/language.ts';
 import { QueueFile, type QueuedWith, type QueueNews } from '../contracts/queue.ts';
+import { checkWords, readCheck } from '../domain/skill-check.ts';
 import { languageNow, speak } from '../words/tr.ts';
 import type { HookLine } from '../contracts/hook-line.ts';
 import { KeptPhrases, TO_BEGIN_WITH } from '../contracts/phrases.ts';
@@ -843,20 +844,29 @@ export function createOfficeApp(deps: OfficeAppDeps): OfficeApp {
     return next;
   }
   /** `whole`: every program is asked all there is to ask. `asks`: they are being asked by now, so what somebody did just now may not be in it. */
-  let checking: { readonly done: Promise<void>; readonly whole: boolean; readonly asks: boolean } | null = null;
+  let checking: { readonly found: Promise<void>; readonly done: Promise<void>; readonly whole: boolean; readonly asks: boolean } | null = null;
   let cancelCheck: (() => void) | null = null;
   /** Looks at the four programs: where they are, and what each says of itself. One look at a time. `asked`: the person has asked for it, and not the clock. `byHand`: they pressed for it, so it is as things are from now on. */
-  function check(asked: boolean = false, byHand: boolean = false): Promise<void> {
+  const check = (asked: boolean = false, byHand: boolean = false): Promise<void> => checkOf(asked, byHand).done;
+  /** The same, and of that very look also when it is known which of them are on this computer. */
+  function checkOf(asked: boolean, byHand: boolean): { readonly found: Promise<void>; readonly done: Promise<void> } {
     const before = checking;
     // What they are being asked by now may be from before what the person did: it counts for nothing, and they are asked anew at once.
     const anew = before !== null && before.asks && byHand;
     const whole = asked || settings.quota;
-    if (before !== null && !anew) return before.whole || !whole ? before.done : before.done.catch(() => undefined).then(() => check(asked, byHand));
-    const how: { asks: boolean; whole: boolean; done: Promise<void> } = { whole, asks: false, done: Promise.resolve() };
+    if (before !== null && !anew) {
+      if (before.whole || !whole) return before;
+      const next = before.done.catch(() => undefined).then(() => checkOf(asked, byHand));
+      const found = next.then((one) => one.found);
+      // Not everybody waits for that, and what went wrong is told by `done` as well.
+      found.catch(() => undefined);
+      return { found, done: next.then((one) => one.done) };
+    }
+    const how: { asks: boolean; whole: boolean; /** It is known which of them are on this computer. */ found: Promise<void>; done: Promise<void> } = { whole, asks: false, found: Promise.resolve(), done: Promise.resolve() };
     checking = how;
     how.done = (async () => {
       cancelCheck?.();
-      await find();
+      await (how.found = find());
       if (stopped) return;
       // The host knows where they are, and what each says of itself, before the page can ask anything by it.
       sayFacts();
@@ -867,7 +877,7 @@ export function createOfficeApp(deps: OfficeAppDeps): OfficeApp {
       if (checking === how) checking = null;
     });
     if (anew) for (const vendor of VENDORS) looks.set(vendor, how.done);
-    return how.done;
+    return how;
   }
   /** Looks once more, after the look that may be under way: that one began with other projects. */
   const checkAnew = (): void => void (checking?.done ?? Promise.resolve()).then(() => check()).catch(() => undefined);
@@ -1567,12 +1577,16 @@ export function createOfficeApp(deps: OfficeAppDeps): OfficeApp {
       case 'allowance-refresh':
         await Promise.all(VENDORS.map((vendor) => keeper.refresh(vendor)));
         return did;
-      case 'vendor-check':
+      case 'vendor-check': {
         turnedAway.clear();
-        await Promise.all([check(true, ask.byHand), ask.byHand || settings.updates ? within(newest.look(), ASKED_MOST) : null]);
+        // Only of those on this computer the newest is asked for: they are looked for first, and what each says of itself is not waited for.
+        const { found, done } = checkOf(true, ask.byHand);
+        // The person may have turned that off while they were looked for.
+        await Promise.all([done, found.then(() => (ask.byHand || settings.updates ? within(newest.look(), ASKED_MOST) : undefined))]);
         // The person may be on another network now: what is left is asked for anew as well.
         for (const { vendor, state } of allowances) if (state === 'cut-off') void keeper.refresh(vendor);
         return did;
+      }
       case 'hook-set': {
         const done = (await hookSetup?.set(ask.vendor, ask.on, vendors.find((one) => one.vendor === ask.vendor)?.version ?? null)) === true;
         await lookAtHooks();
@@ -1820,6 +1834,20 @@ export function createOfficeApp(deps: OfficeAppDeps): OfficeApp {
         const folder = ask.project === null ? null : projectOf(ask.project)?.folder;
         if (folder === undefined) return refused;
         return { ok: true, value: await skills.put({ id: ask.id, for: ask.for, root: folder ?? places.home, everywhere: folder === null, does: ask.does, instead: ask.instead }) };
+      }
+      case 'skill-check': {
+        const read = skills.toCheck(ask.id);
+        if (read === null) return { ok: true, value: { vendor: null, why: 'gone' } };
+        const vendor = leadPick(board, vendors, allowances)?.vendor;
+        if (vendor === undefined) return { ok: true, value: { vendor: null, why: 'nobody' } };
+        const { words, whole } = checkWords(read, deps.newId());
+        const came = await drawnBy(vendor, host.ask({ type: 'dress', what: { kind: 'skill', vendor, words, picture: null } }));
+        if (!came.ok) return came;
+        if ('why' in came.value) return { ok: true, value: { vendor, why: came.value.why } };
+        const check = readCheck(came.value.text);
+        if (check === null) return { ok: true, value: { vendor, why: 'no-answer' } };
+        // Nothing found in a part says nothing of the rest.
+        return { ok: true, value: { vendor, ...check, verdict: check.verdict === 'fine' && !whole ? 'careful' : check.verdict, whole } };
       }
       case 'skill-remove': {
         return (await skills.take(() => papers.foldersOf(ask.id))) ? did : refused;
