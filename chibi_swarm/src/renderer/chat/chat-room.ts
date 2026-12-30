@@ -135,6 +135,8 @@ export type ChatRoom = {
   rewrite(chat: string, now: Rewriting | null): void;
   /** Says `text` in the place of `message`, the last the person said there; what went with that stays with it. */
   change(place: Place & { readonly chat: string }, message: string, text: string): Promise<void>;
+  /** Says that message, the last one, once more as it is: to a new conversation of this vendor's own, for something else has the one there was open. */
+  anew(place: Place & { readonly chat: string }, message: string, vendor: Vendor): Promise<void>;
   /** Those who still think in the discussion under way are waited for no longer; whether that was taken. */
   enough(): Promise<boolean>;
   /** Puts in a word while the others talk it over in the open conversation; whether anybody will still hear it. */
@@ -438,12 +440,12 @@ export function createChatRoom(parts: RoomParts): ChatRoom {
     });
   }
 
-  /** Sends `typed` from there. `apart`: it is not what is written there, so that nothing of it goes back into the input; `lead`: to this one; `instead`: in the place of this one; `keeps`: with what went with that, unless something else does. */
-  async function say(place: Place, typed: string, opened: (chat: string) => void, { apart = false, lead, instead, keeps = apart }: { readonly apart?: boolean; readonly lead?: Vendor; readonly instead?: NonNullable<TurnLog['prompt']> | undefined; readonly keeps?: boolean } = {}): Promise<void> {
+  /** Sends `typed` from there. `apart`: it is not what is written there, so that nothing of it goes back into the input; `lead`: to this one; `instead`: in the place of this one; `keeps`: with what went with that, unless something else does; `anew`: to a new conversation of this one's own. */
+  async function say(place: Place, typed: string, opened: (chat: string) => void, { apart = false, lead, instead, keeps = apart, anew }: { readonly apart?: boolean; readonly lead?: Vendor; readonly instead?: NonNullable<TurnLog['prompt']> | undefined; readonly keeps?: boolean; readonly anew?: Vendor } = {}): Promise<void> {
     const from = placeKey(place);
     const left = state.modes.get(from);
     const went = apart ? [] : (state.attached.get(from) ?? []);
-    if ((typed.trim() === '' && went.length === 0) || state.sending.has(from) || isTooMuch(from, went)) return;
+    if ((typed.trim() === '' && went.length === 0 && anew === undefined) || state.sending.has(from) || isTooMuch(from, went)) return;
     if (place.chat !== null && place.chat === state.open && (state.reading || underWay(state.log) !== null || onItsWay(state.log))) return;
     const going = { message: parts.newId(), text: typed.trim() };
     // One that was made for a meeting which did not begin is a conversation like any other from here on.
@@ -477,7 +479,7 @@ export function createChatRoom(parts: RoomParts): ChatRoom {
     }
     // As the input shows it now: the conversation took a moment to make, and the person can have said otherwise meanwhile.
     const mode = modeOf(chat);
-    const why = await deliver(chat, going, { mode, ...((went.length > 0 || (!keeps && instead !== undefined)) && { attached: went.map(asSent) }), ...(lead !== undefined && { lead }), ...(instead !== undefined && { instead: instead.message }) });
+    const why = await deliver(chat, going, { mode, ...((went.length > 0 || (!keeps && instead !== undefined)) && { attached: went.map(asSent) }), ...(lead !== undefined && { lead }), ...(instead !== undefined && { instead: instead.message }), ...(anew !== undefined && { anew }) });
     // Unless they have had this very one back meanwhile.
     if (why === null && hadBack.get(chat)?.message !== going.message) hadBack.delete(chat);
     if (why !== null) {
@@ -706,6 +708,10 @@ export function createChatRoom(parts: RoomParts): ChatRoom {
     async change(place, message, text) {
       const instead = state.log.turns.at(-1)?.prompt;
       if (state.open === place.chat && instead?.message === message) await say(place, text, () => undefined, { apart: true, instead });
+    },
+    async anew(place, message, vendor) {
+      const last = state.log.turns.at(-1);
+      if (state.open === place.chat && last?.prompt?.message === message && canBeChanged(last)) await say(place, last.prompt.text, () => undefined, { apart: true, instead: last.prompt, anew: vendor });
     },
     meet(project, question, who, opened, about = null, mutual = false, led) {
       const now = beginning.get(project) ?? beginMeeting(project, question, who, opened, about, mutual, led).finally(() => beginning.delete(project));

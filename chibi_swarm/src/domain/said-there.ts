@@ -35,7 +35,10 @@ export function toldIn(records: readonly ChatRecord[], vendor: Vendor, session: 
   let wentOn = false;
   for (const record of records) {
     if (record.type === 'created' || record.type === 'led') led = record.vendor;
-    else if (record.type === 'prompt') texts.set(record.message, record.text);
+    else if (record.type === 'prompt') {
+      texts.set(record.message, record.text);
+      if (record.anew === vendor) own = null;
+    }
     if (record.type !== 'event') continue;
     const { event } = record;
     if (event.type === 'turn-started' && Date.parse(event.at) > since && !(led === vendor && event.inTerminal === true)) wentOn = true;

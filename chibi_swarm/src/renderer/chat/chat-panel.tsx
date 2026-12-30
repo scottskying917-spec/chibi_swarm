@@ -264,6 +264,11 @@ export function ChatPanel({ chat, state, room, covered, listOpen, list, onList, 
         void onPlace().then((end) => end !== null && room.note(place, `move-${end}`));
       },
       onNew: () => now.current.onOpen(null),
+      onAnew(message, whose) {
+        const { open: chat, project: of } = now.current;
+        field.current?.focus();
+        if (chat !== null && of !== null) void room.anew({ chat, project: of.key }, message, whose);
+      },
       onChat: (other) => now.current.onOpen(other),
       titleOf(other) {
         const row = now.current.chats.find((one) => one.chat === other);

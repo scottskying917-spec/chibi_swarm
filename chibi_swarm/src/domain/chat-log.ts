@@ -224,7 +224,13 @@ export function summaryOf(records: readonly ChatRecord[], bytes: number): ChatSu
   const changed = changedOnRecord(records);
   for (const record of records) {
     if (record.type === 'renamed') named = record.title;
-    else if (record.type === 'prompt') begun ??= changed.has(record.message) ? null : titleFrom(record);
+    else if (record.type === 'prompt') {
+      begun ??= changed.has(record.message) ? null : titleFrom(record);
+      if (record.anew !== undefined) {
+        own.delete(record.anew);
+        if (record.anew === vendor) vendorSession = null;
+      }
+    }
     else if (record.type === 'led') {
       vendor = record.vendor;
       vendorSession = own.get(vendor) ?? null;

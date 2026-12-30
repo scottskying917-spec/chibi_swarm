@@ -14,7 +14,7 @@ import type { AllowanceWindow } from '../contracts/vendor-state.ts';
 import { answerTo, bare, isUnseen, kept } from '../domain/chat-log.ts';
 import { filesOf, follow, NO_LOG, wasInTerminal, type ChatLog } from '../domain/chat-view.ts';
 import { beginTelling, chatGone, fromChat } from '../domain/from-chat.ts';
-import { canBeChanged, changedFrom, FOR_TERMINAL, ownTurns, picturesBefore, putKey, ranOutIn, saidBefore, wasHeard, wordsToldIn } from '../domain/handover.ts';
+import { canBeChanged, changedFrom, FOR_TERMINAL, handedTo, picturesBefore, putKey, ranOutIn, saidBefore, turnsOfIts, wasHeard, wordsToldIn } from '../domain/handover.ts';
 import { namesFilm, picturesOf, readMarkdown } from '../domain/markdown.ts';
 import { latersFrom } from '../domain/asked-later.ts';
 import { laterFaultyWords, laterGuide, laterShownWords } from '../domain/later-words.ts';
@@ -1357,9 +1357,9 @@ export function createSession(parts: SessionParts, known: Known): Session {
     const changed = changedFrom(log, vendor, goesOn, hasAll);
     if (hasAll) return { words: null, puts: new Set(), pictures: [], changed };
     // One in which every turn was stopped, or cut off with the app, before anything came of it may be empty too. All that was said in it is told again below either way.
-    const its = ownTurns(log).filter((one) => one.vendor === vendor && one.number !== null);
-    if (its.length > 0 && !log.handed.has(vendor) && its.every((one) => !wasHeard(one) && !wasInTerminal(one) && one.events.some((e) => e.type === 'turn-ended' && (e.reason === 'stopped' || e.reason === 'interrupted')))) empty = vendorSession;
-    untold = goesOn && !ownTurns(log).some((one) => one.vendor === vendor && wasHeard(one) && !wasInTerminal(one));
+    const its = turnsOfIts(log, vendor).filter((one) => one.vendor === vendor && one.number !== null);
+    if (its.length > 0 && handedTo(log, vendor) === 0 && its.every((one) => !wasHeard(one) && !wasInTerminal(one) && one.events.some((e) => e.type === 'turn-ended' && (e.reason === 'stopped' || e.reason === 'interrupted')))) empty = vendorSession;
+    untold = goesOn && !turnsOfIts(log, vendor).some((one) => one.vendor === vendor && wasHeard(one) && !wasInTerminal(one));
     const words = saidBefore(log, vendor, goesOn, end, heard);
     return { words, puts: words === null ? new Set() : wordsToldIn(words, log, vendor, goesOn), pictures: await withBytes(picturesBefore(log, vendor, goesOn)), changed };
   }
@@ -1600,13 +1600,15 @@ export function createSession(parts: SessionParts, known: Known): Session {
   }
 
   /** What the person said goes on the record and out to the program: null once it is on its way there. */
-  const take: Session['send'] = async ({ message, text, attached, mode: chosen, modeFor, meeting = [], mutual, about, instead }, leads, files = {}, isSaid = () => true) => {
+  const take: Session['send'] = async ({ message, text, attached, mode: chosen, modeFor, meeting = [], mutual, about, instead, anew }, leads, files = {}, isSaid = () => true) => {
     let still: readonly Attached[] | null = null;
+    let isTaken = false;
     if (instead !== undefined) {
       if (turn !== null) return 'busy';
       const last = (await onRecord())?.turns.at(-1);
       if (last?.prompt?.message !== instead || !canBeChanged(last)) return 'unknown';
       if (attached === undefined) still = last.prompt.attached ?? [];
+      isTaken = last.vendor === anew && attached === undefined && text === last.prompt.text && last.events.some((e) => e.type === 'turn-ended' && e.trouble === 'in-use');
     }
     if (turn !== null) {
       if (!turn.stopping && !turn.ending) return 'busy';
@@ -1638,8 +1640,15 @@ export function createSession(parts: SessionParts, known: Known): Session {
       if (left !== null) [called, matters] = [[...left.missing], left.about];
     }
     const meets = left !== null || isCalled;
+    // Something else has its own conversation open. What the record says of that holds also where nothing comes of the new one.
+    const begins = isTaken && anew === vendor;
+    if (begins) await rest('closed');
     const came = still === null ? await takeIn(attached ?? [], files) : await stillWith(instead!, still);
-    if (came === null || !(await save([{ v: 1, at: at(), chat, type: 'prompt', message, text, ...(came.record.length > 0 && { attached: came.record }), ...(instead !== undefined && { instead }), ...(meets && { meeting: true as const }), ...(called.length > 0 && { called }), ...(matters !== null && { about: matters }), ...(isCalled && mutual === true && { mutual }) }], true))) return 'unknown';
+    if (came === null || !(await save([{ v: 1, at: at(), chat, type: 'prompt', message, text, ...(came.record.length > 0 && { attached: came.record }), ...(instead !== undefined && { instead }), ...(meets && { meeting: true as const }), ...(called.length > 0 && { called }), ...(matters !== null && { about: matters }), ...(isCalled && mutual === true && { mutual }), ...(begins && { anew: vendor }) }], true))) return 'unknown';
+    if (begins) {
+      vendorSession = null;
+      hasAll = false;
+    }
     cameLast = { message, places: came.places, files: came.files };
     // Those of a meeting who are still to be heard see what came with the question; the one who leads has that with what was said before.
     const seen = left !== null && called.length > 0 ? await withBytes(left.attached.filter((one) => one.is === 'picture')) : came.pictures;
@@ -1689,7 +1698,7 @@ export function createSession(parts: SessionParts, known: Known): Session {
         on.adapter.send(text.trimStart(), [], true);
         return of.wentOut();
       }
-      const words = withWords({ text, able, bare, said, instead: before.changed, before: before.words, files: came.places, filesBefore, picturesBefore: before.pictures.map((one) => one.name), pictures: came.pictures.length, hasTeam: !meets && teamTools(of.board).some(({ name }) => name !== LATER_TOOL), outdated: [...outdated].filter((file) => !put.has(file)), putBack: these('back'), putForth: these('forth'), fromPage, unheard: vendor === ledSoFar ? [...unheard].flatMap(([word, one]) => (before.puts.has(word) ? [] : [one])) : [] });
+      const words = withWords({ text, able, bare, said, instead: before.changed, before: before.words, files: came.places, filesBefore, picturesBefore: before.pictures.map((one) => one.name), pictures: came.pictures.length, hasTeam: !meets && teamTools(of.board).some(({ name }) => name !== LATER_TOOL), outdated: [...outdated].filter((file) => !put.has(file)), putBack: these('back'), putForth: these('forth'), fromPage, unheard: [...unheard].flatMap(([word, one]) => (before.puts.has(word) ? [] : [one])) });
       outdated.clear();
       if (unheard.size > 0) of.tells = { put: new Map(), pictures: [], unheard };
       if (put.size > 0 || fromPage.length > 0) {

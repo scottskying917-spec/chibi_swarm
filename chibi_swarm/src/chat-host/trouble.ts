@@ -2,6 +2,8 @@ import type { Trouble } from '../contracts/chat.ts';
 
 /** Known words, for when a vendor gives no code. The first that fits counts. */
 const WORDS: readonly (readonly [RegExp, Trouble])[] = [
+  // Only one program at a time may write in a conversation of GPT's: another one, as its app on the desktop, has it open.
+  [/\bthread \S+ already has an? (?:active|live)(?: local)? writer/i, 'in-use'],
   [/no rollout found|(?:thread|session|conversation) not found|no conversation found|invalid (?:thread|session) id/i, 'session-missing'],
   [/not logged in|not signed in|run \/login|authentication required|authentication_error|unauthorized|login (?:has )?expired|session (?:has )?expired|token (?:has )?(?:expired|been revoked)|invalid api key/i, 'signed-out'],
   // A quota alone may be the disk's, or that of some service a tool asked: only words for the person's own allowance count.

@@ -237,7 +237,7 @@ export function Talk({ turns, vendor, branched = null, acts, idle = false, goal 
                   before !== undefined && (before.vendor ?? vendor) !== leads && <p className="talk-led">{tr`換 ${NAMES[leads]} 當主控`}</p>
                 )}
                 {changed.has(turn.prompt?.message ?? '') ? (
-                  <ChangedTurn turn={turn} vendor={leads} acts={acts} next={next} />
+                  <ChangedTurn turn={turn} vendor={leads} acts={acts} next={next} same={turns.some(({ prompt }) => prompt?.instead === turn.prompt!.message && prompt.text === turn.prompt!.text)} />
                 ) : (
                   <TurnBlock turn={turn} vendor={leads} acts={acts} saidBelow={(saidBelow && first + at === turns.length - 1) || (turns[first + at + 1] !== undefined && (tookOver(turns[first + at + 1]!) ?? notTakenOver(turns[first + at + 1]!)) !== null)} found={found?.turn === turn.number ? found.time : null} last={idle && next === null} next={next} change={turn === last ? change : null} />
                 )}

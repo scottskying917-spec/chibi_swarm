@@ -38,6 +38,8 @@ export type TurnActs = FilesActs & {
   /** Has the person say where the project's folder is now. */
   onPlace(): void;
   onNew(): void;
+  /** Says this last message once more, to a new conversation of that vendor's own that is told all that was said. */
+  onAnew(message: string, vendor: Vendor): void;
   /** To another conversation, and what that is called. */
   onChat(chat: string): void;
   titleOf(chat: string): string;
@@ -366,17 +368,22 @@ export const Parts = ({ parts, acts, choice = NO_CHOICE, differ = null, turn = N
   });
 
 /** Words on how things came to a stand, with the one button that helps, when one does. */
-const HELPS: Readonly<Record<NonNullable<Help['button']>, { readonly words: string; readonly act: 'onSignIn' | 'onNew' | 'onPlace' }>> = {
+const HELPS: Readonly<Record<Exclude<Help['button'], 'anew' | null>, { readonly words: string; readonly act: 'onSignIn' | 'onNew' | 'onPlace' }>> = {
   'sign-in': { words: tr`去登入`, act: 'onSignIn' },
   new: { words: tr`開新對話`, act: 'onNew' },
   place: { words: tr`選新位置`, act: 'onPlace' },
 };
-const Trouble = ({ said, acts, last }: { said: Help; acts: TurnActs; /** Nothing came after it. */ last: boolean }): React.JSX.Element => (
+const Trouble = ({ said, acts, last, again = null }: { said: Help; acts: TurnActs; /** Nothing came after it. */ last: boolean; /** The message can be said once more; null: it cannot. */ again?: (() => void) | null }): React.JSX.Element => (
   <div className="trouble">
     <p>{said.words}</p>
     {/* Where the folder is, is of no use any more once something was said since. */}
-    {said.button !== null && (last || said.button !== 'place') && (
-      <button type="button" className="btn btn-plain btn-small" onClick={() => acts[HELPS[said.button!].act]()}>
+    {said.button === 'anew' && again !== null && (
+      <button type="button" className="btn btn-plain btn-small" onClick={again}>
+        {tr`不用關，帶著前面的內容重送這句`}
+      </button>
+    )}
+    {said.button !== null && said.button !== 'anew' && (last || said.button !== 'place') && (
+      <button type="button" className="btn btn-plain btn-small" onClick={() => acts[HELPS[said.button as keyof typeof HELPS].act]()}>
         {HELPS[said.button].words}
       </button>
     )}
@@ -425,6 +432,8 @@ export const TurnBlock = memo(function TurnBlock({ turn, vendor, acts, saidBelow
   /** It was said in a terminal: only the words of both are known. */
   const there = wasInTerminal(turn);
   const words = answerText(parts);
+  // Not while they are changing its words: those are to go then.
+  const again = change === null || change.words !== null || turn.prompt === null ? null : () => acts.onAnew(turn.prompt!.message, vendor);
   const choice = { chooses: last && end !== null, next };
   const differ = parts.some((part) => part.is === 'talk') ? parts.flatMap((part) => (part.is === 'talk' ? (part.conclusion?.differ ?? []) : [])) : null;
   // The meeting the person called is not an answer of the one who leads: it stands by itself, under what they asked.
@@ -460,7 +469,7 @@ export const TurnBlock = memo(function TurnBlock({ turn, vendor, acts, saidBelow
             </p>
           )}
           {compact === 'done' && <p className="talk-doing">{tr`整理好了，重點都還記得。直接接著聊就好。`}</p>}
-          {over !== null && <Trouble said={over} acts={acts} last={last} />}
+          {over !== null && <Trouble said={over} acts={acts} last={last} again={again} />}
           {foot}
         </div>
       )}
@@ -469,9 +478,9 @@ export const TurnBlock = memo(function TurnBlock({ turn, vendor, acts, saidBelow
   );
 });
 
-/** A turn whose message the person has changed since: one quiet line that opens to all of it. */
-export const ChangedTurn = ({ turn, vendor, acts, next }: { turn: TurnLog; vendor: Vendor; acts: TurnActs; next: string | null }): React.JSX.Element => (
-  <Fold className="turn-changed" line={<span className="fold-words">{tr`這句話後來改過了`}</span>}>
+/** A turn whose message the person has changed since, or said once more as it was (`same`): one quiet line that opens to all of it. */
+export const ChangedTurn = ({ turn, vendor, acts, next, same }: { turn: TurnLog; vendor: Vendor; acts: TurnActs; next: string | null; same: boolean }): React.JSX.Element => (
+  <Fold className="turn-changed" line={<span className="fold-words">{same ? tr`這句話後來又說了一次` : tr`這句話後來改過了`}</span>}>
     <TurnBlock turn={turn} vendor={vendor} acts={acts} next={next} />
   </Fold>
 );

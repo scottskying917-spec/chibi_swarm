@@ -151,17 +151,29 @@ function toldTurn(turn: TurnLog, heard: Set<string>): string {
   ].join('\n');
 }
 
-/** The turns that were in this conversation itself: not those it has from the one it was branched from, which no conversation of a vendor's that this one goes on with has heard. */
-export const ownTurns = (log: ChatLog): readonly TurnLog[] => log.turns.slice(log.branched?.turns ?? 0);
+/** The last turn at which the conversation of `to`'s own was gone, or let go of for another that began with it (`anew`); -1: at none. */
+function lostAt(log: ChatLog, to: Vendor): number {
+  const from = log.branched?.turns ?? 0;
+  return log.turns.findLastIndex((turn, at) => at >= from && (turn.prompt?.anew === to || (turn.vendor === to && turn.events.some((e) => e.type === 'turn-ended' && e.trouble === 'session-missing'))));
+}
+/** Where the one begins that it goes on with: at the first turn that is not from the conversation this was branched from, or where the one before was lost. */
+function beganAt(log: ChatLog, to: Vendor): number {
+  const lost = lostAt(log, to);
+  return Math.max(log.branched?.turns ?? 0, log.turns[lost]?.prompt?.anew === to ? lost : lost + 1);
+}
+/** How many turns there were when all that was said went to that one outside of a turn; 0: it never did. */
+export const handedTo = (log: ChatLog, to: Vendor): number => ((log.handed.get(to) ?? 0) > lostAt(log, to) ? (log.handed.get(to) ?? 0) : 0);
+/** The turns since the conversation of `to`'s own began that it goes on with. */
+export const turnsOfIts = (log: ChatLog, to: Vendor): readonly TurnLog[] => log.turns.slice(beganAt(log, to));
 
 /** The turns `to` was not there for or never heard of, and whether it had any before them; null when there are none, and what it had it still has. */
 function missedBy(log: ChatLog, to: Vendor, goesOn: boolean): { readonly turns: readonly TurnLog[]; readonly hadSome: boolean } | null {
-  const own = ownTurns(log);
+  const own = turnsOfIts(log, to);
   const heard = own.findLast((turn) => turn.vendor === to && cameLate(turn) === null && wasHeard(turn));
-  const had = goesOn ? Math.max(heard === undefined ? -1 : log.turns.indexOf(heard), (log.handed.get(to) ?? 0) - 1) : -1;
+  const had = goesOn ? Math.max(heard === undefined ? -1 : log.turns.indexOf(heard), handedTo(log, to) - 1) : -1;
   // What came late from its own terminal is in the conversation it goes on with, wherever it stands here.
   // A message that began no turn never went out, whether its record says so or was cut short before that: what goes with it is the person's to give again.
-  const turns = (onItsWay(log) ? log.turns.slice(0, -1) : log.turns).slice(had + 1).filter((turn) => turn.number !== null && !(goesOn && turn.vendor === to && cameLate(turn) === 'known'));
+  const turns = (onItsWay(log) ? log.turns.slice(0, -1) : log.turns).slice(had + 1).filter((turn) => turn.number !== null && !(goesOn && own.includes(turn) && turn.vendor === to && cameLate(turn) === 'known'));
   return turns.some((turn) => turn.vendor !== to || cameLate(turn) === 'apart' || mayBeLost(turn) || ((!goesOn || !own.includes(turn)) && wasHeard(turn))) ? { turns, hadSome: had >= 0 } : null;
 }
 

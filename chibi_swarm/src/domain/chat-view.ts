@@ -33,7 +33,7 @@ export type ChatNews = { readonly type: 'record'; readonly record: ChatRecord } 
 export type TurnLog = {
   /** Who led when it began; null where that is not known yet. */
   readonly vendor: Vendor | null;
-  readonly prompt: { readonly message: string; readonly text: string; readonly attached?: readonly Attached[] | undefined; readonly at: string; /** It calls a meeting. */ readonly meeting?: boolean; /** Whom, over what, and whether they are to answer one another. */ readonly called?: readonly Vendor[]; readonly about?: MeetsAbout; readonly mutual?: true; /** The message it takes the place of. */ readonly instead?: string } | null;
+  readonly prompt: { readonly message: string; readonly text: string; readonly attached?: readonly Attached[] | undefined; readonly at: string; /** It calls a meeting. */ readonly meeting?: boolean; /** Whom, over what, and whether they are to answer one another. */ readonly called?: readonly Vendor[]; readonly about?: MeetsAbout; readonly mutual?: true; /** This vendor begins a new conversation of its own with it. */ readonly anew?: Vendor; /** The message it takes the place of. */ readonly instead?: string } | null;
   /** The message started no turn: it was not taken, or nobody can say. */
   readonly lost: { readonly how: 'failed' | 'unsure'; readonly why: Why | null } | null;
   readonly number: number | null;
@@ -154,7 +154,7 @@ export function follow(log: ChatLog, heard: readonly ChatNews[]): ChatLog {
       case 'prompt': {
         if (byMessage(record.message) >= 0) break;
         const why = log.refusals.get(record.message);
-        add({ ...EMPTY_TURN, prompt: { message: record.message, text: record.text, attached: record.attached, at: record.at, ...((record.meeting === true || log.called.has(record.message)) && { meeting: true }), ...(record.called !== undefined && { called: record.called }), ...(record.about !== undefined && { about: record.about }), ...(record.mutual === true && { mutual: true as const }), ...(record.instead !== undefined && { instead: record.instead }) }, lost: why === undefined ? null : { how: 'failed', why } });
+        add({ ...EMPTY_TURN, prompt: { message: record.message, text: record.text, attached: record.attached, at: record.at, ...((record.meeting === true || log.called.has(record.message)) && { meeting: true }), ...(record.called !== undefined && { called: record.called }), ...(record.about !== undefined && { about: record.about }), ...(record.mutual === true && { mutual: true as const }), ...(record.anew !== undefined && { anew: record.anew }), ...(record.instead !== undefined && { instead: record.instead }) }, lost: why === undefined ? null : { how: 'failed', why } });
         break;
       }
       case 'prompt-state': {
@@ -556,7 +556,7 @@ export const ASK_WORDS: Readonly<Record<AskState, string>> = {
 export const askWords = (state: AskState, question: boolean): string => (question && state === 'expired' ? tr`連線中斷，這個問題不用回答了` : question && state === 'unconfirmed' ? tr`連線中斷，它可能沒收到你的回答` : ASK_WORDS[state]);
 
 /** What is said when something cannot go on, with what to do next, and the one button that helps: none for most. */
-export type Help = { readonly words: string; readonly button: 'sign-in' | 'new' | 'place' | null };
+export type Help = { readonly words: string; readonly button: 'sign-in' | 'new' | 'place' | 'anew' | null };
 export function troubleWords(why: Why, vendor: Vendor): Help {
   const name = NAMES[vendor];
   switch (why) {
@@ -583,7 +583,7 @@ export function troubleWords(why: Why, vendor: Vendor): Help {
     case 'all-busy':
       return { words: tr`現在同時在做事的對話太多了。等其中一個做完，再說一次。`, button: null };
     case 'in-use':
-      return { words: tr`這段對話正在別的地方使用。把那邊關掉，再說一次。`, button: null };
+      return { words: vendor === 'gpt' ? tr`這段對話也在別的 GPT 程式裡開著，像是 Codex，一次只有一邊能用。把那邊完全關掉，右下角的小圖示也要，再說一次就好。` : tr`這段對話正在別的地方使用。把那邊關掉，再說一次。`, button: 'anew' };
     case 'own-settings':
       return { words: tr`這個專案附了會自己執行的設定，${name} 沒辦法在關著它們的時候開工。看一下聊天最上面那一條，決定要不要打開，或到分工板換別人當主控。`, button: null };
     case 'crashed':

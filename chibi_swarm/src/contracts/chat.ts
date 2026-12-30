@@ -414,9 +414,12 @@ export const ChatCommand = z.discriminatedUnion('type', [
    * talk it over before the leading one puts together what they say (「開會」); the leading one may be one of them, and then says what it thinks like the others first.
    * `mutual`: they answer one another until they agree; otherwise each says once what it thinks.
    * `about`: what a meeting is to come to besides what they think: a proposed board, or a few changes to the one in use.
-   * `instead`: the person's last message, which this one takes the place of; what went with that goes with this one as well, unless it is said what does (`attached`). */
-  z.strictObject({ type: z.literal('send'), chat: ChatId, message: Id, text: z.string().max(400_000), attached: z.array(Sent).max(ATTACHED_MOST).optional(), mode: z.enum(MODES).optional(), modeFor: z.enum(VENDORS).optional(), lead: z.enum(VENDORS).optional(), meeting: z.array(z.enum(VENDORS)).min(1).max(VENDORS.length).optional(), mutual: z.literal(true).optional(), about: z.enum(MEETS_ABOUT).optional(), instead: Id.optional() })
-    .refine(saysSomething, 'a message says something')
+   * `instead`: the person's last message, which this one takes the place of; what went with that goes with this one as well, unless it is said what does (`attached`).
+   * `anew`: that message failed for something else has this vendor's own conversation open. It is let go of: the vendor begins another, and is told all that was said. */
+  z.strictObject({ type: z.literal('send'), chat: ChatId, message: Id, text: z.string().max(400_000), attached: z.array(Sent).max(ATTACHED_MOST).optional(), mode: z.enum(MODES).optional(), modeFor: z.enum(VENDORS).optional(), lead: z.enum(VENDORS).optional(), meeting: z.array(z.enum(VENDORS)).min(1).max(VENDORS.length).optional(), mutual: z.literal(true).optional(), about: z.enum(MEETS_ABOUT).optional(), instead: Id.optional(), anew: z.enum(VENDORS).optional() })
+    // One said once more has with it what went with it then.
+    .refine((one) => saysSomething(one) || one.anew !== undefined, 'a message says something')
+    .refine(({ instead, anew }) => anew === undefined || instead !== undefined, 'only a message that failed is said to a new conversation')
     .refine(({ meeting, about, mutual }) => (about === undefined && mutual === undefined) || meeting !== undefined, 'only a meeting is to come to something, or is held one way or another')
     .refine(({ instead, meeting }) => instead === undefined || meeting === undefined, 'a changed message calls no meeting'),
   z.strictObject({ type: z.literal('stop'), chat: ChatId, turn: z.number().int().positive() }),
@@ -482,7 +485,7 @@ const Records = z.discriminatedUnion('type', [
   /** All that was said so far went to this one outside of a turn: before a terminal was opened with its program. */
   z.strictObject({ ...KEPT, type: z.literal('handed'), vendor: z.enum(VENDORS) }),
   /** `instead`: the message of the person's that this one takes the place of: they changed it. `meeting`: it calls one, whatever came of it, or has another one lead one to its end; `called`: whom, `about`: over what, where that is the division of the work, and `mutual`: they are to answer one another. */
-  z.strictObject({ ...KEPT, type: z.literal('prompt'), message: Id, text: z.string().max(400_000), attached: z.array(Attached).max(ATTACHED_MOST).optional(), instead: Id.optional(), meeting: z.literal(true).optional(), called: z.array(z.enum(VENDORS)).min(1).max(VENDORS.length).optional(), about: z.enum(MEETS_ABOUT).optional(), mutual: z.literal(true).optional() }).refine(saysSomething, 'a message says something'),
+  z.strictObject({ ...KEPT, type: z.literal('prompt'), message: Id, text: z.string().max(400_000), attached: z.array(Attached).max(ATTACHED_MOST).optional(), instead: Id.optional(), meeting: z.literal(true).optional(), called: z.array(z.enum(VENDORS)).min(1).max(VENDORS.length).optional(), about: z.enum(MEETS_ABOUT).optional(), mutual: z.literal(true).optional(), /** From here on this vendor has another conversation of its own than before. */ anew: z.enum(VENDORS).optional() }).refine(saysSomething, 'a message says something'),
   /**
    * A message that started no turn. `failed`: the host said it could not take it. `unsure`: the app went down before
    * the host said anything, so it may or may not have gone out; it is never sent again by itself.
