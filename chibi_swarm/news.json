@@ -1,34 +1,34 @@
 {
-  "version": "1.0.2",
+  "version": "1.0.5",
   "news": [
-    "打開更快：房間大約 0.75 秒就好，之前要 1 秒。",
-    "輸入框打「/」會列出常用指令：開新對話、整理對話、開會、你常用的話，還有主控會的技能。",
-    "裝技能之前，可以請主控先看一遍，告訴你有沒有危險。裝不裝還是你決定。",
-    "有新版時，房間裡的禮物盒會發光，按一下就能更新。",
-    "第一次打開時，右上角就能換語言：繁體中文、English、日本語。",
-    "查新版時網路剛好不通，過幾分鐘會自己再查一次。",
-    "更新後第一次打開，會先告訴你這一版改了什麼。",
+    "聊天室可以搬到左邊：按住上方空白處，拖到另一邊放開，就和辦公室互換。",
+    "沒有的家具可以請 AI 畫：在「佈置」寫一句話，畫好先給你看，再放進房間。",
+    "自創角色的手全部重畫，拇指和手指都在對的位置。走路、打字、坐著等動作也更像真人，開始時不再卡一下。",
+    "自創角色頭昏時是單純的蚊香眼；在「換造型」看打字時，鍵盤也橫放在面前了。",
+    "照你的圖畫角色時，不會再多加花邊、金邊這些原圖沒有的東西。",
+    "換造型選「我自己按」時，「複製圖一」和「複製圖二」現在真的會複製。",
+    "你在用別的視窗時更省電腦資源，通知和提示音照常。",
     "更新內容的視窗會快速淡入、淡出，不再突然消失。"
   ],
   "elsewhere": {
     "en": [
-      "Opens faster: the room is ready in about 0.75 seconds. It used to take 1.",
-      "Type \"/\" in the input for a list of shortcuts: new chat, tidy up, meeting, your saved phrases and the skills the lead has.",
-      "Before you add a skill, the lead can read it for you and say whether it looks dangerous. Adding it is still up to you.",
-      "When there is a newer version, the gift box in the room glows. Click it to update.",
-      "On the very first page you can now switch the language at the top right: 繁體中文, English or 日本語.",
-      "If there is no connection when it looks for a newer version, it tries again by itself a few minutes later.",
-      "The first time you open it after an update, it tells you what is new.",
+      "The chat can go to the left: hold the empty space at its top, drag it across and let go. It trades places with the office.",
+      "An AI can draw furniture that is missing: describe it in one line under “Arrange”. You see it first, then it goes into the room.",
+      "Characters you make have new hands, with thumbs and fingers where they belong. Walking, typing, sitting and the rest look natural and start without a hitch.",
+      "Characters you make now have plain spiral eyes when they are dizzy, and under “Looks” the keyboard lies the right way round.",
+      "When a character is drawn from your picture, no trims or other details are added that your picture does not have.",
+      "When you change a look with “I'll do it myself”, “Copy Picture 1” and “Copy Picture 2” now really copy.",
+      "It uses less of your computer while you work in another window. Notices and sounds still come as usual.",
       "The window that tells you what is new now fades in and out quickly instead of vanishing at once."
     ],
     "ja": [
-      "起動が速くなりました。お部屋は約0.75秒で準備できます（これまでは約1秒）。",
-      "入力欄に「/」と打つと、よく使う指示が並びます。新しい会話、会話の整理、会議、保存した言葉、リーダーのスキルなどです。",
-      "スキルを入れる前に、危ないところがないかリーダーに読んでもらえます。入れるかどうかはあなたが決めます。",
-      "新しいバージョンがあると、お部屋のプレゼント箱が光ります。クリックすると更新できます。",
-      "最初の画面の右上で、言語を切り替えられます（繁體中文・English・日本語）。",
-      "新しいバージョンの確認中にネットがつながらなくても、数分後に自動でもう一度確認します。",
-      "更新後に初めて開くと、変わったところをお知らせします。",
+      "チャットを左に移せます。上のあいている所を押したまま反対側へ動かして放すと、オフィスと入れ替わります。",
+      "ない家具はAIに描いてもらえます。「模様替え」でひとこと書くと、できた絵を確かめてからお部屋に置けます。",
+      "自分で作ったキャラの手をすべて描き直しました。歩く、打つ、座るなどの動きもより自然になり、動き出しも引っかかりません。",
+      "自分で作ったキャラは、目を回すとシンプルなぐるぐる目になります。「着せ替え」で打つときのキーボードも正しい向きになりました。",
+      "あなたの絵からキャラを描くとき、元の絵にないフリルや金の縁取りなどを足さなくなりました。",
+      "着せ替えで「自分で操作する」を選んだとき、画像1と画像2のコピーボタンが正しく働くようになりました。",
+      "ほかのウィンドウを使っている間、パソコンへの負担が軽くなりました。通知と音はこれまでどおり届きます。",
       "更新内容のお知らせが、すばやくふわっと現れて消えるようになりました。"
     ]
   }

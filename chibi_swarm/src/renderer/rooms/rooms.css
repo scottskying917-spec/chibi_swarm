@@ -719,3 +719,157 @@
   .piece-buttons > button:active,
   .piece-card:active { transform: none; }
 }
+
+/* The person's own furniture (「自己畫的」), over the app's: what was drawn just now, one more to be drawn, and all of theirs. */
+.own-pieces {
+  padding-bottom: 14px;
+  border-bottom: 2px dashed var(--bg-card-alt);
+}
+
+.own-pieces > .made-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.made-card {
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr);
+  gap: 8px 12px;
+  align-items: center;
+  padding: 10px;
+  border: 1.5px solid var(--confirm);
+  border-radius: 14px;
+  background: var(--bg-card);
+}
+
+.made-card > .look-row {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.made-card .template-name {
+  padding-right: 0;
+}
+
+.made-picture {
+  display: grid;
+  place-items: center;
+  height: 111px;
+  border-radius: 9px;
+  background: #E9E4EE;
+}
+
+.made-picture > img {
+  display: block;
+  width: 148px;
+  height: 111px;
+  object-fit: contain;
+}
+
+.make-form {
+  display: grid;
+  gap: 9px;
+  margin-bottom: 12px;
+  padding: 12px;
+  border: 1.5px solid color-mix(in srgb, var(--outline) 24%, var(--bg-card));
+  border-radius: 14px;
+  font-size: 13.5px;
+}
+
+.make-form > label {
+  font-weight: 700;
+}
+
+.make-form > .look-row,
+.make-form > .look-note,
+.make-form > .look-why {
+  margin: 0;
+}
+
+.make-form .look-draw-who {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.make-next > ul,
+.make-sizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 5px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.make-next > ul > li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 3px 4px 3px 10px;
+  border-radius: 99px;
+  background: var(--bg-card-alt);
+  overflow-wrap: anywhere;
+}
+
+.make-next button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.make-next svg,
+.piece-new svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.make-sizes {
+  margin: 0;
+}
+
+.make-sizes > button {
+  padding: 5px 11px;
+  border: 1.5px solid color-mix(in srgb, var(--outline) 34%, var(--bg-card));
+  border-radius: 99px;
+  background: var(--bg-card);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.make-sizes > button[aria-checked='true'] {
+  border-color: var(--confirm);
+  background: var(--pending-soft);
+  font-weight: 700;
+}
+
+.make-sizes > button:focus-visible,
+.make-next button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.piece-new .piece-card-picture {
+  color: #55506A;
+}
+
+.asked-draw {
+  justify-self: start;
+  margin-top: 4px;
+}
+
+.own-pieces > ul > li {
+  position: relative;
+}

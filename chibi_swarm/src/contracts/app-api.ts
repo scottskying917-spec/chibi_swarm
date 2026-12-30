@@ -5,9 +5,10 @@ import { ChatCommand, ChatId, type ChatEvent, type ChatRecord, type ChatSummary,
 import type { FileLook } from './file-look.ts';
 import type { HostRefusal, HowMuch, ReadBack, Search, ShownNow } from './host.ts';
 import { LANGUAGES } from './language.ts';
-import { CharacterToDraw, DrawingId, DrawingToChange, FileThere, GivenPicture, NOT_WANTED_MOST, PageDrawing, PICTURE_THERE_MOST, PoseToDraw, type CameDown, type Drawn, type DrawnCharacter, type KeptDrawing, type OnPage } from './drawing.ts';
+import { CharacterToDraw, DrawingId, DrawingToChange, FileThere, GivenPicture, NOT_WANTED_MOST, PageDrawing, PICTURE_THERE_MOST, PieceToDraw, PoseToDraw, type CameDown, type Drawn, type DrawnCharacter, type KeptDrawing, type OnPage } from './drawing.ts';
 import { ToDress, type Dressed } from './dressing.ts';
 import { FIRST_SLOTS, Fit, LookId, LookName, LookNature, MadeOf, NewPicture, Slot, type Look, type LookGiven, type LookTaken, type Worn } from './looks.ts';
+import { NewPiece, PieceKindId, type OwnPiece } from './own-pieces.ts';
 import { plainLine } from './plain-text.ts';
 import type { OwnSettings } from './own-settings.ts';
 import { Phrases, type Phrase } from './phrases.ts';
@@ -222,6 +223,8 @@ export type AppState = {
   readonly worn: Worn;
   /** What was drawn for the person of characters they gave, the newest first. */
   readonly drawings: readonly KeptDrawing[];
+  /** The furniture that was drawn for the person, the newest first. */
+  readonly pieces: readonly OwnPiece[];
   readonly settings: Settings;
   /** The sentences the person says often. */
   readonly phrases: readonly Phrase[];
@@ -332,6 +335,10 @@ export const AppAsk = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('look-draw-change'), ...DrawingToChange.shape }),
   z.strictObject({ type: z.literal('look-draw-pose'), ...PoseToDraw.shape }),
   z.strictObject({ type: z.literal('look-draw-stop') }),
+  /** Has one of theirs draw a piece of furniture; what the page has cut out of such a picture is kept; and one goes for good, also out of every room and template. */
+  z.strictObject({ type: z.literal('piece-draw'), ...PieceToDraw.shape }),
+  z.strictObject({ type: z.literal('piece-keep'), ...NewPiece.shape }),
+  z.strictObject({ type: z.literal('piece-remove'), id: PieceKindId }),
   /** Has one of theirs put a character together out of the wardrobe, or a room out of the furniture, in words. Nothing of it is kept, and `look-draw-stop` gives it up as well. */
   z.strictObject({ type: z.literal('look-dress'), ...ToDress.shape }),
   /**
@@ -462,6 +469,9 @@ type Values = {
   'look-draw': DrawnCharacter;
   'look-draw-change': DrawnCharacter;
   'look-draw-pose': Drawn;
+  'piece-draw': Drawn;
+  /** What it is kept as; null: it could not be. */
+  'piece-keep': string | null;
   'look-dress': Dressed;
   'page-draw': OnPage;
   'page-came': CameDown | null;

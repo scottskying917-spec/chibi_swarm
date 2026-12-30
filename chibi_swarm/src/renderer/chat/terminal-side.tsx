@@ -25,7 +25,7 @@ export function TerminalSide({ place, view, lacks, still, hold, room, onBack, on
   const words = terminalWords(stands, view.why, vendor, lacks);
   return (
     <div className="terminal" inert={still}>
-      <header className="chat-head chat-head-row terminal-head">
+      <header className="chat-head chat-head-row terminal-head" data-grip="">
         <TerminalOf vendor={vendor} />
         <button ref={back} type="button" className="head-button" onClick={onBack}>
           {tr`回聊天`}

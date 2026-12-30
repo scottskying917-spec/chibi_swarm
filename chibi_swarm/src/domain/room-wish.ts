@@ -1,11 +1,12 @@
 import type { FurnitureKind } from '../contracts/office-data.ts';
 import { TEMPLATE_NAME_MOST } from '../contracts/rooms.ts';
-import { lastIn, missingLines, saidLine, SAYS_MOST, wishBlock, wishLine, type Raw } from './model-answer.ts';
+import { lastIn, MISSING_LINE_MOST, MISSING_MOST, missingLines, saidLine, SAYS_MOST, wishBlock, wishLine, type Raw } from './model-answer.ts';
 import { personsLanguage } from './person-language.ts';
+import { isPieceSize, type PieceSize } from './piece-words.ts';
 import { ROOM_COLOURS } from './room-colours.ts';
 import { nameIn } from './room-edit.ts';
 import { holdsOf, OF_WORK, PLACES_LEAST, PLACES_MOST, settled, WISHES_MOST, type Settled, type Wish } from './room-settle.ts';
-import { facingOf, footprintOf, FURNITURE, kindsIn, ROOM_SIZES, ROOMS } from './room.ts';
+import { facingOf, footprintOf, FURNITURE, isOwnKind, isPutAway, kindsIn, ROOM_SIZES, ROOMS } from './room.ts';
 
 /**
  * Having a model arrange a room by a sentence or a picture (「AI 幫我排」): the words it is asked with, which hold every
@@ -46,11 +47,11 @@ Roughly right is enough. The app puts each thing on the free tiles nearest to wh
 "name", "says" and "missing" are for the person to read: write them in ${language}.
 - "name": what this room is called, two to eight signs, or one to three words, ${TEMPLATE_NAME_MOST} letters at the most.
 - "says": one sentence of at most 40 signs (in a language written with letters, 100 letters) that makes one want to walk in. Not a list of the furniture, which the person sees.
-- "missing": what was plainly wished for and there is nothing like in the list. Each in two to eight signs (or one to three words, 24 letters at the most), the most important first, 8 at the most; [] where nothing is missing.
+- "missing": what was plainly wished for and there is nothing like in the list. Each in two to eight signs (or one to three words, 24 letters at the most), the most important first, 8 at the most; [] where nothing is missing. "tiles" with it is how much floor such a thing takes, "1x1", "2x1", "2x2" or "3x2", for a piece of furniture or a thing that stands on the floor by itself: the app can draw that for the person afterwards. It is null for all else: what hangs, what lies on a table or on the floor, a view, a light, a person or an animal.
 "wall" and "floor" are the name of a colour, or null for the style's own, which its furniture was drawn for: take another only where the wish wants it.
 "walls" holds what hangs: "at" is there ONE number, how many tiles its nearer end is from the corner where the walls meet. "areas" holds everything else, by its area; in each the most important thing comes first. "on" lists the small things on its top. "faces" or "runs" only where the list says a thing has it.
 Answer with nothing but one JSON object of this form, whole, with the words in <> replaced:
-{"v":1,"name":"<name>","says":"<sentence>","missing":[],"style":"<style>","wall":<colour or null>,"floor":<colour or null>,"size":"<size>","walls":[{"id":"<id>","wall":"<west or north>","at":<number>}],"areas":[{"is":"<what it is for>","things":[{"id":"work","at":[<x>,<y>],"faces":"<east or south>","lead":<true or false>,"on":["<id>"]},{"id":"<id>","at":[<x>,<y>],"faces":"<side>"},{"id":"<id>","at":[<x>,<y>],"runs":"<x or y>","on":["<id>"]}]}]}`;
+{"v":1,"name":"<name>","says":"<sentence>","missing":[{"what":"<name>","tiles":"<tiles or null>"}],"style":"<style>","wall":<colour or null>,"floor":<colour or null>,"size":"<size>","walls":[{"id":"<id>","wall":"<west or north>","at":<number>}],"areas":[{"is":"<what it is for>","things":[{"id":"work","at":[<x>,<y>],"faces":"<east or south>","lead":<true or false>,"on":["<id>"]},{"id":"<id>","at":[<x>,<y>],"faces":"<side>"},{"id":"<id>","at":[<x>,<y>],"runs":"<x or y>","on":["<id>"]}]}]}`;
 
 /** The size a room comes in, by a name of its own here: the app has none for it. */
 const USUAL = 'usual';
@@ -154,6 +155,13 @@ function lineOf(style: string, id: string): string {
   return `${id} ${nameIn(room, id)}${said === '' ? '' : ` [${said}]`}: ${use}`;
 }
 
+/** The furniture that was drawn for the person: it goes with every style, and is there to be used where it suits the wish. */
+function ownWords(): readonly string[] {
+  const style = Object.keys(ROOMS)[0]!;
+  const ids = Object.keys(kindsIn(ROOMS[style]!)).filter((id) => isOwnKind(id) && !isPutAway(id));
+  return ids.length === 0 ? [] : ['', '# Drawn for the person, in every style, on the floor (in "areas"); take one only where it suits the wish', ...ids.map((id) => lineOf(style, id))];
+}
+
 /** Everything there is to arrange a room with: what all styles have, then each style with what is its own. */
 export function furnitureWords(): string {
   const styles = Object.keys(ROOMS);
@@ -183,6 +191,7 @@ export function furnitureWords(): string {
       const lacks = ids.filter((id) => isCommon(id) && !offered(style, id));
       return [`## ${style} ${ROOMS[style]!.name}: ${LOOKS[style] ?? ''}${lacks.length === 0 ? '' : ` (it has no ${lacks.join(', ')})`}`, ...ids.filter((id) => !isCommon(id) && offered(style, id)).map((id) => `${lineOf(style, id)}${FURNITURE.kinds[id]!.wall !== undefined ? ' (on a wall)' : ''}`)];
     }),
+    ...ownWords(),
     '',
     '# Colours',
     `"wall": ${colours('wall')}`,
@@ -235,12 +244,23 @@ function wishOf(style: string, raw: unknown, area: number): readonly Wish[] {
   const [x, y] = [numberIn(listOf(at)[0]), numberIn(listOf(at)[1])];
   if (id === 'work') return [{ is: 'work', area, x, y, lead: raw.lead === true, turned: raw.faces === 'east' ? true : raw.faces === 'south' ? false : null, on }];
   const kind = kindsIn(ROOMS[style]!)[id];
-  if (kind === undefined || ROOMS[style]!.without.includes(id)) return [];
+  if (kind === undefined || ROOMS[style]!.without.includes(id) || isPutAway(id)) return [];
   if (kind.wall !== undefined) return [{ is: 'wall', kind: id, wall: raw.wall === 'north' ? 'y0' : 'x0', at: numberIn(at) }];
   return [{ is: 'floor', area, kind: id, x, y, turned: turnedFor(kind, raw), on }];
 }
 
-export type RoomAnswer = Settled & { /** What the room is called: it can be kept under that name. */ readonly name: string; /** The room in a sentence. */ readonly says: string; /** What was wished for and there is not. */ readonly missing: readonly string[] };
+export type RoomAnswer = Settled & { /** What the room is called: it can be kept under that name. */ readonly name: string; /** The room in a sentence. */ readonly says: string; /** What was wished for and there is not. */ readonly missing: readonly string[]; /** Which of that can be drawn. */ readonly drawable: readonly Drawable[] };
+/** Something there is not, that stands on the floor, and how much of it it takes. */
+export type Drawable = { readonly what: string; readonly size: PieceSize };
+/** Out of what a model said is missing, or of what is kept of that. */
+export const drawableIn = (missing: unknown): readonly Drawable[] => {
+  const found = listOf(missing).flatMap((one): Drawable[] => {
+    if (!isObject(one)) return [];
+    const [what, size] = [saidLine(one.what, MISSING_LINE_MOST), one.size ?? one.tiles];
+    return what === '' || !isPieceSize(size) ? [] : [{ what, size }];
+  });
+  return found.filter(({ what }, i) => found.findIndex((one) => one.what === what) === i).slice(0, MISSING_MOST);
+};
 
 /** What it chose out of another style, each once: this one has nothing like it, which is no matter of place. */
 const foreignIn = (style: string, things: readonly unknown[]): readonly string[] => [
@@ -262,7 +282,8 @@ export const readRoom = (answer: string): RoomAnswer | null =>
       // A name of nothing but signs that cannot be seen is none.
       name: /[\p{L}\p{N}\p{P}\p{S}]/u.test(name) ? name : ROOMS[style]!.name,
       says: saidLine(raw.says, SAYS_MOST),
-      missing: missingLines([...new Set([...missingLines(raw.missing), ...foreignIn(style, [...hung, ...standing.flat()])])]),
+      drawable: drawableIn(raw.missing),
+      missing: missingLines([...new Set([...missingLines(listOf(raw.missing).map((one) => (isObject(one) ? one.what : one))), ...foreignIn(style, [...hung, ...standing.flat()])])]),
     };
   });
 

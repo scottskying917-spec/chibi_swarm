@@ -65,7 +65,8 @@ export function tryCut({ data, width, height }: Dots, points: readonly (readonly
   return typeof cut === 'string' ? cut : { dots, cut };
 }
 
-async function inWebp(canvas: OffscreenCanvas): Promise<Uint8Array<ArrayBuffer> | null> {
+/** A canvas as a picture that is kept: as good as fits. */
+export async function inWebp(canvas: OffscreenCanvas): Promise<Uint8Array<ArrayBuffer> | null> {
   for (const quality of [0.92, 0.8, 0.6]) {
     const blob = await canvas.convertToBlob({ type: 'image/webp', quality });
     if (blob.type === 'image/webp' && blob.size <= LOOK_BYTES_MOST) return new Uint8Array(await blob.arrayBuffer());
@@ -140,7 +141,10 @@ const SMALL_BY = 6;
 export async function copyPicture(address: string, turned = false): Promise<boolean> {
   try {
     const made = (async (): Promise<Blob> => {
-      const picture = await createImageBitmap(await (await fetch(address)).blob());
+      // Not fetched: the page may show what it made itself (`blob:`), and may not fetch it (its Content-Security-Policy).
+      const image = Object.assign(new Image(), { src: address });
+      await image.decode();
+      const picture = await createImageBitmap(image);
       const edge = 24;
       // A hand is a small picture: whoever draws after it has to see its fingers.
       const by = Math.max(1, Math.min(SMALL_BY, Math.floor(SEEN / Math.max(picture.width, picture.height))));

@@ -8,6 +8,7 @@ import { sendsBy } from '../chat/talk-input.tsx';
 import { menuKeys, Popover } from '../frame/popover.tsx';
 import { PieceCard, useDrawn } from './piece-card.tsx';
 import { roomArrange } from './room-arrange.ts';
+import type { OwnPiecesProps } from './own-pieces.tsx';
 import type { RoomAskPageProps } from './room-ask-page.tsx';
 import { ShellPage, type ShellPageProps } from './shell-page.tsx';
 import { freeName } from './template-name.ts';
@@ -35,16 +36,22 @@ export type RoomPanelProps = {
   tab: RoomTab;
   onTab(tab: RoomTab): void;
   /** What 「AI 幫我排」 needs besides. */
-  ask: Omit<RoomAskPageProps, 'room' | 'templates'>;
+  ask: Omit<RoomAskPageProps, 'room' | 'templates' | 'onMake'>;
+  /** What 「自己畫的」 does. */
+  own: Omit<OwnPiecesProps, 'onSetup'>;
 };
 /** With the form and all that opens a picture: loaded when it is first opened. */
+const OwnPieces = lazy(() => import('./own-pieces.tsx').then((its) => ({ default: its.OwnPieces })));
 const RoomAskPage = lazy(() => import('./room-ask-page.tsx').then((its) => ({ default: its.RoomAskPage })));
 
 const styleName = (style: string): string => ROOMS[style]?.name ?? style;
 
-function Furniture({ room: { style, room }, onAdd }: Pick<RoomPanelProps, 'room' | 'onAdd'>): React.JSX.Element {
+function Furniture({ room: { style, room }, onAdd, own, ask }: Pick<RoomPanelProps, 'room' | 'onAdd' | 'own' | 'ask'>): React.JSX.Element {
   return (
     <>
+      <Suspense>
+        <OwnPieces {...own} room={{ style, room }} onAdd={onAdd} onSetup={ask.onSetup} />
+      </Suspense>
       {offeredIn(room).map(({ group, kinds }) => (
         <section key={group} className="piece-group">
           <h3>{group}</h3>
@@ -263,14 +270,22 @@ export function RoomPanel(props: RoomPanelProps): React.JSX.Element {
       </div>
       <div key={tab} className="room-panel-page" role="tabpanel" id="room-panel-page" aria-labelledby={`room-tab-${tab}`}>
         {tab === 'pieces' ? (
-          <Furniture room={props.room} onAdd={props.onAdd} />
+          <Furniture {...props} />
         ) : tab === 'shell' ? (
           <ShellPage room={props.room} onColour={props.onColour} onSize={props.onSize} />
         ) : tab === 'templates' ? (
           <Templates {...props} />
         ) : (
           <Suspense>
-            <RoomAskPage {...props.ask} room={props.room} templates={props.templates} />
+            <RoomAskPage
+              {...props.ask}
+              room={props.room}
+              templates={props.templates}
+              onMake={(some) => {
+                props.own.making.want(some);
+                onTab('pieces');
+              }}
+            />
           </Suspense>
         )}
       </div>

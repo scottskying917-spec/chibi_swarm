@@ -5,6 +5,7 @@ import { NO_UPDATE } from '../contracts/update.ts';
 import { FIRST_SET } from '../domain/board-set.ts';
 import { FIRST_BOARD, inOurs } from '../domain/board.ts';
 import { ours } from '../words/tr.ts';
+import { tellPieces } from './rooms/own-images.ts';
 
 declare global {
   interface Window {
@@ -18,7 +19,7 @@ declare global {
  * of the main process. Everything of the page that shows the state reads it here.
  */
 let state: AppState | null = null;
-const FIRST_STATE: AppState = { projects: [], rooms: {}, allowances: [], vendors: [], board: FIRST_BOARD, boards: FIRST_SET, atWork: {}, talks: {}, takenOver: {}, arranged: {}, templates: [], looks: [], worn: {}, drawings: [], settings: FIRST_SETTINGS, phrases: TO_BEGIN_WITH.phrases, chats: [], waiting: [], queues: {}, hooks: [], missed: false, setups: [], newModels: [], update: NO_UPDATE };
+const FIRST_STATE: AppState = { projects: [], rooms: {}, allowances: [], vendors: [], board: FIRST_BOARD, boards: FIRST_SET, atWork: {}, talks: {}, takenOver: {}, arranged: {}, templates: [], looks: [], worn: {}, drawings: [], pieces: [], settings: FIRST_SETTINGS, phrases: TO_BEGIN_WITH.phrases, chats: [], waiting: [], queues: {}, hooks: [], missed: false, setups: [], newModels: [], update: NO_UPDATE };
 const watchers = new Set<() => void>();
 const hearers = new Set<(news: AppNews) => void>();
 
@@ -41,6 +42,8 @@ export const inWordsOfNow = <T extends Partial<AppState>>(news: T): T => ({
 
 const take = (next: Partial<AppState>): void => {
   note(next.rooms);
+  // Before anybody shows a room that has some of it.
+  if (next.pieces !== undefined) tellPieces(next.pieces);
   // News that came before the first whole state is in that state already.
   if (state === null) return;
   state = { ...state, ...next };
@@ -72,6 +75,7 @@ function begin(): void {
   void ask({ type: 'hello' }).then((reply) => {
     state = reply.ok ? inWordsOfNow(reply.value) : FIRST_STATE;
     note(state.rooms);
+    tellPieces(state.pieces);
     for (const told of watchers) told();
   });
 }

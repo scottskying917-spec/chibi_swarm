@@ -5,6 +5,7 @@ import { nameIn, nudged, putIn, takenOut, turnedRound, withNew, withPiece, type 
 import { inTurn } from '../../domain/room-view.ts';
 import { amended, arrangedAs, begunWith, doneAgain, stepped, takenBack, type History, type OwnRooms } from '../../domain/room-history.ts';
 import { resized } from '../../domain/room-size.ts';
+import { isPutAway } from '../../domain/room.ts';
 import { roomWith, type StyledRoom } from '../../domain/own-room.ts';
 import { tr } from '../../words/tr.ts';
 
@@ -53,6 +54,8 @@ export type Arranger = {
   use(template: Pick<SavedRoom, 'name' | 'style'> & Arrangement): void;
   /** The room as its style came. */
   useOriginal(): void;
+  /** This kind of furniture is there no longer: it is out of the room, and out of every step back and forth. */
+  forget(kind: string): void;
   /** Says this to whoever arranges the room, if somebody does. */
   tell(said: string): void;
 };
@@ -61,7 +64,7 @@ export type Arranger = {
 export const roomOfArranging = ({ history: { now } }: Arranging, style: string = now.style): StyledRoom => roomWith(style, now.kept[style]);
 
 /** What of a room or of a template is the person's own. */
-export const arrangementOf = (of: Arrangement): Arrangement => ({ pieces: of.pieces, ...choicesOf(of) });
+export const arrangementOf = (of: Arrangement): Arrangement => ({ pieces: of.pieces.some(({ kind }) => isPutAway(kind)) ? of.pieces.filter(({ kind }) => !isPutAway(kind)) : of.pieces, ...choicesOf(of) });
 
 /** Steps by the arrow keys that follow each other within this many milliseconds are one step back. */
 const ONE_STEP_MS = 900;
@@ -226,6 +229,14 @@ export function createArranger({ keep, now }: { keep(project: string, rooms: Own
     },
     useOriginal() {
       if (state !== null) step(stepped(state.history, arrangedAs(state.history.now, null)), { picked: null, said: tr`換回原本的樣子了。` });
+    },
+    forget(kind) {
+      const without = ({ style, kept }: OwnRooms): OwnRooms => ({ style, kept: Object.fromEntries(Object.entries(kept).map(([of, own]) => [of, { ...own, pieces: own.pieces.filter((one) => one.kind !== kind) }])) });
+      for (const [project, rooms] of unsaved) unsaved.set(project, without(rooms));
+      if (state === null) return;
+      const { now: is, before, after } = state.history;
+      const picked = kindOf(state, state.picked) === kind ? null : state.picked;
+      become({ ...state, picked, history: { now: without(is), before: before.map(without), after: after.map(without) } });
     },
     tell: (said) => state !== null && become({ ...state, said }),
   };

@@ -20,7 +20,7 @@ import { bubbled, tagFor, type Face } from '../domain/name-tags.ts';
 import { artOf, builtIn, fileIn, lookPicture, ownKey, wardrobeOf, type Dressed, type Wardrobe } from '../domain/looks.ts';
 import type { DeskView } from '../domain/office.ts';
 import { roomWith, type StyledRoom } from '../domain/own-room.ts';
-import { DEFAULT_ROOM, gridOf, kindsIn, onFloor, pictureOf, ROOMS, SEATING } from '../domain/room.ts';
+import { DEFAULT_ROOM, gridOf, isOwnKind, kindsIn, onFloor, pictureOf, ROOMS, SEATING } from '../domain/room.ts';
 import { floorOf, roomLights, type LightShape } from '../domain/room-lights.ts';
 import { dialAt, handsAt, hearthOf, TONGUES, tongueAt } from '../domain/room-live.ts';
 import { beginDay, carried, crewOf, dizzied, doesNow, helpersOf, letGo, memberIn, movedTo, nextChange, pickedUp, placedAt, viewsAt, withLeisure, wouldLand, type Day, type LiveDesks } from '../domain/room-day.ts';
@@ -35,7 +35,7 @@ import { glassOver, screenIn, screenPictures, type Screen } from '../domain/scre
 import { ALONE, screenLights, screensAt, thrownAfter, type Showing, type Thrown } from '../domain/screens.ts';
 import { closeOn } from '../domain/talk-places.ts';
 import { begunAgain } from '../domain/leisure.ts';
-import { drawsAt } from './decor-clock.ts';
+import { drawsAt, isAway } from './decor-clock.ts';
 import { leisureLink } from './leisure-link.ts';
 import { createLeisureSigns } from './leisure-signs.ts';
 import { drawShine, parcel } from './rooms/parcel.ts';
@@ -51,6 +51,7 @@ import { openPainter } from '../maker/painter.ts';
 import type { Look as Worn } from '../contracts/looks.ts';
 import { createRoomTags, type TagOnScreen } from './room-tags.ts';
 import { drawGrid, drawMark, type Mark } from './rooms/arrange-marks.ts';
+import { hearPieces } from './rooms/own-images.ts';
 import { arrangeStage, type ArrangeTold } from './rooms/room-arrange.ts';
 import { piecePhoto, roomOfOne, roomPhoto } from './rooms/room-photo.ts';
 import { drawScreen, screenView, type ScreenView } from './rooms/screen-view.ts';
@@ -410,7 +411,9 @@ async function startRoom(): Promise<Stage> {
   const app = new Application();
   // The room's own loop, not started until the room is on the page; the canvas no finer than two dots to a point.
   await app.init({ background: skyOf(placed.room), autoDensity: true, resolution: fineness(), antialias: true, autoStart: false, sharedTicker: false });
-  const { images } = parseAssetManifest(await (await fetch('./manifest.json')).json());
+  const images = { ...parseAssetManifest(await (await fetch('./manifest.json')).json()).images };
+  // Furniture that is drawn for the person is there from the moment it is told of.
+  hearPieces((pieces) => Object.assign(images, pieces));
   const own = builtIn(poseArtIn(images));
   /** The pictures of looks that could not be read, by their files: a look is drawn as if it had never had them. */
   const gone = new Set<string>();
@@ -459,6 +462,14 @@ async function startRoom(): Promise<Stage> {
       const image = images[key];
       if (image === undefined) throw new Error('no such picture');
       const response = await fetch(`./${image.file}`, { signal });
+      if (isOwnKind(key)) {
+        // The file of a piece that was drawn for the person may be gone or damaged: the rest of the room is shown all the same.
+        const own = response.ok ? await createImageBitmap(await response.blob()).catch(() => null) : null;
+        if (own?.width === image.w && own.height === image.h) return asTexture(own, key);
+        own?.close();
+        signal.throwIfAborted();
+        return asTexture(await createImageBitmap(new ImageData(image.w, image.h)), key);
+      }
       if (!response.ok) throw new Error('picture not served');
       let bitmap = await createImageBitmap(await response.blob());
       // From here on the decoded picture is this function's to close, until a texture has it.
@@ -1595,7 +1606,7 @@ async function startRoom(): Promise<Stage> {
   let left = false;
   app.ticker.update = (now = performance.now()) => {
     if (!drawsAt(now)) return;
-    left = costs.saver && !left;
+    left = costs.saver && !isAway() && !left; // It is as slow as that already while the person is away.
     if (!left) tick(now);
   };
   app.ticker.add(

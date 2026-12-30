@@ -4,6 +4,7 @@ import { VENDORS, type Vendor } from '../../contracts/activity.ts';
 import { DRESS_WISH_MOST } from '../../contracts/dressing.ts';
 import { ROOM_PIECES_MOST, TemplateName, type Arrangement } from '../../contracts/rooms.ts';
 import { saidLine, SAYS_MOST, missingLines } from '../../domain/model-answer.ts';
+import { drawableIn, type Drawable } from '../../domain/room-wish.ts';
 import { soundIn } from '../../domain/sound-room.ts';
 
 /**
@@ -20,6 +21,8 @@ export type AskedRoom = {
   readonly says: string;
   /** What was wished for and there is not. */
   readonly missing: readonly string[];
+  /** Which of that can be drawn for the person, and how large it would be. */
+  readonly drawable: readonly Drawable[];
   /** The kinds of what found no place, one for each. */
   readonly left: readonly string[];
   readonly style: string;
@@ -32,6 +35,8 @@ export type AskedRooms = {
   /** Takes one more in, for which the oldest goes where there are as many as are kept. */
   add(room: Omit<AskedRoom, 'id'>): AskedRoom;
   drop(id: string): void;
+  /** Some furniture is there no longer: it is out of all of them. */
+  again(): void;
 };
 
 const ASKED = 'chibi.room.asked';
@@ -45,6 +50,7 @@ const Kept = z.object({
   wish: any,
   says: any,
   missing: any,
+  drawable: any,
   left: z.array(z.string().max(40)).max(400).catch([]),
   style: z.string(),
   own: z.object({ pieces: z.array(z.unknown()).max(2 * ROOM_PIECES_MOST), wall: any, floor: any, size: any }),
@@ -60,7 +66,7 @@ function readFrom(text: string | null): readonly AskedRoom[] {
   const read = (Array.isArray(kept) ? kept : []).flatMap((one: unknown): AskedRoom[] => {
     const { success, data } = Kept.safeParse(one);
     const own = success ? soundIn(data.style, data.own) : null;
-    return !success || own === null || own.pieces.length === 0 ? [] : [{ ...data, wish: saidLine(data.wish, DRESS_WISH_MOST), says: saidLine(data.says, SAYS_MOST), missing: missingLines(data.missing), own }];
+    return !success || own === null || own.pieces.length === 0 ? [] : [{ ...data, wish: saidLine(data.wish, DRESS_WISH_MOST), says: saidLine(data.says, SAYS_MOST), missing: missingLines(data.missing), drawable: drawableIn(data.drawable), own }];
   });
   return read.filter(({ id }, i) => read.findIndex((one) => one.id === id) === i).slice(0, ASKED_MOST);
 }
@@ -98,6 +104,7 @@ export function createAskedRooms({ storage, newId }: { storage(): Pick<Storage, 
       return one;
     },
     drop: (id) => become(all().filter((one) => one.id !== id)),
+    again: () => become(readFrom(JSON.stringify(all()))),
   };
 }
 

@@ -149,7 +149,7 @@ export function ChatCard({ cards, onAnswer, led = null, onLed, toSay = false, on
       back={place !== null && drawn !== undefined && <TerminalSide key={where} place={place} view={drawn} lacks={missesSome(state.log, drawn.vendor)} still={still} hold={hold} room={room} onBack={onBack} onAgain={onAgain} />}
     >
       <div className="chat-card" inert={still}>
-        <header className={heads ? 'chat-head chat-head-row' : 'chat-head'}>
+        <header className={heads ? 'chat-head chat-head-row' : 'chat-head'} data-grip="">
           <h2 className={heads ? 'chat-title only-heard' : 'chat-title'}>{tr`聊天`}</h2>
           {heads && (
             <ChatHead

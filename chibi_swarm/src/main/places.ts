@@ -24,6 +24,9 @@ export type Places = {
   /** What was drawn for the person of characters they gave, and the folder with the pictures. */
   readonly drawings: string;
   readonly drawnPictures: string;
+  /** The furniture that was drawn for them, and the folder with its pictures. */
+  readonly pieces: string;
+  readonly piecePictures: string;
   readonly chats: string;
   /** What the person has said for later in the conversations. */
   readonly queue: string;
@@ -83,6 +86,8 @@ export function placesOf({ env, home, platform, dataDir, downloads, documents }:
     lookPictures: join(own, 'looks'),
     drawings: join(own, 'drawings.json'),
     drawnPictures: join(own, 'drawings'),
+    pieces: join(own, 'own-furniture.json'),
+    piecePictures: join(own, 'own-furniture'),
     chats: join(own, 'chats'),
     queue: join(own, 'queue.json'),
     here,

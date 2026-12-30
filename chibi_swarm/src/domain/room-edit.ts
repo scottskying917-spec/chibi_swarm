@@ -1,6 +1,6 @@
 import type { Piece, RoomTemplate } from '../contracts/office-data.ts';
 import { ROOM_PIECES_MOST } from '../contracts/rooms.ts';
-import { footprintOf, FURNITURE, gridOf, kindsIn, onFloor, type Kinds, type OnFloor, type OnWall } from './room.ts';
+import { footprintOf, FURNITURE, gridOf, isOwnKind, isPutAway, kindsIn, onFloor, type Kinds, type OnFloor, type OnWall } from './room.ts';
 import { beforeKeys, DESKS, floorAt, iso, KEYS, rectOf, type Box, type OnTop, type Rect } from './room-view.ts';
 import { tr } from '../words/tr.ts';
 
@@ -190,7 +190,7 @@ export const withNew = (room: RoomTemplate, piece: Piece): Piece[] => (kindsIn(r
 export function putIn(room: RoomTemplate, kindId: string, near: Point): { readonly pieces: Piece[]; readonly id: number } | null {
   const kinds = kindsIn(room);
   const kind = kinds[kindId];
-  if (kind === undefined || room.without.includes(kindId) || isFull(room)) return null;
+  if (kind === undefined || room.without.includes(kindId) || isPutAway(kindId) || isFull(room)) return null;
   const asNew = newOf(room, kindId);
   // Its foot is looked for in the room it would be in: what is on a table is where that table is.
   const cost = (piece: Piece): number => far(footOf(room, piece), near);
@@ -268,7 +268,7 @@ export function soundOf(room: RoomTemplate, pieces: Pieces): Piece[] {
   let sound: Piece[] = [];
   const known = pieces.filter((piece) => {
     const kind = kinds[piece.kind];
-    if (kind === undefined || room.without.includes(piece.kind) || ids.has(piece.id)) return false;
+    if (kind === undefined || room.without.includes(piece.kind) || isPutAway(piece.kind) || ids.has(piece.id)) return false;
     ids.add(piece.id);
     if (onWall(piece)) return kind.wall !== undefined && piece.at + kind.wall.length <= alongOf(room, piece.wall) && piece.height <= WH;
     return onTop(piece) ? kind.top === true : kind.wall === undefined;
@@ -290,11 +290,11 @@ const BY_SIZE: Readonly<Record<string, string>> = { rugblue: tr`小地毯`, rugc
 /** What a kind of furniture is called in this room. */
 export const nameIn = (room: RoomTemplate, kind: string): string => BY_SIZE[kind] ?? kindsIn(room)[kind]?.name ?? kind;
 
-/** The kinds this room can be given, by the group each is listed in, in the order the furniture is told of. */
+/** The kinds of the app's own this room can be given, by the group each is listed in, in the order the furniture is told of. */
 export function offeredIn(room: RoomTemplate): { readonly group: string; readonly kinds: readonly { readonly id: string; readonly name: string }[] }[] {
   const groups = new Map<string, { id: string; name: string }[]>();
   for (const [id, { group }] of Object.entries(kindsIn(room))) {
-    if (room.without.includes(id)) continue;
+    if (room.without.includes(id) || isOwnKind(id)) continue;
     groups.set(group, [...(groups.get(group) ?? []), { id, name: nameIn(room, id) }]);
   }
   return [...groups].map(([group, kinds]) => ({ group, kinds }));

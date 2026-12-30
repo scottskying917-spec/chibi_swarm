@@ -2,6 +2,8 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { RoomTemplate } from '../../contracts/office-data.ts';
 import { PICK_UP_AFTER } from '../../domain/held.ts';
+import { Popover } from '../frame/popover.tsx';
+import { Sure } from '../frame/sure.tsx';
 import { roomArrange } from './room-arrange.ts';
 import { tr } from '../../words/tr.ts';
 
@@ -36,7 +38,9 @@ type Carried = { readonly x: number; readonly y: number; readonly inRoom: boolea
  * go; let go anywhere else, or by Escape, nothing came of it. A finger that moves up or down scrolls the list: the browser
  * then takes the pointer for itself.
  */
-export function PieceCard({ style, room, id, name, onAdd }: { style: string; room: RoomTemplate; id: string; name: string; onAdd(): void }): React.JSX.Element {
+export function PieceCard({ style, room, id, name, onAdd, remove }: { style: string; room: RoomTemplate; id: string; name: string; onAdd(): void; /** It can be deleted: what is said before that. */ remove?: { readonly says: string; does(): void } }): React.JSX.Element {
+  const [asks, setAsks] = useState(false);
+  const bin = useRef<HTMLButtonElement>(null);
   const url = useDrawn(`${style}:${id}`, () => roomArrange.card(room, id));
   /** The press that is on, from where it began. */
   const press = useRef<{ readonly pointer: number; readonly x: number; readonly y: number } | null>(null);
@@ -101,6 +105,18 @@ export function PieceCard({ style, room, id, name, onAdd }: { style: string; roo
         <span className="piece-card-picture">{url !== null && <img src={url} alt="" draggable={false} />}</span>
         <span className="piece-card-name">{name}</span>
       </button>
+      {remove !== undefined && (
+        <button ref={bin} type="button" className="asked-drop" aria-label={tr`刪除「${name}」`} title={tr`刪除`} aria-haspopup="dialog" aria-expanded={asks} onClick={() => setAsks(!asks)}>
+          <svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true">
+            <path d="M4 4l8 8M12 4l-8 8" />
+          </svg>
+        </button>
+      )}
+      {asks && remove !== undefined && (
+        <Popover at={bin} edge="right" label={tr`刪除「${name}」`} role="dialog" onClose={() => setAsks(false)}>
+          <Sure asks={tr`要刪除「${name}」嗎？`} says={remove.says} does={tr`刪除`} onDo={remove.does} onClose={() => setAsks(false)} />
+        </Popover>
+      )}
       {carried !== null && !carried.inRoom && url !== null && createPortal(<img className="piece-carried" src={url} alt="" style={{ left: carried.x, top: carried.y }} />, document.body)}
     </li>
   );

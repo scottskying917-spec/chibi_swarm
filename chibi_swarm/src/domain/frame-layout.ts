@@ -1,5 +1,6 @@
 /**
- * The two sides of the window: the room on the left, the chat on the right, and between them a divider the person
+ * The two sides of the window: the room on the left, the chat on the right (or the other way round, once the person
+ * carried the chat over there: `chatLeft`), and between them a divider the person
  * can drag or move with the keys. What size each side is, from the frame's inner width (window pixels) and the
  * split: the room side's share of the width less the divider. Nothing here draws.
  */
@@ -35,12 +36,26 @@ export function splitWithin(width: number, split: number): number {
 }
 
 /** The split when the divider's middle is dragged to `x` (pixels from the frame's inner left edge), within the least. */
-export function splitAt(width: number, x: number): number {
-  return splitWithin(width, (x - DIVIDER / 2) / (width - DIVIDER));
+export function splitAt(width: number, x: number, chatLeft = false): number {
+  return splitWithin(width, ((chatLeft ? width - x : x) - DIVIDER / 2) / (width - DIVIDER));
 }
 
-/** The split after a key on the divider: ArrowLeft / ArrowRight move it by 2 % of the width, Home / End to either least. Any other key: unchanged. */
-export function splitByKey(width: number, split: number, key: string): number {
+/** Where each side begins, from the frame's inner left edge. */
+export type Starts = { readonly room: number; readonly chat: number };
+export const startsOf = ({ room, chat }: Starts, chatLeft: boolean): Starts => (chatLeft ? { chat: 0, room: chat + DIVIDER } : { room: 0, chat: room + DIVIDER });
+
+/** How much of the way over the chat is carried until the two sides change places: less than half, for a hand soon has enough of it. */
+const OVER = 0.4;
+/** Whether the chat, taken where it was `wasLeft` and carried until its left edge is at `at`, is to be on the left. */
+export function chatIsLeft(sides: Starts, wasLeft: boolean, at: number): boolean {
+  const way = sides.room + DIVIDER;
+  return at < way * (wasLeft ? OVER : 1 - OVER);
+}
+
+const MIRRORED: Readonly<Record<string, string>> = { ArrowLeft: 'ArrowRight', ArrowRight: 'ArrowLeft', Home: 'End', End: 'Home' };
+/** The split after a key on the divider: ArrowLeft / ArrowRight move it by 2 % of the width, Home / End to either least. Any other key: unchanged. The divider goes where the key points, whichever side the room is on. */
+export function splitByKey(width: number, split: number, key: string, chatLeft = false): number {
+  if (chatLeft) return splitByKey(width, split, MIRRORED[key] ?? key);
   const step = (KEY_STEP * width) / (width - DIVIDER);
   switch (key) {
     // From where the divider is shown, which is within the least whatever was kept.

@@ -149,7 +149,7 @@ function armAt(look: Made, way: Way, who: Who, isUp: boolean): object {
     p: [isNear ? [199, 213, 0] : [97, 213, 0], ...elbow, [x, y - (goesAlong ? 4 : 0), 2]],
     endA: end + (goesAlong ? 0.36 : 0),
     turn: isUp && !goesAlong ? LIFT : 0,
-    hand: 'keyN',
+    hand: `key${isNear ? 'N' : 'F'}${isUp ? 1 : 0}`,
     bulge: 3,
     off: 0,
     sh: isNear ? [-4, -7] : [-3, -5],

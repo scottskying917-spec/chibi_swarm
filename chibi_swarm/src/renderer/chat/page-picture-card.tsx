@@ -26,10 +26,11 @@ const SHAPES: readonly { readonly shape: Shape; readonly name: string }[] = [
   { shape: '16:9', name: tr`寬的 16:9` },
 ];
 /** Who is at something of which there is one at a time: the one is waited for. */
-export type Others = 'looks' | 'room' | 'chat';
+export type Others = 'looks' | 'room' | 'piece' | 'chat';
 const WAITS: Readonly<Record<Others, string>> = {
   looks: tr`「換造型」正在畫圖或搭角色，一次只能做一件。等那邊好了，這裡就能開始。`,
   room: tr`正在幫你排房間，一次只能做一件。等那邊好了，這裡就能開始。`,
+  piece: tr`正在畫房間的家具，一次只能做一件。等那邊好了，這裡就能開始。`,
   chat: tr`另一個對話正在用 Gemini 網頁版畫圖，一次只能畫一張。等那邊好了，這裡就能開始。`,
 };
 const NOT: Readonly<Record<NotBegun, string>> = {

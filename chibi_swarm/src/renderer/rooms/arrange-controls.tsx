@@ -78,7 +78,7 @@ export function ArrangeBar(props: ArrangeBarProps): React.JSX.Element {
         {/* Only what came of something is read out: what can be done is there all the while. */}
         <span role="status">{props.said}</span>
         {/* What the keys do to the one picked stays there, under what was said: whoever picked it by the keyboard needs it then. */}
-        {(props.said === '' || props.picked) && <small data-under={props.said === '' ? undefined : ''}>{props.picked ? tr`方向鍵搬一格，R 轉向，Delete 收起來` : tr`按住家具就能搬，右邊可以拿新的`}</small>}
+        {(props.said === '' || props.picked) && <small data-under={props.said === '' ? undefined : ''}>{props.picked ? tr`方向鍵搬一格，R 轉向，Delete 收起來` : tr`按住家具就能搬，旁邊可以拿新的`}</small>}
       </p>
     </div>
   );

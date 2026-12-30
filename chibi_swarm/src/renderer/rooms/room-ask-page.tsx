@@ -14,6 +14,7 @@ import { HeadPicture } from '../frame/room-toolbar.tsx';
 import { Sure } from '../frame/sure.tsx';
 import { nothingHalf } from '../looks/half-made.ts';
 import { askedRooms, useAskedRooms, type AskedRoom } from './asked-rooms.ts';
+import type { Wanted } from './making.ts';
 import { arrangementOf } from './arranging.ts';
 import { useDrawn } from './piece-card.tsx';
 import { roomArrange } from './room-arrange.ts';
@@ -29,7 +30,7 @@ const SAYS: AskSays = {
   given: tr`你放的房間照片`,
   who: tr`請誰幫你排？`,
   whoName: tr`請誰排`,
-  note: sentences(tr`只用現有的家具排，不會畫圖，用的額度很少。`, tr`排好先給你看，現在的房間不會變。`, tr`四個人都會有位子。`),
+  note: sentences(tr`先用現有的家具排，用的額度很少。沒有的家具，排好以後可以請 AI 畫。`, tr`排好先給你看，現在的房間不會變。`, tr`四個人都會有位子。`),
   nobody: tr`現在沒有人能幫忙排，先去串接一位。`,
   asks: (name) => tr`請 ${name} 排`,
   goesOn: (name, last) => sentences(last === null ? tr`${name} 正在幫你排，通常一到三分鐘。` : tr`${name} 正在幫你排，上次花了 ${last}。`, tr`可以先去做別的事，排好會留在這裡。`),
@@ -54,14 +55,16 @@ export type RoomAskPageProps = {
   onUse(room: Pick<AskedRoom, 'name' | 'style' | 'own'>): void;
   /** Saves it as a template. False: it was not saved. */
   onKeep(room: Pick<AskedRoom, 'name' | 'style' | 'own'>): Promise<boolean>;
+  /** Has what there was not drawn. */
+  onMake(some: readonly Wanted[]): void;
 } & Pick<AskFormProps, 'inTheWay' | 'vendors' | 'allowances' | 'onSetup'>;
 
-function AskedCard({ one, room, templates, onUse, onKeep, onDrop }: { one: AskedRoom; onDrop(): void } & Pick<RoomAskPageProps, 'room' | 'templates' | 'onUse' | 'onKeep'>): React.JSX.Element {
-  const { name, style, own, vendor, wish, says, missing } = one;
+function AskedCard({ one, room, templates, onUse, onKeep, onMake, onDrop }: { one: AskedRoom; onDrop(): void } & Pick<RoomAskPageProps, 'room' | 'templates' | 'onUse' | 'onKeep' | 'onMake'>): React.JSX.Element {
+  const { name, style, own, vendor, wish, says, missing, drawable } = one;
   const [kept, setKept] = useState<Kept>('rest');
   const [asks, setAsks] = useState(false);
   const bin = useRef<HTMLButtonElement>(null);
-  const picture = useDrawn(`asked:${one.id}`, () => roomArrange.photo(roomWith(style, own).room));
+  const picture = useDrawn(`asked:${one.id}:${own.pieces.length}`, () => roomArrange.photo(roomWith(style, own).room));
   const isOn = sameRoom(one, { style: room.style, own: arrangementOf(room.room) });
   const isKept = templates.some((other) => sameRoom(one, { style: other.style, own: other }));
   const left = leftWords(one);
@@ -88,6 +91,11 @@ function AskedCard({ one, room, templates, onUse, onKeep, onDrop }: { one: Asked
           </p>
         )}
         {missing.length > 0 && <p className="asked-not">{tr`沒有這些家具：${missing.join(tr`、`)}`}</p>}
+        {drawable.length > 0 && (
+          <button type="button" className="btn btn-plain btn-small asked-draw" title={tr`排進「家具」那頁要畫的清單`} onClick={() => onMake(drawable.map(({ what, size }) => ({ wish: what, size, style })))}>
+            {drawable.length === 1 ? tr`請 AI 畫「${drawable[0]!.what}」` : tr`請 AI 畫出這 ${drawable.length} 件`}
+          </button>
+        )}
         {left !== '' && <p className="asked-not">{tr`放不下：${left}`}</p>}
       </div>
       <button ref={bin} type="button" className="asked-drop" aria-label={tr`丟掉「${name}」`} title={tr`丟掉`} aria-haspopup="dialog" aria-expanded={asks} onClick={() => setAsks(!asks)}>
@@ -125,7 +133,7 @@ function AskedCard({ one, room, templates, onUse, onKeep, onDrop }: { one: Asked
 }
 
 /** 「AI 幫我排」: one of the four arranges a room out of the furniture there is. What came lies above the form, and changes nothing until it is used. */
-export function RoomAskPage({ asking, room, templates, onUse, onKeep, ...form }: RoomAskPageProps): React.JSX.Element {
+export function RoomAskPage({ asking, room, templates, onUse, onKeep, onMake, ...form }: RoomAskPageProps): React.JSX.Element {
   const rooms = useAskedRooms();
   const { came, doing } = useAsking(asking);
   const page = useRef<HTMLElement>(null);
@@ -166,6 +174,7 @@ export function RoomAskPage({ asking, room, templates, onUse, onKeep, ...form }:
                 templates={templates}
                 onUse={onUse}
                 onKeep={onKeep}
+                onMake={onMake}
                 onDrop={() => {
                   // The button that was pressed goes with it: the keyboard goes on from the next, or from the form.
                   const next = [...(page.current?.querySelectorAll<HTMLElement>('.asked-card .asked-drop') ?? [])].filter((_, at) => rooms[at]?.id !== one.id)[0];

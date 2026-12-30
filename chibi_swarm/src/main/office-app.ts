@@ -55,6 +55,9 @@ import { createProjects, parentName, type Project } from './projects.ts';
 import { createQueue, type Done, type Way } from './queue.ts';
 import { createDownloads } from './downloads.ts';
 import { createDrawings } from './drawings.ts';
+import { createOwnPieces } from './own-pieces.ts';
+import { kindsOf } from '../domain/own-kinds.ts';
+import { tellOwnKinds } from '../domain/room.ts';
 import { freeFolder, freeFolders } from './free-chat.ts';
 import { worksFolder } from '../storage/works.ts';
 import { createBoards } from './boards.ts';
@@ -215,7 +218,6 @@ export function createOfficeApp(deps: OfficeAppDeps): OfficeApp {
   const envOf = (vendor: Vendor): Record<string, string> => ({ ...programEnv(deps.env, places.bin, vendor), ...AGY_ENV, ...IN_CHAT });
   const envs: HostFacts['env'] = { claude: envOf('claude'), gpt: envOf('gpt'), gemini: envOf('gemini'), grok: envOf('grok') };
   const projects = createProjects({ file: places.projects, home: deps.home, platform: deps.platform, now });
-  const ownRooms = createRooms({ rooms: places.rooms, templates: places.templates, now, newId: deps.newId });
   const ownLooks = createLooks({ file: places.looks, folder: places.lookPictures, now, newId: deps.newId });
   /** Tells the page of the looks, and answers whether what it asked was done. */
   const dressed = (done: boolean): Reply => {
@@ -226,6 +228,20 @@ export function createOfficeApp(deps: OfficeAppDeps): OfficeApp {
   /** So many times Claude is asked for at Gemini's page for the person. */
   let onPage = 0;
   const ownDrawings = createDrawings({ file: places.drawings, folder: places.drawnPictures, now, newId: deps.newId });
+  const ownPieces = createOwnPieces({ file: places.pieces, folder: places.piecePictures, now, newId: deps.newId });
+  const ownRooms = createRooms({ rooms: places.rooms, templates: places.templates, now, newId: deps.newId, isMissing: ownPieces.isMissing });
+  /** The rooms are read with the furniture there is: without it they would be without those pieces, and be kept so. */
+  const loadRooms = async (): Promise<void> => {
+    await ownPieces.load();
+    tellOwnKinds(kindsOf(ownPieces.all()));
+    await ownRooms.load();
+  };
+  /** The furniture that was drawn for the person is another now: the rooms go by it, and the page is told of all of it at once. */
+  const furnished = (): void => {
+    tellOwnKinds(kindsOf(ownPieces.all()));
+    ownRooms.again();
+    say({ pieces: ownPieces.all(), arranged: ownRooms.arranged(), templates: ownRooms.templates() });
+  };
   const ownBoards = createBoards({ file: places.boards, old: places.oldBoard });
   const firstSettings: Settings = { ...FIRST_SETTINGS, language: deps.language };
   const settingsFile = keptFile(places.settings, Settings, firstSettings);
@@ -1408,7 +1424,7 @@ export function createOfficeApp(deps: OfficeAppDeps): OfficeApp {
         await loaded;
         // The page began anew, and knows of none that was there before. What is being got ready goes on: the state tells of that.
         await terminals.close((of) => of.project !== null);
-        return { ok: true, value: { projects: rowsOf(), rooms: live.rooms(), allowances, vendors, board, boards, atWork, talks, takenOver, arranged: ownRooms.arranged(), templates: ownRooms.templates(), looks: ownLooks.looks(), worn: ownLooks.worn(), drawings: ownDrawings.all(), settings, phrases, chats: rows(), waiting, queues, missed, hooks, setups: setupRows(), newModels: newModels(), update: updates.now() } satisfies AppState };
+        return { ok: true, value: { projects: rowsOf(), rooms: live.rooms(), allowances, vendors, board, boards, atWork, talks, takenOver, arranged: ownRooms.arranged(), templates: ownRooms.templates(), looks: ownLooks.looks(), worn: ownLooks.worn(), drawings: ownDrawings.all(), pieces: ownPieces.all(), settings, phrases, chats: rows(), waiting, queues, missed, hooks, setups: setupRows(), newModels: newModels(), update: updates.now() } satisfies AppState };
       case 'project-pick': {
         const folder = await deps.pickFolder();
         if (folder === null) return did;
@@ -1533,6 +1549,18 @@ export function createOfficeApp(deps: OfficeAppDeps): OfficeApp {
         if (id !== null) say({ drawings: ownDrawings.all() });
         return { ok: true, value: { bytes: came.value.bytes, id } };
       }
+      case 'piece-keep': {
+        const { type: _, ...piece } = ask;
+        const id = await ownPieces.keep(piece);
+        if (id !== null) furnished();
+        return { ok: true, value: id };
+      }
+      case 'piece-remove': {
+        const done = await ownPieces.remove(ask.id);
+        if (done) furnished();
+        return done ? did : refused;
+      }
+      case 'piece-draw':
       case 'look-draw-pose': {
         const { type: _, ...what } = ask;
         return drawnBy(ask.vendor, host.ask({ type: 'draw', what }));
@@ -1904,7 +1932,7 @@ export function createOfficeApp(deps: OfficeAppDeps): OfficeApp {
 
   return {
     async start() {
-      const [listOfMine, savedBoards, savedSettings, { told: toldBefore }] = await Promise.all([projects.list(), ownBoards.load(), settingsFile.read(), toldFile.read(), ownRooms.load(), ownLooks.load(), ownDrawings.load(), saidThere.recall(known), phrasesFile.read().then((kept) => void ({ phrases } = kept)), queue.load()]);
+      const [listOfMine, savedBoards, savedSettings, { told: toldBefore }] = await Promise.all([projects.list(), ownBoards.load(), settingsFile.read(), toldFile.read(), loadRooms(), ownLooks.load(), ownDrawings.load(), saidThere.recall(known), phrasesFile.read().then((kept) => void ({ phrases } = kept)), queue.load()]);
       [mine, boards, settings, told] = [listOfMine, savedBoards, savedSettings, toldBefore];
       // It may have been switched off while the lists could not be written down.
       if (!settings.resume) await queue.goesOnNoMore();

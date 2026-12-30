@@ -6,8 +6,8 @@ import type { BuiltIn } from '../built-in.ts';
 import { read, type Read } from '../looks/check-stage.tsx';
 import { exampleOf } from '../looks/example.ts';
 import type { InSquare } from '../looks/pose-square.tsx';
-import { cushion, desk, ground, OVER_DESK, shadow, type Pen } from './floor.ts';
-import { beginningOf, filmOf, inOrder, isLids, playOf, seenAt, tooMany, WALK, type Film, type Moment, type Play } from './play.ts';
+import { cushion, desk, ground, OVER_DESK, shadow, sofa, type Pen } from './floor.ts';
+import { beginningOf, filmOf, inOrder, momentOf, playable, playOf, seenAt, tooMany, WALK, type Film, type Moment, type Play } from './play.ts';
 
 /**
  * The stage at the left of the page: a floor, a light, and one figure on it that breathes, blinks, walks, or does what
@@ -58,6 +58,8 @@ type Reel = {
   readonly view: View;
   readonly film: Film;
   readonly there: Set<string>;
+  /** Which figure it is, whatever it does. */
+  readonly who: string;
   /** Enough is there for it to move. */
   isReady: boolean;
   isWhole: boolean;
@@ -74,6 +76,8 @@ const MOVING_MOST = 2.6;
 const PASSES = 140;
 /** So long it waves. */
 const WAVING = 2600;
+/** Until it can be played it breathes as a whole: how much it is stretched. */
+const breathes = (t: number): number => 0.006 * (1 - Math.cos(full(t, 3400)));
 /** Beside its own picture a figure has so much room, in points: one that came as pictures can reach over it. */
 const MARGIN = 40;
 type Seen = NonNullable<ReturnType<typeof seenAt>>;
@@ -95,9 +99,10 @@ export function createStage(canvas: HTMLCanvasElement, { painter, images, loaded
   let moves = true;
   let hasEnded = false;
   const reels = new Map<string, Reel>();
-  /** What is seen, and what is to be seen as soon as its first picture is there; `waves`: it lifts its hand now and then. */
+  /** What is seen, and what is to be seen as soon as its first picture is there, or, where `holds` is, as soon as it can be played; `waves`: it lifts its hand now and then. */
   let now: Reel | null = null;
   let next: Reel | null = null;
+  let holds = false;
   let waves: Reel | null = null;
   let calledAt = 0;
   /** The situation as it goes on, and when it was looked at last. */
@@ -105,6 +110,8 @@ export function createStage(canvas: HTMLCanvasElement, { painter, images, loaded
   let playedAt = 0;
   /** How long one that has a few pictures only has been moving. */
   let kept = 0;
+  /** How much it was stretched when it began to move: that goes back by and by. */
+  let stretch = 0;
   let waving: { readonly play: Play; readonly round: number } | null = null;
   let drawn = '';
   let back: { readonly near: boolean; readonly picture: OffscreenCanvas } | null = null;
@@ -127,8 +134,8 @@ export function createStage(canvas: HTMLCanvasElement, { painter, images, loaded
       return { by, x: w / 2 - 220 * by, y: Math.min(h * 0.9, h * 0.58 + 320 * by) - SOLES * by };
     }
     if (ON_SOFA.has(act)) {
-      const by = Math.min(w / 610, (h * 0.9) / 660);
-      return { by, x: w * 0.5 - (view === 'dr' ? 96 : 344) * by, y: h * 0.95 - 655 * by };
+      const by = Math.min(w / 540, (h * 0.9) / 580);
+      return { by, x: w * 0.5 - (view === 'dr' ? 145 : 295) * by, y: h * 0.95 - 573 * by };
     }
     const broad = isBroad(shown);
     const by = Math.min(w / (act === 'type0' ? (broad ? 436 : 384) : broad ? 424 : 372), (floor - h * 0.025) / 462);
@@ -152,7 +159,7 @@ export function createStage(canvas: HTMLCanvasElement, { painter, images, loaded
   }
 
   /** Those of one being put together, drawn as large as they are shown. */
-  function drawnReel(look: Made, act: Situation, view: View, by: number, key: string, isLater: boolean): Reel {
+  function drawnReel(look: Made, act: Situation, view: View, by: number, key: string, who: string, isLater: boolean): Reel {
     const pictures = new Map<string, Whole>();
     let isShut = false;
     const film = filmOf(act);
@@ -162,9 +169,10 @@ export function createStage(canvas: HTMLCanvasElement, { painter, images, loaded
       const as = film.pictures.get(name)!;
       return act === 'type0' && as.blink === undefined ? [[name, as], [`a${name}`, { ...as, only: 'arms' }]] : [[name, as]];
     });
-    const needed = Object.entries(film.strips).flatMap(([name, strip]) => (isLids(name) ? [] : beginningOf(strip).flatMap((one) => (act === 'type0' ? [one, `a${one}`] : [one]))));
+    const needed = Object.values(film.strips).flatMap((strip) => beginningOf(strip).flatMap((one) => (act === 'type0' ? [one, `a${one}`] : [one])));
     const reel: Reel = {
       key,
+      who,
       shown: 'made',
       act,
       view,
@@ -197,7 +205,7 @@ export function createStage(canvas: HTMLCanvasElement, { painter, images, loaded
       reel.there.add(name);
       reel.bytes += bytesOf(its.picture);
       reel.isReady ||= needed.every((one) => reel.there.has(one));
-      if (reel === next) turnTo(reel);
+      if (reel === next && (!holds || reel.isReady)) turnTo(reel);
       if (reel === now) drawn = '';
     };
     // Twice as large, and made small by half once.
@@ -212,6 +220,8 @@ export function createStage(canvas: HTMLCanvasElement, { painter, images, loaded
           if (typeof got === 'object') if (reel.there.has(name)) got.picture.close(); else came(name, got);
         });
       void painter!.figure(look, as, { rank: isLater ? RANK.later : i === 0 ? RANK.first : RANK.moving, group }).then((got) => {
+        // It will never be whole: it is shown as it is, and what was done before is not gone on with for ever.
+        if (got === 'failed' && !isShut && !hasEnded && reel === next) turnTo(reel);
         if (typeof got !== 'object') return;
         came(name, got);
         if (--left === 0) reel.isWhole = true;
@@ -228,6 +238,7 @@ export function createStage(canvas: HTMLCanvasElement, { painter, images, loaded
     const pictures = new Map<string, { readonly picture: HTMLImageElement; readonly art: InSquare['art'] }>();
     const reel: Reel = {
       key,
+      who: shown.key,
       shown: 'pictures',
       act,
       view,
@@ -265,7 +276,8 @@ export function createStage(canvas: HTMLCanvasElement, { painter, images, loaded
 
   function reelFor(shown: Shown, act: Situation, view: View, by: number, isLater = false): Reel {
     const { acts, name: _, ...worn } = shown.is === 'made' ? shown.look : ({} as Made);
-    const key = JSON.stringify(shown.is === 'made' ? [worn, acts[poseOf(act)] ?? null, act, view, by] : [shown.key, act, view]);
+    const who = JSON.stringify(worn);
+    const key = JSON.stringify(shown.is === 'made' ? [who, acts[poseOf(act)] ?? null, act, view, by] : [shown.key, act, view]);
     const there = reels.get(key);
     if (there !== undefined) {
       reels.delete(key);
@@ -278,7 +290,7 @@ export function createStage(canvas: HTMLCanvasElement, { painter, images, loaded
       painter?.drop('stage-later');
       for (const [other, reel] of reels) if (!reel.isWhole) forget(other);
     }
-    const reel = shown.is === 'made' ? drawnReel(shown.look, act, view, by, key, isLater) : keptReel(shown, act, view, key);
+    const reel = shown.is === 'made' ? drawnReel(shown.look, act, view, by, key, who, isLater) : keptReel(shown, act, view, key);
     reels.set(key, reel);
     leaveSome(reel);
     return reel;
@@ -301,14 +313,18 @@ export function createStage(canvas: HTMLCanvasElement, { painter, images, loaded
   function turnTo(reel: Reel): void {
     if (!reel.there.has(reel.film.first)) return;
     const was = now;
+    // It goes over into what it does next where both stand in the same place.
+    const goesOver = holds && was !== null && ![was.act, reel.act].some((act) => ON_SOFA.has(act) || act === 'type0' || act === 'held');
     now = reel;
     next = null;
+    holds = false;
     if (was !== reel) letGo(was);
     if (want?.near === true) box = boxOf(reel) ?? box;
     play = reel.shown === 'made' ? playOf(reel.act) : null;
     playedAt = performance.now();
     waving = passes = null;
-    kept = 0;
+    kept = stretch = 0;
+    if (goesOver) pass(playedAt);
     drawn = '';
     tick(playedAt);
   }
@@ -325,8 +341,13 @@ export function createStage(canvas: HTMLCanvasElement, { painter, images, loaded
       const was = next;
       next = reel;
       if (was !== reel) letGo(was);
-      turnTo(reel);
-    } else next = null;
+      // The same figure goes on with what it does until what it is to do next can be played: nothing stands still in between.
+      holds = moves && now !== null && now.isReady && !reel.isReady && now.who === reel.who && (now.act !== reel.act || now.view === reel.view || reel.act === 'walk');
+      if (!holds) turnTo(reel);
+    } else {
+      next = null;
+      holds = false;
+    }
     calledAt = performance.now();
     const waved = waves;
     waves = null;
@@ -348,7 +369,11 @@ export function createStage(canvas: HTMLCanvasElement, { painter, images, loaded
     // A window that was away does not make up for it.
     const passed = Math.max(0, Math.min(250, t - playedAt));
     playedAt = t;
-    if (!moves || !reel.isReady) return paint(reel, null, t);
+    if (!moves) return paint(reel, null, t);
+    if (!reel.isReady) {
+      stretch = breathes((kept += passed));
+      return paint(reel, { ...momentOf(reel.act, 0), tall: 1 + stretch }, t);
+    }
     if (play === null) return paint(reel, keptMoment(reel.act, (kept += passed)), t);
     // Now and then it lifts its hand to whoever is looking.
     if (waves?.isReady === true && want.act === 'stand') {
@@ -366,7 +391,9 @@ export function createStage(canvas: HTMLCanvasElement, { painter, images, loaded
       waving = null;
       pass(t);
     }
-    paint(reel, play.next(passed), t);
+    const moment = play.next(passed);
+    stretch = stretch < 0.0002 ? 0 : stretch * Math.exp(-passed / 160);
+    paint(reel, stretch === 0 ? moment : { ...moment, tall: (moment.tall ?? 1) + stretch }, t);
   }
 
   /** Coming nearer and going back again is a short glide, and so is making room for a wide hat. */
@@ -424,8 +451,9 @@ export function createStage(canvas: HTMLCanvasElement, { painter, images, loaded
     const to = want!;
     const { lift = 0, turn = 0, tall = 1 } = moment ?? {};
     const strip = moment === null ? undefined : reel.film.strips[moment.strip];
-    const seen: Seen = (strip === undefined ? null : seenAt(strip, moment!.at, reel.there)) ?? [reel.film.first, null, 0];
-    const camera = glide(cameraFor(reel.act, to), reel.act, to);
+    const seen: Seen = (strip === undefined ? null : seenAt(strip, moment!.at, playable(strip, reel.there))) ?? [reel.film.first, null, 0];
+    // By what is seen, which may still be what was done before, the other way round.
+    const camera = glide(cameraFor(reel.act, { ...to, view: reel.view }), reel.act, to);
     const coming = passes === null ? 1 : (t - passes.from) / PASSES;
     if (coming >= 1) passes = null;
     const state = [reel.key, seen[0], seen[1], seen[2].toFixed(3), turn.toFixed(3), lift.toFixed(2), tall.toFixed(5), Math.min(1, coming).toFixed(2)].join();
@@ -465,15 +493,8 @@ export function createStage(canvas: HTMLCanvasElement, { painter, images, loaded
     on.drawImage(floorFor(to.near), 0, 0);
     if (to.row) four(to, camera);
     onFloor(() => {
-      const sofa = others.get('sofa');
-      if (ON_SOFA.has(reel.act)) {
-        shadow(on, 400, 610, 270, 46, 0.3);
-        if (sofa === undefined) return;
-        // It faces the way the figure does.
-        on.translate(654, 238);
-        on.scale(-1, 1);
-        on.drawImage(sofa, 0, 0, 498, 423);
-      } else if (SITS.has(reel.act)) cushion(on);
+      if (ON_SOFA.has(reel.act)) sofa(on, others.get('sofa'));
+      else if (SITS.has(reel.act)) cushion(on);
       else shadow(on, 218, SOLES, lift > 0 ? 70 : 104, lift > 0 ? 12 : 19, lift > 0 ? 0.26 : 0.42);
     });
     const edge = -Math.round(MARGIN * by);
@@ -555,8 +576,8 @@ export function createStage(canvas: HTMLCanvasElement, { painter, images, loaded
       const its = exampleOf(images, vendor, `stand@${view}`);
       if (its !== null) void read(loaded, its.src).then((picture) => picture !== null && others.set(its.src, picture) && (drawn = ''));
     }
-  const sofa = images['g:sofa'];
-  if (sofa !== undefined) void read(loaded, `./${sofa.file}`).then((picture) => picture !== null && others.set('sofa', picture) && (drawn = ''));
+  const seat = images['g:sofa'];
+  if (seat !== undefined) void read(loaded, `./${seat.file}`).then((picture) => picture !== null && others.set('sofa', picture) && (drawn = ''));
 
   const run = (t: number): void => {
     if (hasEnded) return;
@@ -570,6 +591,8 @@ export function createStage(canvas: HTMLCanvasElement, { painter, images, loaded
     move(to) {
       moves = to;
       drawn = '';
+      // Where nothing moves nothing is waited for.
+      if (!to && holds && next !== null) turnTo(next);
     },
     end() {
       hasEnded = true;

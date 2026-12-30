@@ -112,7 +112,7 @@ export type ChatProps = {
   /** What the person has said for later, by the conversation. */
   readonly queues: Readonly<Record<string, QueueNews>>;
   /** What else is being made for the person just now, of which there is one at a time. */
-  readonly makes: 'looks' | 'room' | null;
+  readonly makes: 'looks' | 'room' | 'piece' | null;
 };
 
 type NotReady = NonNullable<ChatProps['readiness']['why']>;

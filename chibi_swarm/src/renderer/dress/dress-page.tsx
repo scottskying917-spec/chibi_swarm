@@ -50,8 +50,8 @@ import { Wardrobe, type LookActs } from './wardrobe.tsx';
 export type DressPageProps = Pick<DrawSectionProps, 'drawing' | 'drawings' | 'vendors' | 'allowances' | 'trip' | 'onSetup' | 'onRemoveDrawing'> & {
   posing: Posing;
   asking: Asking;
-  /** A room is being arranged for the person: one thing at a time. */
-  arranges: boolean;
+  /** Something is being made for the rooms, and what is said of that: one thing at a time. */
+  elsewhere: string | null;
   looks: readonly Look[];
   worn: Worn;
   who: Vendor;
@@ -493,7 +493,7 @@ export function DressPage(props: DressPageProps): React.JSX.Element {
           {strips}
           <div className="dress-sheet looks-panel">
             {way === 'ask' ? (
-              <AskPage asking={asking} half={half} inTheWay={run !== null || doing !== null ? tr`正在畫圖，等它畫完再開始` : props.arranges ? tr`正在排房間，等排好再開始` : null} left={drafts.length >= DRAFTS_MOST ? drafts.length : null} vendors={props.vendors} allowances={props.allowances} onSetup={props.onSetup} />
+              <AskPage asking={asking} half={half} inTheWay={run !== null || doing !== null ? tr`正在畫圖，等它畫完再開始` : props.elsewhere} left={drafts.length >= DRAFTS_MOST ? drafts.length : null} vendors={props.vendors} allowances={props.allowances} onSetup={props.onSetup} />
             ) : (
               <NewLook
                 who={who}
@@ -503,7 +503,7 @@ export function DressPage(props: DressPageProps): React.JSX.Element {
                 way={way}
                 drawing={props.drawing}
                 drawings={props.drawings}
-                busy={run !== null}
+                busy={run !== null ? tr`正在畫造型的動作，等它畫完，或先按「停下來」` : props.elsewhere}
                 onRemoveDrawing={props.onRemoveDrawing}
                 vendors={props.vendors}
                 allowances={props.allowances}

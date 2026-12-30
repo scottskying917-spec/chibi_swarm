@@ -14,9 +14,11 @@ export type Strip = {
   readonly isRound?: true;
   /** What lies between two steps is far apart: the nearer of them is seen, and never both. */
   readonly isApart?: true;
+  /** What it is played for goes on without it: its first picture is enough to begin. */
+  readonly mayWait?: boolean;
 };
 export type Film = {
-  /** What is shown until it can be played, and whenever nothing is to move. */
+  /** What is shown until it can be played, and whenever nothing is to move: with it the playing begins too. */
   readonly first: string;
   readonly pictures: ReadonlyMap<string, Drawing>;
   readonly strips: Readonly<Record<string, Strip>>;
@@ -48,12 +50,12 @@ export function filmOf(act: Situation): Film {
     strips[name] = { names, ...more };
   };
   const lids = (name: string, open: string, as: Drawing): void =>
-    strip(name, [open, ...range(STEPS.lids).map((i) => `${name}${i + 1}`)], (to) => ({ ...as, blink: to }), { isApart: true });
+    strip(name, [open, ...range(STEPS.lids).map((i) => `${name}${i + 1}`)], (to) => ({ ...as, blink: to }), { isApart: true, mayWait: true });
 
   if (act === 'walk') strip('walk', range(STEPS.walk).map((i) => `w${i}`), (to) => ({ stride: to * 4, sway: 0.5 * Math.cos(to * 2 * Math.PI) }), { isRound: true, isApart: true });
   else if (act === 'dizzy') strip('sway', range(STEPS.dizzy + 1).map((i) => `s${i}`), (to) => ({ sway: to * 2 - 1 }));
   else if (act === 'type0') {
-    for (const tap of ['far', 'near'] as const) strip(tap, ['rest', ...range(STEPS.tap).map((i) => `${tap}${i + 1}`)], (to) => (to === 0 ? {} : { tap, tapBy: to }));
+    for (const tap of ['far', 'near'] as const) strip(tap, ['rest', ...range(STEPS.tap).map((i) => `${tap}${i + 1}`)], (to) => (to === 0 ? {} : { tap, tapBy: to }), { isApart: true }); // two pictures of a hand laid over each other would be a hand with ten fingers
     lids('low', 'rest', {});
   } else {
     const breaths = range(STEPS.breath + 1).map((i) => `b${i}`);
@@ -65,26 +67,32 @@ export function filmOf(act: Situation): Film {
       lids('high', breaths.at(-1)!, breathing(1));
     }
   }
-  return { first: pictures.keys().next().value!, pictures, strips };
+  // One that reels begins upright.
+  return { first: act === 'dizzy' ? `s${STEPS.dizzy / 2}` : pictures.keys().next().value!, pictures, strips };
 }
 
 /** The eyes shut by one of these: at the lowest of a breath, and at its highest. */
 export const isLids = (strip: string): boolean => strip === 'low' || strip === 'high';
 
-/** In which order they are drawn: a few of each strip that lie far apart, then those between them, so that it moves soon and more finely from then on. The lids are last. */
-export function inOrder({ pictures, strips }: Film): readonly string[] {
-  const names = new Set([pictures.keys().next().value!]);
-  const all = Object.entries(strips).filter(([name]) => !isLids(name));
-  for (const parts of [4, 8, Infinity]) for (const [, strip] of all) for (const name of every(strip, parts)) names.add(name);
-  return [...names, ...[...pictures.keys()].filter((name) => !names.has(name))];
+/** In which order they are drawn: what is needed to begin, then what lies between, and the lids last. */
+export function inOrder({ first, pictures, strips }: Film): readonly string[] {
+  const needed = Object.values(strips).flatMap(beginningOf);
+  const lids = new Set(Object.entries(strips).flatMap(([name, strip]) => (isLids(name) ? strip.names : [])));
+  const all = [...pictures.keys()];
+  return [...new Set([first, ...needed, ...all.filter((name) => !lids.has(name)), ...all])];
 }
-/** So many of a strip, spread over all of it. */
-const every = ({ names }: Strip, parts: number): readonly string[] => {
-  const gap = Math.max(1, Math.round(names.length / parts));
-  return names.filter((_, i) => i % gap === 0 || i === names.length - 1);
-};
-/** What has to be there of a strip before it is played. */
-export const beginningOf = (strip: Strip): readonly string[] => every(strip, 4);
+/**
+ * What has to be there of a strip before it is played: all of it, so that it never begins in leaps. Of a walk every second
+ * step, each as far from the next as any other: that is thirty a second. Of the lids the open eyes: until the others are
+ * there it does not blink.
+ */
+export const beginningOf = ({ names, isRound, isApart, mayWait }: Strip): readonly string[] => (mayWait === true ? names.slice(0, 1) : isApart === true && isRound === true ? names.filter((_, i) => i % 2 === 0) : names);
+/** What is played of a strip: its beginning until the rest is there too, all of it at once, so that its steps are always alike. */
+export function playable(strip: Strip, there: { has(name: string): boolean }): { has(name: string): boolean } {
+  if (strip.names.every((name) => there.has(name))) return there;
+  const its = beginningOf(strip);
+  return { has: (name) => its.includes(name) && there.has(name) };
+}
 
 /** What is seen at a place on a strip (0 to 1) of the pictures that are there: one, or two that are next to each other, the second by its share. */
 export function seenAt({ names, isRound, isApart }: Strip, at: number, there: { has(name: string): boolean }): readonly [name: string, other: string | null, share: number] | null {
@@ -107,9 +115,9 @@ export function seenAt({ names, isRound, isApart }: Strip, at: number, there: { 
 /** `lift`: how high it is off the floor. `turn`: in degrees, about the hand that holds it or about its feet. `tall`: how much it is stretched. */
 export type Moment = { readonly strip: string; readonly at: number; readonly lift?: number; readonly turn?: number; readonly tall?: number };
 
-/** One after the other: the hand and for how many beats. */
-const KEYS = ['far', '', 'near', 'far', 'near', '', 'far', 'near', '', '', '', 'near', 'far', 'near', '', 'far', '', '', ''] as const;
-const BEAT = 130;
+/** Which hand is up, beat by beat, while the other is on its keys: a few keys in one go, left and right in turn, and a halt, as people type. */
+const KEYS = ['far', 'near', 'far', 'near', 'near', '', 'far', 'near', 'far', '', 'near', 'far', 'near', 'far', 'near', '', '', ''] as const;
+const BEAT = 150;
 /** How far the hand goes to one side and to the other while it talks, and how long it takes for the whole of it. */
 const SWINGS: Readonly<Partial<Record<Situation, readonly number[]>>> = { talk: [1, -0.8, 0.55, -1, 0.75], wavepose: [1, -1, 0.9, -1, 0.6], raise: [1, -1, 1, -1, 0.7] };
 const SWING = 520;
@@ -139,7 +147,9 @@ export function momentOf(act: Situation, t: number, real: number = t): Moment {
   }
   if (act === 'type0') {
     const key = KEYS[Math.floor(at / BEAT)]!;
-    return { strip: key === '' ? 'far' : key, at: key === '' ? 0 : Math.sin(((at % BEAT) / BEAT) * Math.PI), tall: 1 + 0.006 * breathAt(real) };
+    const up = key === '' ? 0 : Math.sin(((at % BEAT) / BEAT) * Math.PI);
+    // With every key the whole of it gives a little.
+    return { strip: key === '' ? 'far' : key, at: up, tall: 1 + 0.006 * breathAt(real) + 0.004 * up };
   }
   const swings = SWINGS[act] ?? [];
   const waves = swings.length * SWING;

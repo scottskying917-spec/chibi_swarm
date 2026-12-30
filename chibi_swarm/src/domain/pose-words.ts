@@ -130,7 +130,7 @@ export function acrossOf(look: Pick<Look, 'pictures'>, slot: LookSlot, but: Read
 
 export const isSitting = (slot: LookSlot): boolean => !isHand(slot) && GOES_ON[poseOf(slot)].sits === true;
 
-const EYES: Partial<Record<Pose, string>> = { sleep: tr`眼睛閉著，畫成一條彎彎的線。`, dizzy: tr`兩隻眼睛都畫成漩渦。` };
+const EYES: Partial<Record<Pose, string>> = { sleep: tr`眼睛閉著，畫成一條彎彎的線。`, dizzy: tr`只有眼睛要照圖一，不照圖二：兩隻眼睛都只畫成一條捲起來的黑線（蚊香眼），線的中間直接露出膚色。不要畫眼珠、眼白和睫毛，裡面不要塗任何顏色。` };
 
 /**
  * The words for one more pose of a character there is: they go with two pictures, the pose and the character. The
@@ -154,6 +154,8 @@ export function posePrompt(slot: LookSlot, nature = '', seen: Seen = {}): string
     tr`【照圖一的動作】`,
     ...(across ? [tr`・圖一是他朝另一邊做同一個動作的樣子，左右翻了面。新圖要像是同一刻、只是換一邊看：手上拿的東西（樣子、顏色、大小）、表情、兩隻手的姿勢都照圖一，不要多畫也不要少畫東西。`] : []),
     tr`・他在做的事：${does}。`,
+    // Once a stranger's hand was at its head (2026-12-30).
+    ...(poseOf(slot) === 'held' ? [tr`・拎著他的那個人不要畫：畫面上只有他自己的兩隻手，頭上和衣領上都沒有別人的手。`] : []),
     turned !== null ? tr`・面向：${WAYS[wayOf(slot)]}，和圖一同一邊。${turned}` : tr`・面向：${WAYS[wayOf(slot)]}。`,
     across
       ? tr`・坐或站、身體的方向、腳的位置照圖一。頭髮的分線、髮飾和單邊的配件在圖一是左右相反的，要照圖二。`

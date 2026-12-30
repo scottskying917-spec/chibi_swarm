@@ -10,13 +10,13 @@ const over = (d, id, f) => { d.g.save(); const near = isNear(d, id); if (!near) 
 // with the side hair behind the ear nothing covers the arm of the glasses
 const tucked = (d) => d.look.hair?.side?.id === 'tucked';
 const oval = (x, y, a, b, from = 0, to = 2 * Math.PI, n = 40) => Array.from({ length: n + 1 }, (_, i) => { const t = from + (to - from) * i / n; return [x + Math.cos(t) * a, y + Math.sin(t) * b]; });
-// the glass: it colours what is behind it and leaves the black of the eyes black
-const lensOf = (d, f) => { d.g.save(); d.g.globalCompositeOperation = 'multiply'; d.g.globalAlpha *= 0.4; f(); d.g.restore(); };
+// the glass: it colours what is behind it and leaves the black of the eyes black. Before eyes that are a mere spiral it is quite clear (d.reels): nothing but skin is seen between the turns.
+const lensOf = (d, f) => { if (d.reels) return; d.g.save(); d.g.globalCompositeOperation = 'multiply'; d.g.globalAlpha *= 0.4; f(); d.g.restore(); };
 const HAIR = '32,150! 31.4,120 36.4,92 46.6,64 62,40 80,23 100,11.4 122,5 146,3.6 170,4.8 194,11 216,22 235,38 249,58 257,80 261,106 261.6,132! 250,190! 40,190!';
 // a chain of beads, big enough to be counted
 const beads = (d, run, c, r = 2.5, step = 5.8) => { const v = [], L = run.at(-1).l, n = Math.round(L / step); for (let i = 0; i <= n; i++) v.push(run.reduce((a, b) => Math.abs(b.l - L * i / n) < Math.abs(a.l - L * i / n) ? b : a)); d.dots(v.map((q) => [q.x, q.y, r + 1.4]), BK); d.dots(v.map((q) => [q.x, q.y, r]), c.base); d.dots(v.map((q) => [q.x - 0.7, q.y - 0.8, 0.8]), c.light); };
 const wire = (d, v, c, w = 3) => { d.line(v, BK, w + 3.2); }, wire2 = (d, v, c, w = 3) => { d.line(v, c.base, w); };
-const glint = (d, x, y, k = 1) => { d.alpha(0.5, () => { d.fill(`${x - 17 * k},${y - 2 * k}! ${x - 5 * k},${y - 19 * k}! ${x + 1.6 * k},${y - 19.6 * k}! ${x - 14 * k},${y + 5 * k}!`, '#ffffff'); d.fill(`${x - 11.6 * k},${y + 7.6 * k}! ${x + 6.4 * k},${y - 18.6 * k}! ${x + 9 * k},${y - 18 * k}! ${x - 9 * k},${y + 9.6 * k}!`, '#ffffff'); }); };
+const glint = (d, x, y, k = 1) => { if (!d.reels) d.alpha(0.5, () => { d.fill(`${x - 17 * k},${y - 2 * k}! ${x - 5 * k},${y - 19 * k}! ${x + 1.6 * k},${y - 19.6 * k}! ${x - 14 * k},${y + 5 * k}!`, '#ffffff'); d.fill(`${x - 11.6 * k},${y + 7.6 * k}! ${x + 6.4 * k},${y - 18.6 * k}! ${x + 9 * k},${y - 18 * k}! ${x - 9 * k},${y + 9.6 * k}!`, '#ffffff'); }); };
 
 item({ kind: 'face', id: 'round-glasses', name: '圓框眼鏡', colours: ['#c98a3c', '#e6f4f8'], names: ['鏡框', '鏡片'],
   under(d) { const c = d.c[0], t = [[214, 134], [230, 134.6], [243, 134.2]]; wire(d, t, c, 2.6); wire2(d, t, c, 2.6); },

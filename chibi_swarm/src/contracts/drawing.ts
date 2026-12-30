@@ -40,7 +40,9 @@ export const CharacterToDraw = z.strictObject({ ...Asked, style: GivenPicture })
 export const DrawingToChange = z.strictObject({ ...Asked, drawn: GivenPicture });
 /** One more thing a look does: whom to draw, the app's own picture of the pose, and the words for it. */
 export const PoseToDraw = z.strictObject({ ...Asked, pose: GivenPicture });
-export const ToDraw = z.union([CharacterToDraw, DrawingToChange, PoseToDraw]);
+/** A piece of furniture: whom to draw, the tiles it is to stand on, some furniture of the room it is for, and the words for it. */
+export const PieceToDraw = z.strictObject({ vendor: Asked.vendor, words: Asked.words, tiles: GivenPicture, room: GivenPicture });
+export const ToDraw = z.union([CharacterToDraw, DrawingToChange, PoseToDraw, PieceToDraw]);
 export type ToDraw = Readonly<z.infer<typeof ToDraw>>;
 
 /** What goes to Gemini's page: the words, the pictures in the order the words speak of them, where there are any, and which way round the picture is to be. */

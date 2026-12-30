@@ -4,7 +4,7 @@ import { copyFile, mkdir, open, readdir, readFile, rename, rm } from 'node:fs/pr
 import { join } from 'node:path';
 import { DRAWINGS_MOST, KeptDrawing, KeptDrawings, type Painter } from '../contracts/drawing.ts';
 import { drawnName } from '../domain/looks.ts';
-import { pictureSaid } from '../domain/picture-size.ts';
+import { pictureSaid, type PictureSaid } from '../domain/picture-size.ts';
 import { keptFile } from '../storage/kept-file.ts';
 import { inTurn, isUnread, pathKey, patiently, readSafely, writeAll } from '../storage/safe-file.ts';
 import { unreadName } from './looks.ts';
@@ -28,6 +28,26 @@ export type Drawings = {
 type OnDisk = KeptDrawing['drawn'];
 const DRAWN_NAME = /^[0-9a-f]{64}\.(png|jpg|webp)(\.new)?$/;
 
+/** Writes a picture's file into this folder, called by what is in it, unless the very same is there. Null when what came is no picture. */
+export async function putPicture(folder: string, bytes: Uint8Array): Promise<(PictureSaid & { readonly file: string }) | null> {
+  const said = pictureSaid(bytes);
+  if (said === null) return null;
+  const its = { ...said, file: createHash('sha256').update(bytes).digest('hex') };
+  const path = join(folder, drawnName(its));
+  if (!(await readFile(path).catch(() => null))?.equals(bytes)) {
+    await mkdir(folder, { recursive: true });
+    const written = await open(`${path}.new`, 'w');
+    try {
+      await writeAll(written, bytes, 0);
+      await written.sync();
+    } finally {
+      await written.close();
+    }
+    await patiently(() => rename(`${path}.new`, path));
+  }
+  return its;
+}
+
 export function createDrawings({ file, folder, now, newId }: { file: string; folder: string; now(): number; newId(): string }): Drawings {
   const nothing: KeptDrawings = { v: 1, drawings: [] };
   const kept = keptFile<KeptDrawings>(file, KeptDrawings, nothing);
@@ -48,25 +68,10 @@ export function createDrawings({ file, folder, now, newId }: { file: string; fol
       return next.gives;
     });
 
-  /** Writes a picture's file, unless the very same is there. Null when what came is no picture. */
-  async function put(bytes: Uint8Array): Promise<OnDisk | null> {
-    const said = pictureSaid(bytes);
-    if (said === null) return null;
-    const its = { file: createHash('sha256').update(bytes).digest('hex'), type: said.type, bytes: bytes.length };
-    const path = join(folder, drawnName(its));
-    if (!(await readFile(path).catch(() => null))?.equals(bytes)) {
-      await mkdir(folder, { recursive: true });
-      const written = await open(`${path}.new`, 'w');
-      try {
-        await writeAll(written, bytes, 0);
-        await written.sync();
-      } finally {
-        await written.close();
-      }
-      await patiently(() => rename(`${path}.new`, path));
-    }
-    return its;
-  }
+  const put = async (bytes: Uint8Array): Promise<OnDisk | null> => {
+    const its = await putPicture(folder, bytes);
+    return its && { file: its.file, type: its.type, bytes: bytes.length };
+  };
   const filesOf = (some: readonly KeptDrawing[]): Set<string> => new Set(some.flatMap(({ drawn, given }) => [drawnName(drawn), drawnName(given)]));
 
   async function read(): Promise<void> {

@@ -44,6 +44,7 @@ The first time, the app takes you to **Connect AI**. Press **Install** or **Sign
 
 **The office**
 - One room for each project, in six styles: gaming, deep sea, Japanese, palace, loft and office. Move the furniture around and save it as a template.
+- A piece is missing? Describe it in one line under **Arrange**, and an AI draws it. You see it before it goes into the room.
 - Four characters with their own personalities. How they sit, wait, rest or doze off tells you how things are going, and you can pick them up. When nothing is to be done they chat, drink tea, play games and now and then have a little fight.
 - When an AI calls in helpers, that many little ones walk in through the door, hurry their boss along, have a good laugh when the work is done, and go home.
 
@@ -57,6 +58,7 @@ The first time, the app takes you to **Connect AI**. Press **Install** or **Sign
 - **Meetings**: call any two or more. Nobody is in charge: everyone speaks, and they take turns summing up. They think on their own first, then answer each other and settle on one answer. You can join in.
 - See which files were changed, and put them back with a few clicks.
 - Turn the chat over into a real terminal and back. It stays the same conversation.
+- Would you rather have the chat on the left? Hold the empty space at its top and drag it across.
 - You choose what they may do without asking, for each conversation.
 
 **Your own characters**

@@ -14,7 +14,8 @@ const Color = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 const Paint = z.string().regex(/^(#[0-9a-fA-F]{6}|rgba\((\d{1,3},){3}(0|1|0?\.\d{1,3})\))$/);
 const TwoPaints = z.tuple([Paint, Paint]);
 const Name = z.string().min(1).max(40);
-const KindId = z.string().regex(/^[a-z]{2,16}$/);
+/** A kind of the app's own, or one that was drawn for the person (`own-pieces.ts`). */
+const KindId = z.string().regex(/^(?:[a-z]{2,16}|own_[0-9a-f]{12})$/);
 const PoseId = z.string().regex(/^[a-z]+\d?$/);
 /** A wall: `x0` runs along the left of the picture, `y0` along the right. */
 const Wall = z.enum(['x0', 'y0']);

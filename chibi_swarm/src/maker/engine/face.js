@@ -90,9 +90,9 @@ function openEye(d, tone, skin, { close, slant, lash, white, low = 0 }) {
 // shut with joy: a bow, thick in the middle
 const happyEye = (d, lash) => { d.fill('58.6,148.6! 63,139.8 72.6,133 85,129.6 97.6,130.2 108.4,135 114.6,141 118.8,148.6! 111,143.6 103,140.9 94.6,139.9 83.6,140.4 73,143 65.6,146.6!', BK);
   if (lash) d.inks(['68.6,138.6:4 61.6,138:2.4 54.4,134.4:0.3', ...(lash === 2 ? ['64.6,144.6:3.4 58,144.4:2.2 51.6,142:0.3'] : [])], BK); d.ink('88,134.4:0.6 94,134.4:1.5 100,136:0.6', '#5b4a55'); };
-function spiralEye(d, lash) {
-  d.dots([[95, 139.4, 24, 20.4]], '#ffffff'); const v = []; for (let i = 0; i <= 64; i++) { const t = i / 64, a = -0.5 + t * Math.PI * 4.5, r = 1 + 18.6 * t ** 0.92; v.push({ x: 95.4 + Math.cos(a) * r, y: 139.8 + Math.sin(a) * r * 0.94, w: 3.4 + 1.5 * t - (t > 0.94 ? (t - 0.94) * 40 : 0) }); } K.ink(d.g, v, '#2b160c');
-  d.fill(words(lidAt(0, 0, lash)), BK);
+// dizzy: nothing but the line that winds, on the bare skin, as the four have it: no white, no colour, no lids
+function spiralEye(d) {
+  const v = []; for (let i = 0; i <= 72; i++) { const t = i / 72, a = 0.4 + t * Math.PI * 3.6, r = 2 + 20.4 * t ** 0.96; v.push({ x: 94.6 + Math.cos(a) * r, y: 139.4 + Math.sin(a) * r * 0.94, w: 4.8 + 0.8 * t - (t > 0.96 ? (t - 0.96) * 40 : 0) }); } K.ink(d.g, v, BK);
 }
 // which one of the two eyes is drawn here: colours belong to the character's own side
 const half = (d, right, f) => { d.g.save(); if (right) { d.g.translate(2 * AXIS, 0); d.g.scale(-1, 1); } f(); d.g.restore(); };
@@ -107,11 +107,12 @@ const leaned = (d, a) => { if (a) { d.g.translate(92, 146); d.g.rotate(a); d.g.t
 const covered = (d, look, right) => (look.face || []).some((x) => x.id === 'eyepatch' && (x.side || 'left') === (right !== d.turned ? 'left' : 'right'));
 export function eyes(d, look, e, o) {
   const skin = d.skin; for (const right of [false, true]) if (!covered(d, look, right)) half(d, right, () => { const own = right !== d.turned ? 'left' : 'right', tone = eyeTones((look.eyes || {})[own] || '#f0af52'), lash = look.eyes?.lash ?? 1;
-    if (e.eyes === 'spiral') return spiralEye(d, lash); if (e.eyes === 'happy' || (e.eyes === 'wink' && right)) return happyEye(d, lash); const l = lidOf(look, e, o, right); leaned(d, l.turn); openEye(d, tone, skin, l); });
+    if (e.eyes === 'spiral') return spiralEye(d); if (e.eyes === 'happy' || (e.eyes === 'wink' && right)) return happyEye(d, lash); const l = lidOf(look, e, o, right); leaned(d, l.turn); openEye(d, tone, skin, l); });
 }
 // the outer lash lies over the hair beside the face
 export function lashes(d, look, e, o) {
-  for (const right of [false, true]) if (!covered(d, look, right)) half(d, right, () => { d.g.beginPath(); d.g.rect(30, 90, 31, 80); d.g.clip(); if (e.eyes === 'happy' || (e.eyes === 'wink' && right)) happyEye(d, look.eyes?.lash ?? 1); else { const l = e.eyes === 'spiral' ? { close: 0, slant: 0, lash: look.eyes?.lash ?? 1 } : lidOf(look, e, o, right); leaned(d, l.turn); d.fill(words(lidAt(l.close, l.slant, l.lash)), BK); } });
+  if (e.eyes === 'spiral') return;
+  for (const right of [false, true]) if (!covered(d, look, right)) half(d, right, () => { d.g.beginPath(); d.g.rect(30, 90, 31, 80); d.g.clip(); if (e.eyes === 'happy' || (e.eyes === 'wink' && right)) happyEye(d, look.eyes?.lash ?? 1); else { const l = lidOf(look, e, o, right); leaned(d, l.turn); d.fill(words(lidAt(l.close, l.slant, l.lash)), BK); } });
 }
 
 // ---------- brows: over the hair of the forehead, as on the four ----------

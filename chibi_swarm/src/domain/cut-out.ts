@@ -33,6 +33,8 @@ const SCREEN = 120;
 const WEAK = NEAR * 2.5;
 /** Through a gap a dot or two wide between dark lines such a colour is seen darker, and is still that one and a grey, mixed: from this much of it on nothing of the figure is it. All of it, and few dots, is a stone in a ring. */
 const [DULLED, PURE] = [0.55, 0.95];
+/** On from a gap that is taken away already, with no line between, it is still that colour with so little of it: some image AIs let it grow dull there. */
+const FADED = 0.25;
 /** What such a colour is mixed with in a gap is no lighter than this: a dark line. Mixed with something light it is a strand of hair or the rim of an eye. */
 const LINE = 120;
 /** So many dots to every side of one that are all of it, and it is no gap but a dress or a lock of hair of such a colour. */
@@ -218,17 +220,45 @@ export function clearBehind(dots: Dots, isOpen: boolean, pointed: readonly numbe
     }
     return written;
   };
+  /** Takes away what goes on from these gaps, growing dull. A soft edge does so too, and stays: it is nowhere so wide. */
+  const fade = (gaps: readonly number[], at: Behind['at']): void => {
+    const around = (dot: number, by: number, told: (next: number) => void): void => {
+      const [x, y] = [dot % width, Math.floor(dot / width)];
+      for (let ny = Math.max(0, y - by); ny <= Math.min(height - 1, y + by); ny++) for (let nx = Math.max(0, x - by); nx <= Math.min(width - 1, x + by); nx++) told(ny * width + nx);
+    };
+    const seen = new Set<number>();
+    // In a larger picture a soft edge is wider too.
+    const wide = Math.max(WIDE, Math.round(height / 700));
+    for (const gap of gaps)
+      around(gap, 1, (from) => {
+        if (gone[from] === 1 || seen.has(from) || partOf(at, from) < FADED) return;
+        const some = new Set([from]);
+        for (const dot of some) around(dot, 1, (next) => void (gone[next] !== 1 && !some.has(next) && partOf(at, next) >= FADED && some.add(next)));
+        const isWide = [...some].some((dot) => {
+          let count = 0;
+          around(dot, wide, (next) => void (some.has(next) && count++));
+          return count === (2 * wide + 1) ** 2;
+        });
+        for (const dot of some) {
+          seen.add(dot);
+          if (isWide) gone[dot] = 1;
+        }
+      });
+  };
   if (back !== null) for (const dot of rimOf(dots)) if (gone[dot] === 0 && nearTo(back.at, dot)) flood(dot, back.at);
   // Between an arm and the body it is seen too. Only a colour of its own is known for it there: white could be the white of an eye.
   if (back !== null && back.own >= COLOURED) {
     // Seen through a narrow gap the green of a screen is dulled by what is beside it.
+    const gaps: number[] = [];
     const [first, rest] = back.own >= SCREEN ? [NEAR * 1.5, WEAK] : [NEAR, NEAR];
     for (let dot = 0; dot < gone.length; dot++) {
       if (gone[dot] !== 0 || !nearTo(back.at, dot, first)) continue;
       const count = flood(dot, back.at, undefined, rest);
       // A dot or two of nearly that colour is the edge of something, and no gap.
       if (count < 12) for (let i = 0; i < count; i++) gone[queue[i]!] = 5;
+      else if (back.own >= SCREEN) for (let i = 0; i < count; i++) gaps.push(queue[i]!);
     }
+    fade(gaps, back.at);
   }
   if (back !== null && back.own >= SCREEN) {
     const { at } = back;

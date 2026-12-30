@@ -6,8 +6,8 @@ import type { Hand } from '../../contracts/drawing.ts';
  * own accounts. Before the first time nothing is known, and the page says what is usual.
  */
 
-/** A character put together or a room arranged out of what the app has; a picture drawn, one that was changed, and one drawing of poses. */
-export type Task = 'look' | 'room' | 'picture' | 'change' | 'poses';
+/** A character put together or a room arranged out of what the app has; a picture drawn, one that was changed, one drawing of poses, and a piece of furniture. */
+export type Task = 'look' | 'room' | 'picture' | 'change' | 'poses' | 'piece';
 export type Took = {
   /** In milliseconds; null: they have not done it here yet. */
   last(task: Task, vendor: Vendor): number | null;

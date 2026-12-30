@@ -29,7 +29,7 @@ export type DrawSectionProps = PainterParts & {
   /** No more looks can be made. */
   full: boolean;
   /** Whoever draws is at the poses of a look: one thing at a time. */
-  busy: boolean;
+  busy: string | null;
   /** What was drawn is to be made a look of; `drawing`: what it is kept as. */
   onUse(dots: Dots, drawing: string | null): void;
   /** False when it was not done. */
@@ -57,8 +57,8 @@ export function DrawSection({ drawing, drawings, images, half, vendors, allowanc
   /** Who is at it this moment. */
   const at = doing === null || (doing.onPage && waits) ? null : doing.vendor;
   const crowded = drawings.length >= DRAWINGS_MOST;
-  const cannot = character === null || images === null || busy || crowded;
-  const inTheWay = busy ? tr`正在畫造型的動作，等它畫完，或先按「停下來」` : crowded ? tr`「畫過的」已經有 ${DRAWINGS_MOST} 張，先刪掉幾張` : null;
+  const cannot = character === null || images === null || busy !== null || crowded;
+  const inTheWay = busy ?? (crowded ? tr`「畫過的」已經有 ${DRAWINGS_MOST} 張，先刪掉幾張` : null);
   /** The one that is here was changed from this one, which is still kept. */
   const was = drawings.find(({ id }) => id === came?.before);
   const begin = (): void => {

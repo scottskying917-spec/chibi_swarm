@@ -192,7 +192,7 @@ export const drawnOver = ({ came, not }: Pick<DrawingState, 'came' | 'not'>): st
 export const useDrawing = (drawing: Drawing): DrawingState => useSyncExternalStore(drawing.watch, drawing.state, drawing.state);
 
 /** A canvas as a picture that can go along: with every line of it where it is not too heavy. */
-async function given(canvas: OffscreenCanvas): Promise<GivenPicture | null> {
+export async function given(canvas: OffscreenCanvas): Promise<GivenPicture | null> {
   for (const [type, quality] of [['png', 1], ['jpeg', 0.92], ['jpeg', 0.75]] as const) {
     const blob = await canvas.convertToBlob({ type: `image/${type}`, quality });
     if (blob.type === `image/${type}` && blob.size <= DRAW_BYTES_MOST) return { type, bytes: new Uint8Array(await blob.arrayBuffer()) };

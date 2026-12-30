@@ -31,12 +31,28 @@ export type Kinds = Readonly<Record<string, FurnitureKind>>;
 export function kindsIn({ changes }: Pick<RoomTemplate, 'changes'>): Kinds {
   const known = kindsBy.get(changes);
   if (known !== undefined) return known;
-  const kinds: Kinds = Object.assign(Object.create(null) as Record<string, FurnitureKind>, FURNITURE.kinds, changes);
+  const kinds: Kinds = Object.assign(Object.create(null) as Record<string, FurnitureKind>, FURNITURE.kinds, changes, own);
   kindsBy.set(changes, kinds);
   return kinds;
 }
 /** By what a style changes of them: they are asked for again and again while a room is made smaller. */
-const kindsBy = new WeakMap<object, Kinds>();
+let kindsBy = new WeakMap<object, Kinds>();
+
+/**
+ * The furniture that was drawn for the person, which every style has besides its own. Whoever reads or shows a room is
+ * told of it first (`tellOwnKinds`), or the room would be without it. One that was deleted stays known here until the
+ * app begins anew, for the room on show may still be drawn with it for a moment: it is `isPutAway`, and no arrangement
+ * that is read or kept from then on has it.
+ */
+let own: Kinds = {};
+let there: ReadonlySet<string> = new Set();
+export function tellOwnKinds(kinds: Kinds): void {
+  own = { ...own, ...kinds };
+  there = new Set(Object.keys(kinds));
+  kindsBy = new WeakMap();
+}
+export const isOwnKind = (kind: string): boolean => kind.startsWith('own_');
+export const isPutAway = (kind: string): boolean => isOwnKind(kind) && !there.has(kind);
 
 /** The tiles a piece takes along x and along y. A small thing set down on the floor takes one. */
 export function footprintOf(kind: FurnitureKind, turned: boolean): [number, number] {

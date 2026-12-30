@@ -116,8 +116,8 @@ export type Helper = {
   onerror: ((event: { preventDefault?(): void }) => void) | null;
 };
 const start = (): Helper => new Worker(new URL('./paint.worker.ts', import.meta.url), { type: 'module' }) as Helper;
-/** Two at least, for one is kept free; three at the most, and one processor is left to the page. */
-const howMany = (): number => Math.max(2, Math.min(3, navigator.hardwareConcurrency - 1));
+/** Two at least, for one is kept free; five at the most. One processor is left to the page, and three of a computer that has many. */
+export const howMany = (processors: number = navigator.hardwareConcurrency): number => Math.max(2, Math.min(3, processors - 1), Math.min(5, processors - 3));
 
 type Waiter = { readonly rank: number; readonly group: string | undefined; tell(answer: unknown): void };
 type Job = { readonly n: number; readonly work: Work; /** Of a picture that is kept. */ readonly key: string | null; waiters: readonly Waiter[]; hasFailed: boolean };

@@ -4,6 +4,7 @@ import { sidesOf, splitAt, splitByKey, splitStart, splitWithin, STRIP } from '..
 import type { TalkSize, Theme } from '../../domain/prefs.ts';
 import type { Changing } from '../room-change.ts';
 import { Sweep } from './sweep.tsx';
+import { useChatMove } from './use-chat-move.ts';
 import { TurnOver, useTurn } from './turn-over.tsx';
 import '../fonts/page-font.css';
 import './theme.css';
@@ -15,7 +16,8 @@ import { tr } from '../../words/tr.ts';
  * The frame around the room: the top bar, the room's card at the left, the chat's card at the right, and between them
  * a divider the person can drag to give one side more room, with a button that folds the chat away to a thin strip.
  * Folding and unfolding glide; a mouse resting on the strip makes the chat spring out over the room until the pointer
- * leaves it, and a press in it makes it stay (frame-peek.ts). It only draws what it is given and says what the person
+ * leaves it, and a press in it makes it stay (frame-peek.ts). Taken by its head, the chat can be carried to the other
+ * side, and the room makes way (use-chat-move.ts). It only draws what it is given and says what the person
  * asked for; what is remembered is the caller's.
  */
 export type OfficeFrameProps = {
@@ -46,6 +48,9 @@ export type OfficeFrameProps = {
   /** How many things wait for the person (shown on the strip). */
   pending: number;
   onSplit(split: number): void;
+  /** The chat is on the left and the room on the right. */
+  chatLeft: boolean;
+  onChatLeft(left: boolean): void;
   onFolded(folded: boolean): void;
   bar: React.ReactNode;
   /** The room's own element: it stays in the same place in the tree whatever the theme, the split or the fold. */
@@ -181,6 +186,8 @@ export function OfficeFrame(props: OfficeFrameProps): React.JSX.Element {
   useEffect(() => tell(covered), [covered]);
   const { show, send, pin } = useChatShow(folded, onFolded, width);
   const over = overRoom(show);
+  const still = useStill();
+  const { room, chat, isLeft, isCarried, pointer: grip } = useChatMove({ left: props.chatLeft, sides, ready: show === 'open' && side === 'front', moves: props.effects && !still, onLeft: props.onChatLeft });
   // The pointer counts while the chat is folded or over the room; then the strip and the chat over the room are one place.
   const pointer: React.HTMLAttributes<HTMLElement> =
     folded || over !== null
@@ -200,15 +207,17 @@ export function OfficeFrame(props: OfficeFrameProps): React.JSX.Element {
   const drag = (event: React.PointerEvent<HTMLDivElement>) => {
     if (width === null || !event.currentTarget.hasPointerCapture(event.pointerId) || event.clientX === pressedAt.current) return;
     pressedAt.current = null;
-    onSplit(splitAt(width, event.clientX - main.current!.getBoundingClientRect().left));
+    onSplit(splitAt(width, event.clientX - main.current!.getBoundingClientRect().left, isLeft));
   };
+  const along = (share: number): number => (isLeft ? 100 - percent(share) : percent(share));
   const divider: React.HTMLAttributes<HTMLDivElement> = folded
     ? {}
     : {
         tabIndex: 0,
-        'aria-valuemin': width === null ? 0 : percent(splitWithin(width, 0)),
-        'aria-valuemax': width === null ? 100 : percent(splitWithin(width, 1)),
-        'aria-valuenow': percent(width === null ? split : splitWithin(width, split)),
+        // How far along the divider is, from the left.
+        'aria-valuemin': width === null ? 0 : along(splitWithin(width, isLeft ? 1 : 0)),
+        'aria-valuemax': width === null ? 100 : along(splitWithin(width, isLeft ? 0 : 1)),
+        'aria-valuenow': along(width === null ? split : splitWithin(width, split)),
         onPointerDown: (event) => {
           // A press on the fold button is the button's, not the start of a drag.
           if (event.target !== event.currentTarget || event.button !== 0) return;
@@ -223,7 +232,7 @@ export function OfficeFrame(props: OfficeFrameProps): React.JSX.Element {
           if (width === null || event.target !== event.currentTarget || !DIVIDER_KEYS.includes(event.key)) return;
           event.preventDefault();
           send({ kind: 'divider' });
-          onSplit(splitByKey(width, split, event.key));
+          onSplit(splitByKey(width, split, event.key, isLeft));
         },
       };
   const unfold = pending > 0 ? tr`展開${sideName}，${pending} 件待處理` : tr`展開${sideName}`;
@@ -232,8 +241,8 @@ export function OfficeFrame(props: OfficeFrameProps): React.JSX.Element {
     <div className="frame" data-theme={props.theme} data-room={props.style} data-effects={props.effects ? 'on' : 'off'} data-change={props.changing?.phase}>
       <header className="frame-bar">{props.bar}</header>
       <TurnOver side={side} back={props.back} backName={props.backName}>
-      <main className="frame-main" ref={main} data-glide={glideOf(show) ?? undefined}>
-        <section className="frame-side frame-room" aria-label={tr`房間`} style={roomStyle}>
+      <main className="frame-main" ref={main} data-glide={glideOf(show) ?? undefined} data-chat-left={isLeft ? '' : undefined} data-carried={isCarried ? '' : undefined}>
+        <section ref={room} className="frame-side frame-room" aria-label={tr`房間`} style={roomStyle}>
           <div className="frame-room-view" data-dark={props.dark}>
             {props.room}
             <div className="room-corner">
@@ -256,11 +265,11 @@ export function OfficeFrame(props: OfficeFrameProps): React.JSX.Element {
         >
           <button type="button" className="btn btn-frame frame-fold" aria-label={folded ? tr`展開${sideName}` : tr`收起${sideName}`} onClick={() => onFolded(!folded)}>
             <svg viewBox="0 0 12 24" width="10" height="20" aria-hidden="true">
-              <path d={folded ? 'M8 6 3 12l5 6' : 'M4 6l5 6-5 6'} />
+              <path d={folded !== isLeft ? 'M8 6 3 12l5 6' : 'M4 6l5 6-5 6'} />
             </svg>
           </button>
         </div>
-        <section className="frame-side frame-chat" aria-label={sideName} style={chatStyle} data-dark={props.chatDark ? '' : undefined} data-size={props.talkSize} data-peek={over ?? undefined} {...pointer}>
+        <section ref={chat} className="frame-side frame-chat" aria-label={sideName} style={chatStyle} data-dark={props.chatDark ? '' : undefined} data-size={props.talkSize} data-peek={over ?? undefined} data-fixed={folded || over !== null ? '' : undefined} {...(folded || over !== null ? pointer : grip)}>
           {stripShown(show) && (
             <button type="button" className="frame-strip" aria-label={unfold} onClick={() => pin() || onFolded(false)}>
               <span className="frame-strip-words">{sideName}</span>

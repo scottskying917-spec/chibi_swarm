@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useEffectEvent, useLayoutEffect, useMemo, us
 import type { Vendor } from '../contracts/activity.ts';
 import { effectsOn, type AppState, type SeatsAtWork } from '../contracts/app-api.ts';
 import type { RoomTemplate } from '../contracts/office-data.ts';
+import { OWN_PIECES_MOST } from '../contracts/own-pieces.ts';
 import type { Arrangement } from '../contracts/rooms.ts';
 import { keptIn } from '../domain/board-set.ts';
 import { aloneOf, leadOf, readiness } from '../domain/board.ts';
@@ -67,6 +68,7 @@ import { redrawn } from './looks/the-redrawing.ts';
 import { minis, useMinis } from './minis.ts';
 import { hearRing, ringFor } from './ring.ts';
 import { useRoomChange, type Place } from './room-change.ts';
+import { isStopped, madeWords, useMaking } from './rooms/making.ts';
 import { parcel } from './rooms/parcel.ts';
 import { mountRoom, roomDay, roomLooks, roomPlace, roomView, setRoomCosts } from './room-stage.ts';
 import { ArrangeBar, ArrangeButton, PieceButtons, PieceSteps } from './rooms/arrange-controls.tsx';
@@ -75,6 +77,7 @@ import { askedRooms } from './rooms/asked-rooms.ts';
 import { keepingOwn } from './rooms/keep-own.ts';
 import { roomArrange } from './rooms/room-arrange.ts';
 import { RoomPanel, type RoomTab } from './rooms/room-panel.tsx';
+import { making } from './rooms/the-making.ts';
 import { roomAsking } from './rooms/the-room-asking.ts';
 import { arranger, useArranging, useArrangingRoom } from './rooms/use-arranging.ts';
 import type { SetupActs } from './setup/setup-acts.tsx';
@@ -320,12 +323,16 @@ function Office({ app, prefs, change }: { app: AppState; prefs: Prefs; change(pa
   /** One of the four is at something that ends with the page: a picture, a character or a room. */
   const onPage = usePageTrip(pageTrip);
   const forChat = usePagePictures(pagePictures);
-  const makes = draws || arranges.doing !== null || forChat.job !== null;
+  /** Furniture that is being drawn for the rooms. */
+  const made = useMaking(making);
+  const makes = draws || arranges.doing !== null || made.doing !== null || forChat.job !== null;
   const languages: LanguagesProps = {
     settings: app.settings,
-    waits: draws || forChat.job !== null ? 'picture' : arranges.doing !== null ? 'room' : [...inWindow.values()].some(({ stands }) => stands === 'starting' || stands === 'open') ? 'terminal' : null,
+    waits: draws || made.doing !== null || forChat.job !== null ? 'picture' : arranges.doing !== null ? 'room' : [...inWindow.values()].some(({ stands }) => stands === 'starting' || stands === 'open') ? 'terminal' : null,
     onSettings: (settings) => void ask({ type: 'settings-save', settings }),
   };
+  /** What is under way of the characters, before anything for the rooms can begin. */
+  const inTheWay = paints ? tr`正在畫圖，等它畫完再開始` : dresses.doing !== null ? tr`正在搭角色，等搭好再開始` : null;
   const pageAsks = onPage.trip?.whose === 'looks' ? tripWaits(onPage) : null;
   const pictureAsks = pictureWaits(forChat, onPage);
   /** That page is before the person. */
@@ -350,6 +357,18 @@ function Office({ app, prefs, change }: { app: AppState; prefs: Prefs; change(pa
   const [laidSeen, setLaidSeen] = useState(laid);
   if (asksHere && laidSeen !== laid) setLaidSeen(laid);
   const roomOver = asksHere || laid === null || laid === laidSeen || arranges.not?.why === 'stopped' ? null : { vendor: laid.vendor, words: 'why' in laid ? notArrangedWords(laid, laid.vendor) : tr`${NAMES[laid.vendor]} 幫你排好「${laid.name}」了！去佈置看看。` };
+  /** And of the furniture that was drawn: once all of it is there, or it does not go on. */
+  const piecesHere = arranged && roomTab === 'pieces' && !prefs.chatFolded && !turned;
+  const madeLast = made.doing !== null ? null : (made.not ?? made.came[0] ?? null);
+  const [madeSeen, setMadeSeen] = useState(madeLast);
+  if (piecesHere && madeSeen !== madeLast) setMadeSeen(madeLast);
+  const madeOver = piecesHere || madeLast === null || madeLast === madeSeen || isStopped(made.not) ? null : { vendor: madeLast.vendor, words: madeWords(made) };
+  const pieceAsks = onPage.trip?.whose === 'rooms' ? tripWaits(onPage) : null;
+  // Furniture is seen in the room of a project: with none open there is nobody to ask what a page is waiting for.
+  const asksNobody = pieceAsks !== null && app.projects.length === 0;
+  useEffect(() => {
+    if (asksNobody) making.stop();
+  }, [asksNobody]);
   const drawOver = dressesHere || drew === null || drew === drewSeen || drawn.not?.why === 'stopped' ? null : { vendor: drew.vendor, words: drawnOver(drawn) };
   /** The looks they are in. The same as long as what they wear is: news of a look that nobody wears changes nothing in the room. */
   const wear = JSON.stringify(dressedIn(app.looks, app.worn));
@@ -687,7 +706,7 @@ function Office({ app, prefs, change }: { app: AppState; prefs: Prefs; change(pa
               drawings={app.drawings}
               posing={posing}
               asking={asking}
-              arranges={arranges.doing !== null}
+              elsewhere={arranges.doing !== null ? tr`正在排房間，等排好再開始` : made.doing !== null ? tr`正在畫家具，等它畫完再開始` : null}
               vendors={app.vendors}
               allowances={app.allowances}
               trip={pageTrip}
@@ -818,6 +837,8 @@ function Office({ app, prefs, change }: { app: AppState; prefs: Prefs; change(pa
       chatDark={prefs.chatDark}
       talkSize={prefs.talkSize}
       onSplit={(split) => change({ split })}
+      chatLeft={prefs.chatLeft}
+      onChatLeft={(chatLeft) => change({ chatLeft })}
       onFolded={(chatFolded) => {
         foldAfter.current = false;
         change({ chatFolded });
@@ -889,6 +910,8 @@ function Office({ app, prefs, change }: { app: AppState; prefs: Prefs; change(pa
                     onDress();
                   }}
                 />
+              ) : pieceAsks !== null && !piecesHere ? (
+                <DrawnNotice vendor={pieceAsks.vendor} words={pieceAsks.words} onLooks={() => arrangeAt('pieces')} />
               ) : posesOver !== null ? (
                 <DrawnNotice vendor={posesOver.vendor} words={endedWords(posesOver)} onLooks={onDress} onClose={posing.read} />
               ) : drawOver !== null ? (
@@ -914,6 +937,8 @@ function Office({ app, prefs, change }: { app: AppState; prefs: Prefs; change(pa
                 />
               ) : roomOver !== null ? (
                 <DrawnNotice vendor={roomOver.vendor} words={roomOver.words} onLooks={() => arrangeAt('ask')} onClose={() => setLaidSeen(laid)} />
+              ) : madeOver !== null ? (
+                <DrawnNotice vendor={madeOver.vendor} words={madeOver.words} onLooks={() => arrangeAt('pieces')} onClose={() => setMadeSeen(madeLast)} />
               ) : (
                 <NewerAway vendors={app.vendors} setups={app.setups} put={prefs.newerPut} onPut={(newerPut) => change({ newerPut })} onSetup={() => turnTo('setup')}>
                   <ModelNotice models={app.newModels} onBoard={() => turnTo('board')} onClose={modelsSeen} />
@@ -1015,7 +1040,7 @@ function Office({ app, prefs, change }: { app: AppState; prefs: Prefs; change(pa
             onPlace: async () => (project === undefined ? null : moves(project.key)),
             brings,
             taken: (openChat !== null && app.takenOver[openChat]) || null,
-            makes: draws ? 'looks' : arranges.doing !== null ? 'room' : null,
+            makes: draws ? 'looks' : arranges.doing !== null ? 'room' : made.doing !== null ? 'piece' : null,
           }}
           led={led}
           onLed={() => setLed(null)}
@@ -1074,11 +1099,30 @@ function Office({ app, prefs, change }: { app: AppState; prefs: Prefs; change(pa
             onSave={(name, id) => saveRoom(name, id, here)}
             onRename={async (id, name) => (await ask({ type: 'template-rename', id, name })).ok}
             onRemove={async (id) => (await ask({ type: 'template-remove', id })).ok}
+            own={{
+              making,
+              pieces: app.pieces,
+              full: app.pieces.length >= OWN_PIECES_MOST,
+              inTheWay: inTheWay ?? (forChat.job !== null ? tr`正在畫圖，等它畫完再開始` : arranges.doing !== null ? tr`正在排房間，等排好再開始` : null),
+              vendors: app.vendors,
+              allowances: app.allowances,
+              trip: pageTrip,
+              uses: (id) => [...Object.values(app.arranged).flatMap((kept) => Object.values(kept)), ...app.templates].filter(({ pieces }) => pieces.some(({ kind }) => kind === id)).length,
+              onRemovePiece: async (id) => {
+                const { ok } = await ask({ type: 'piece-remove', id });
+                if (!ok) return false;
+                arranger.forget(id);
+                askedRooms.again();
+                // The picture of a template shows it still: that is taken anew.
+                for (const one of app.templates) if (one.pieces.some(({ kind }) => kind === id)) await saveRoom(one.name, one.id, roomWith(one.style, one)).catch(() => false);
+                return true;
+              },
+            }}
             tab={roomTab}
             onTab={setRoomTab}
             ask={{
               asking: roomAsking,
-              inTheWay: paints ? tr`正在畫圖，等它畫完再開始` : dresses.doing !== null ? tr`正在搭角色，等搭好再開始` : null,
+              inTheWay: inTheWay ?? (made.doing !== null ? tr`正在畫家具，等它畫完再開始` : null),
               vendors: app.vendors,
               allowances: app.allowances,
               onSetup: () => turnTo('setup'),

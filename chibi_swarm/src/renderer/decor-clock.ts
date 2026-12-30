@@ -6,8 +6,15 @@ import { framePace } from '../domain/frame-pace.ts';
  * screen shows, 144 times a second on a fast one, however small it is and however little it moves.
  */
 
+/**
+ * The person has gone to another window, and this one is still to be seen beside it. What moves goes at half the pace
+ * then; what is told to the person goes by no picture of the screen, so nothing of that comes later.
+ */
+export const isAway = (): boolean => globalThis.document?.hasFocus() === false;
+
+const [here, elsewhere] = [framePace(60), framePace(30)];
 /** Whether this picture of the screen, begun at `now`, is one to draw at: the room and what is around it are drawn at the same ones. */
-export const drawsAt = framePace(60);
+export const drawsAt = (now: number): boolean => (isAway() ? elsewhere : here)(now);
 
 /** So slow that nobody sees the difference between 60 and 30 steps a second. */
 export const SLOW: ReadonlySet<string> = new Set([

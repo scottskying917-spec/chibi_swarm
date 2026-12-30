@@ -16,8 +16,8 @@ export const PRESSERS = ['claude', 'person'] as const;
 export type Presser = (typeof PRESSERS)[number];
 /** `not-there`: he says he did, and nothing came. `not-wanted`: what came is not what the person wants. `not-now`: he was at the one before this, and cannot go on just now. */
 export type NotOnTrip = NotOnPage | 'not-there' | 'not-wanted' | 'not-now';
-/** What it is made for: a look of the four's, or a conversation. */
-export type Whose = 'looks' | 'chat';
+/** What it is made for: a look of the four's, a conversation, or the furniture of the rooms. */
+export type Whose = 'looks' | 'chat' | 'rooms';
 export type Trip = {
   readonly whose: Whose;
   readonly by: Presser;

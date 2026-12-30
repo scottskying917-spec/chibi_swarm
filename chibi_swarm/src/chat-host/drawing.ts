@@ -9,6 +9,7 @@ import { DRESSED_MOST, type Dressed, type ToDress } from '../contracts/dressing.
 import type { HostFacts } from '../contracts/host.ts';
 import { toldArranger, toldChanger, toldDresser, toldPainter, toldPoser, toldReader } from '../domain/draw-words.ts';
 import { picturesOf, readMarkdown } from '../domain/markdown.ts';
+import { toldFurnisher } from '../domain/piece-words.ts';
 import { picturesSpent } from '../domain/pictures-spent.ts';
 import { isInside } from '../storage/real-place.ts';
 import { pathKey } from '../storage/safe-file.ts';
@@ -222,7 +223,7 @@ export function createDrawing(parts: DrawingParts): Drawing {
     const { vendor, words } = what;
     // In the order its words speak of them (圖一, 圖二).
     const [both, told] =
-      'pose' in what ? [{ pose: what.pose, character: what.character }, toldPoser] : 'drawn' in what ? [{ drawn: what.drawn, character: what.character }, toldChanger] : [{ character: what.character, style: what.style }, toldPainter];
+      'tiles' in what ? [{ tiles: what.tiles, room: what.room }, toldFurnisher] : 'pose' in what ? [{ pose: what.pose, character: what.character }, toldPoser] : 'drawn' in what ? [{ drawn: what.drawn, character: what.character }, toldChanger] : [{ character: what.character, style: what.style }, toldPainter];
     const began = parts.now();
     const pictures = await Promise.all(Object.entries(both).map(([name, picture]) => given(folder, name, picture)));
     const isGiven = new Set(await Promise.all(pictures.map(async ({ path }) => pathKey((await pictureWhere(folder, path)) ?? path))));

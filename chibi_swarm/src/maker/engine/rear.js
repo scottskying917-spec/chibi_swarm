@@ -162,7 +162,7 @@ export function wearRear(raw, pose = 'stand') {
   if (T.rearIn) place({ ...top, it: { ...T, rear: null } });
   // arms: the sleeve is laid on the arm by the same program as from the front
   const path = K.path(trunk);
-  const long = (T.sleeves?.to ?? 0) > 1.8, armAt = (d) => { const A = d.arm, far = A.side === 'far', m = Body.armOf({ p: armPts(A.path), bulge: 2.6, sh: far ? [5, -3] : [-6, -3], ...(long ? {} : { hand: 'rear', off: 3.4, flip: far ? -1 : 1 }) }, top ? T.sleeves : null, far); m.A.over = true; m.start = { x: 0, y: 0 }; return m; };
+  const long = (T.sleeves?.to ?? 0) > 1.8, armAt = (d) => { const A = d.arm, far = A.side === 'far', m = Body.armOf({ p: armPts(A.path), bulge: 2.6, sh: far ? [5, -3] : [-6, -3], ...(long ? {} : { hand: 'rear', off: 3.4 }) }, top ? T.sleeves : null, far); m.A.over = true; m.start = { x: 0, y: 0 }; return m; };
   parts.armUnder.push(brush(top)((d) => { const m = armAt(d); d.arm = null; Body.armUnder(d, m); }));
   parts.arm.push(brush(top)((d) => { const { g, arm: A } = d, far = A.side === 'far', gl = T.sleeves?.glove !== undefined ? d.c[T.sleeves.glove] : null, m = armAt(d), S0 = m.start;
     const hand = () => { g.save(); g.translate(A.hand[0], A.hand[1]); g.rotate(A.hand[2]); if (far) g.scale(-1, 1); rearHand(gl ? { ...sk, base: gl.base, shade: gl.shade, line: gl.line, warm: gl.base } : sk)(g); g.restore(); };

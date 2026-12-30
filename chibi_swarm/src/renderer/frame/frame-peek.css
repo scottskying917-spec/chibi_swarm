@@ -58,15 +58,23 @@
   animation: frame-peek-out 160ms ease-in forwards;
 }
 
+/* The chat on the left springs out from there. */
+.frame-main[data-chat-left] > .frame-chat[data-peek] > .frame-chat-body {
+  --peek-from: -100%;
+  right: auto;
+  left: calc(-1 * var(--outline-w));
+  box-shadow: 14px 0 28px -10px color-mix(in srgb, var(--outline) 55%, transparent), var(--shadow-card);
+}
+
 @keyframes frame-peek-in {
   from {
-    transform: translateX(100%);
+    transform: translateX(var(--peek-from, 100%));
   }
 }
 
 @keyframes frame-peek-out {
   to {
-    transform: translateX(100%);
+    transform: translateX(var(--peek-from, 100%));
   }
 }
 

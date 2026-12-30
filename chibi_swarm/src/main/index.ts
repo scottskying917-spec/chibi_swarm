@@ -115,13 +115,15 @@ let pagesOnDisk: string | undefined;
 let lookPictures: string | undefined;
 /** And the one with what was drawn for them. */
 let drawnPictures: string | undefined;
+/** And the one with the furniture that was. */
+let piecePictures: string | undefined;
 /** What the page asks such a picture by: what is in it, and nothing else that could be part of a path. */
-const OWN_PICTURE = /^\/(own|drawn)\/([0-9a-f]{64}\.(?:webp|png|jpg))$/;
+const OWN_PICTURE = /^\/(own|drawn|made)\/([0-9a-f]{64}\.(?:webp|png|jpg))$/;
 
 /** The PDF that is looked at, and what the page asks for it by. */
 let heldPdf: { readonly at: string; readonly bytes: Uint8Array<ArrayBuffer> } | null = null;
 
-/** Serves the files under `dist/renderer`, the pictures of the person's own looks and what was drawn for them, and nothing outside the three; and the PDF that is looked at. */
+/** Serves the files under `dist/renderer`, the pictures of the person's own looks, what was drawn for them and their own furniture, and nothing outside these; and the PDF that is looked at. */
 async function servePage(request: Request): Promise<Response> {
   try {
     const { host, pathname } = new URL(request.url);
@@ -129,7 +131,7 @@ async function servePage(request: Request): Promise<Response> {
     if (pathname === heldPdf?.at) return new Response(heldPdf.bytes, { headers: { 'content-type': 'application/pdf', 'x-content-type-options': 'nosniff' } });
     const [, whose, name] = OWN_PICTURE.exec(pathname) ?? [];
     if (name !== undefined) {
-      const folder = whose === 'own' ? lookPictures : drawnPictures;
+      const folder = whose === 'own' ? lookPictures : whose === 'made' ? piecePictures : drawnPictures;
       if (folder === undefined) return notFound();
       const file = realpathSync(join(folder, name));
       if (!isUnder(realpathSync(folder), file)) return notFound();
@@ -273,7 +275,7 @@ function personsAt(name: 'downloads' | 'documents'): string | undefined {
 
 function createOffice(): OfficeApp {
   const places = placesOf({ env: process.env, home: homedir(), platform: process.platform, dataDir, downloads: personsAt('downloads'), documents: personsAt('documents') });
-  ({ lookPictures, drawnPictures } = places);
+  ({ lookPictures, drawnPictures, piecePictures } = places);
   /** In an isolated run nothing leaves the app: what it would have opened or shown is written down for the test to read. */
   const outside = (file: string, what: object, really: () => void): void => (dataDir ? appendFileSync(join(dataDir, file), `${JSON.stringify(what)}\n`) : really());
   /** Opens a folder where the person looks at theirs; whether that worked. */

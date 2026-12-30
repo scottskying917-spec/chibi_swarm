@@ -266,7 +266,7 @@ const OBJECTS: Readonly<Record<NamedKind, Readonly<Record<string, Names>>>> = {
 };
 
 /** By the numbers of the gestures. */
-const WALKS: readonly string[] = [tr`走路`, tr`大步走`, tr`端正走`, tr`張手走`, tr`叉腰走`];
+const WALKS: readonly string[] = [tr`走路`, tr`用力擺手走`, tr`端正走`, tr`張手走`, tr`叉腰走`];
 const GESTURES: Readonly<Record<Pose, readonly string[]>> = {
   stand: [tr`撥頭髮`, tr`雙手交疊`, tr`自然垂手`, tr`抱著書`, tr`雙手叉腰`, tr`雙手抱胸`, tr`單手叉腰`, tr`握拳打氣`, tr`手指抵嘴角`],
   walk0: WALKS,
@@ -278,7 +278,7 @@ const GESTURES: Readonly<Record<Pose, readonly string[]>> = {
   raise: [tr`舉手`, tr`豎起食指`, tr`大聲招呼`, tr`慌忙舉手`, tr`指天笑`],
   think: [tr`手指抵下巴`, tr`托著臉`, tr`抓抓頭`, tr`手指戳臉`, tr`雙手抱胸`, tr`手指按太陽穴`, tr`雙手枕在腦後`],
   talk: [tr`攤手`, tr`抬手說明`, tr`豎起食指`, tr`比向對方`, tr`雙手攤開`, tr`拇指比自己`, tr`手放胸口`, tr`想到了`],
-  yay: [tr`掩嘴笑`, tr`握拳歡呼`, tr`單手舉高`, tr`雙拳高舉`, tr`雙拳貼臉`, tr`仰頭大笑`, tr`張手歡呼`],
+  yay: [tr`掩嘴笑`, tr`握拳歡呼`, tr`單手舉高`, tr`雙拳高舉`, tr`雙拳貼臉`, tr`得意大笑`, tr`張手歡呼`],
   oops: [tr`低落`, tr`雙手抱頭`, tr`合掌拜託`, tr`合掌求饒`, tr`大哭`],
   sleep: [tr`坐著睡`, tr`托臉睡`, tr`攤開睡`, tr`抱胸睡`],
   cup: [tr`端著杯子`, tr`雙手捧著`, tr`單手喝`, tr`舉杯`],

@@ -26,12 +26,20 @@ export type Rooms = {
   /** False when it is gone. */
   rename(id: string, name: string): Promise<boolean>;
   remove(id: string): Promise<void>;
+  /** Looks at what is kept once more: there is furniture that was not there before, or some is there no longer. */
+  again(): void;
 };
 
 /** So many arrangements of projects are kept: past that the ones that were changed longest ago go. */
 const ARRANGED_MOST = 600;
 
-export function createRooms({ rooms, templates, now, newId }: { rooms: string; templates: string; now(): number; newId(): string }): Rooms {
+/** Of what was kept of a room, the pieces the person was not shown for want of their pictures: what they change then takes none of them away. */
+function unseenIn(before: KeptRooms['kept'][number] | undefined, pieces: readonly { readonly id: number }[], isMissing: (kind: string) => boolean): object[] {
+  let id = Math.max(0, ...pieces.map((piece) => piece.id));
+  return (before?.pieces ?? []).flatMap((one) => (typeof one === 'object' && one !== null && 'kind' in one && typeof one.kind === 'string' && isMissing(one.kind) ? [{ ...one, id: ++id }] : []));
+}
+
+export function createRooms({ rooms, templates, now, newId, isMissing = () => false }: { rooms: string; templates: string; now(): number; newId(): string; isMissing?(kind: string): boolean }): Rooms {
   const roomsFile = keptFile<KeptRooms>(rooms, KeptRooms, { v: 1, kept: [] });
   const templatesFile = keptFile<KeptTemplates>(templates, KeptTemplates, { v: 1, templates: [] });
   let [kept, saved]: [KeptRooms['kept'], KeptTemplates['templates']] = [[], []];
@@ -85,6 +93,10 @@ export function createRooms({ rooms, templates, now, newId }: { rooms: string; t
       kept = found;
       tellRooms();
     },
+    again() {
+      tellRooms();
+      tellTemplates();
+    },
     arranged: () => arranged,
     templates: () => told,
     keep: (project, own) =>
@@ -92,7 +104,9 @@ export function createRooms({ rooms, templates, now, newId }: { rooms: string; t
         const others = kept.filter((one) => one.project !== project || !Object.hasOwn(ROOMS, one.style));
         const its = Object.entries(own).flatMap(([style, room]) => {
           const sound = soundIn(style, room);
-          return sound === null ? [] : [{ project, style, ...sound, pieces: [...sound.pieces] }];
+          if (sound === null) return [];
+          const before = kept.find((one) => one.project === project && one.style === style);
+          return [{ project, style, ...sound, pieces: [...sound.pieces, ...unseenIn(before, sound.pieces, isMissing)] }];
         });
         return [...others, ...its].slice(-ARRANGED_MOST);
       }),

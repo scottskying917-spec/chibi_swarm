@@ -2,8 +2,6 @@
 import { K, BK } from '../kit.js';
 import { item } from '../figure.js';
 
-/** The fingers that lie over the lower edge of the cover: the hand itself is behind the book. */
-const fingers = (d) => { const s = d.skin; for (const [x, y, r] of [[-19.6, 24.6, -0.1], [-19, 18.4, -0.06], [-19.6, 12.2, 0], [-21, 6.2, 0.08]]) d.put(x, y, { rot: r }, () => d.form('-9,-3.4! 2,-3.7 7.4,-3 9.2,0 7.4,3.2 2,3.7 -9,3.4!', { fill: s.base, line: BK, lw: 2, edge: '-6,-3.6 2,-3.7 7.4,-3 9.2,0 7.4,3.2 2,3.7 -6,3.6', inside: () => d.fill('-10,1! 2,1.4 8,0.4 10,5! -10,5!', s.shade) })); };
 const book = (d, [c, o, p], emblem) => {
   // the block of pages behind, then the cover over it
   d.form('-20,-29! 23,-33! 29.6,-26.6! 29.6,24.6! 23.6,29.6! -20,32!', { fill: c.shade, line: BK, lw: 2.6, join: 'miter' });
@@ -11,7 +9,7 @@ const book = (d, [c, o, p], emblem) => {
   d.form('-24.6,-26! -22,-28.4! 18.4,-26.8! 20.6,-24.6! 20.6,28.4! 18,31! -22,32.6! -24.6,30!', { fill: c.base, line: BK, lw: 2.6, join: 'miter', inside: () => { d.fill('-28,-32! -17.4,-32! -17.4,36! -28,36!', c.shade); d.fill('10,40! 24,-6! 24,40!', c.shade); d.ink('-15.6,-25.4:0.6 0,-25:1.8 16,-24.2:0.6', c.light); } });
   d.line([[-17.2, -27], [-17.2, 31]], c.line, 1.4); d.edge('-13.6,-22! 16.4,-21! 16.4,25.6! -13.6,27!', o.base, 1.5, { closed: true, live: 0 });
   for (const [x, y, a] of [[-13.6, -22, 0], [16.4, -21, 1], [16.4, 25.6, 2], [-13.6, 27, 3]]) d.put(x, y, { rot: a * Math.PI / 2 }, () => d.fill('0,0! 5.4,0! 0,5.4!', o.base));
-  d.put(1.4, 2, {}, () => emblem(o)); d.inks(['-23,-18:1.6 -18,-18:1.6', '-23,22:1.6 -18,22:1.6'], o.base); fingers(d); };
+  d.put(1.4, 2, {}, () => emblem(o)); d.inks(['-23,-18:1.6 -18,-18:1.6', '-23,22:1.6 -18,22:1.6'], o.base); };
 item({ kind: 'thing', id: 'tome', sort: 'tome', name: '厚精裝書', colours: ['#5b372c', '#e59a4c', '#fbf1dc'], names: ['封面', '花紋', '書頁'], front(d) { book(d, d.c, (o) => { for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2, r = i % 2 ? 8 : 10.4; d.g.save(); d.g.rotate(a); d.ink(`0,-2.6:1.1 0,${-r}:1.5`, o.base); if (i % 2 === 0) d.dots([[0, -r - 0.8, 1.5]], o.base); d.g.restore(); } d.dots([[0, 0, 3.4]], o.base); d.dots([[0, 0, 1.6]], d.c[0].base); }); } });
 item({ kind: 'thing', id: 'spells', sort: 'tome', name: '星月魔法書', colours: ['#3d3a78', '#f2cf6a', '#fbf3e2'], names: ['封面', '星月', '書頁'], front(d) { book(d, d.c, (o) => { d.steady(0, () => { d.fill('3.6,-10! -4,-9 -9,-3 -8,4 -2,9 5,8! -0.6,5 -2.6,0 -1,-6!', o.base); d.fill('5.6,-6.6! 7,-3 10.6,-2.6! 7.8,-0.2 8.6,3.4! 5.4,1.4 2.4,3.2! 3.2,-0.4 0.8,-2.8! 4.2,-3!', o.base); }); }); } });
 
