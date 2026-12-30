@@ -44,7 +44,7 @@ export function usePainter(): Painter {
 }
 
 export const dotsToPoint = (): number => Math.min(2, window.devicePixelRatio || 1);
-/** A small picture of a look, so many points of the page wide. While it is drawn anew the one before is seen. */
+/** A small picture of a look, so many points of the page wide, or less where there is no room for it: never narrower alone. While it is drawn anew the one before is seen. */
 export function Little({ look, piece, rank = RANK.small }: { look: Made; piece: Piece; rank?: number }): React.JSX.Element {
   const painter = usePainter();
   const group = useId();
@@ -73,7 +73,7 @@ export function Little({ look, piece, rank = RANK.small }: { look: Made; piece: 
       painter.drop(group);
     };
   }, [painter, look, asked, rank, group]);
-  return <canvas ref={canvas} className="dress-little" style={{ width: piece.px, height: Math.round((piece.px * h) / w) }} />;
+  return <canvas ref={canvas} className="dress-little" style={{ width: piece.px, aspectRatio: `${w} / ${h}` }} />;
 }
 
 /** One of several to choose from: its picture, its name, and whether it is the one. */

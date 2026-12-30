@@ -1,35 +1,35 @@
 {
-  "version": "1.0.5",
+  "version": "1.0.6",
   "news": [
+    "在「換造型」換動作或表情，左邊的示範馬上跟著變，不用再等好幾秒；個性卡片的小人也不再被擠扁。",
     "聊天室可以搬到左邊：按住上方空白處，拖到另一邊放開，就和辦公室互換。",
     "沒有的家具可以請 AI 畫：在「佈置」寫一句話，畫好先給你看，再放進房間。",
     "自創角色的手全部重畫，拇指和手指都在對的位置。走路、打字、坐著等動作也更像真人，開始時不再卡一下。",
     "自創角色頭昏時是單純的蚊香眼；在「換造型」看打字時，鍵盤也橫放在面前了。",
     "照你的圖畫角色時，不會再多加花邊、金邊這些原圖沒有的東西。",
     "換造型選「我自己按」時，「複製圖一」和「複製圖二」現在真的會複製。",
-    "你在用別的視窗時更省電腦資源，通知和提示音照常。",
-    "更新內容的視窗會快速淡入、淡出，不再突然消失。"
+    "你在用別的視窗時更省電腦資源，通知和提示音照常。"
   ],
   "elsewhere": {
     "en": [
+      "Under “Looks”, a new movement or face shows on the left at once, not seconds later. The little figures on the personality cards are no longer squashed.",
       "The chat can go to the left: hold the empty space at its top, drag it across and let go. It trades places with the office.",
       "An AI can draw furniture that is missing: describe it in one line under “Arrange”. You see it first, then it goes into the room.",
       "Characters you make have new hands, with thumbs and fingers where they belong. Walking, typing, sitting and the rest look natural and start without a hitch.",
       "Characters you make now have plain spiral eyes when they are dizzy, and under “Looks” the keyboard lies the right way round.",
       "When a character is drawn from your picture, no trims or other details are added that your picture does not have.",
       "When you change a look with “I'll do it myself”, “Copy Picture 1” and “Copy Picture 2” now really copy.",
-      "It uses less of your computer while you work in another window. Notices and sounds still come as usual.",
-      "The window that tells you what is new now fades in and out quickly instead of vanishing at once."
+      "It uses less of your computer while you work in another window. Notices and sounds still come as usual."
     ],
     "ja": [
+      "「着せ替え」で動きや表情を変えると、左の見本がすぐに変わります。性格カードの小さなキャラもつぶれなくなりました。",
       "チャットを左に移せます。上のあいている所を押したまま反対側へ動かして放すと、オフィスと入れ替わります。",
       "ない家具はAIに描いてもらえます。「模様替え」でひとこと書くと、できた絵を確かめてからお部屋に置けます。",
       "自分で作ったキャラの手をすべて描き直しました。歩く、打つ、座るなどの動きもより自然になり、動き出しも引っかかりません。",
       "自分で作ったキャラは、目を回すとシンプルなぐるぐる目になります。「着せ替え」で打つときのキーボードも正しい向きになりました。",
       "あなたの絵からキャラを描くとき、元の絵にないフリルや金の縁取りなどを足さなくなりました。",
       "着せ替えで「自分で操作する」を選んだとき、画像1と画像2のコピーボタンが正しく働くようになりました。",
-      "ほかのウィンドウを使っている間、パソコンへの負担が軽くなりました。通知と音はこれまでどおり届きます。",
-      "更新内容のお知らせが、すばやくふわっと現れて消えるようになりました。"
+      "ほかのウィンドウを使っている間、パソコンへの負担が軽くなりました。通知と音はこれまでどおり届きます。"
     ]
   }
 }

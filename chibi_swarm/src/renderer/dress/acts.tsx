@@ -12,7 +12,6 @@ import { Grid, Roomy, type WorkProps } from './wear.tsx';
 /** What the character does in each situation: its gesture, its face, and what it holds. */
 
 type Box = Piece['box'];
-const WHOLE: Box = [-64, -58, 462];
 /** The head and the hands, for the small pictures in the rail. */
 const CLOSE: Box = [-32, -34, 382];
 const tallOf = (look: Made): readonly [number, number, number, number] => (isWide(look) ? [-56, -62, 412, 470] : [-22, -62, 348, 470]);
@@ -52,7 +51,7 @@ function Natures({ maker, px, onTell }: WorkProps): React.JSX.Element {
             >
               <span className="dress-nature-pictures">
                 {SHOWN.map((pose) => (
-                  <Little key={pose} look={as} piece={{ box: WHOLE, px: px > 100 ? 118 : 72, as: { pose, gesture: undefined } }} />
+                  <Little key={pose} look={as} piece={{ box: tallOf(look), px: px > 100 ? 98 : 64, as: { pose, gesture: undefined } }} />
                 ))}
               </span>
               <b>{natureName(nature.id)}</b>

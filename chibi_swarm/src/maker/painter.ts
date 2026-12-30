@@ -24,8 +24,8 @@ export type Whole = { readonly picture: ImageBitmap; readonly x: number; readonl
  */
 export type WalkSheet = { readonly bytes: Uint8Array<ArrayBuffer>; readonly steps: number; readonly across: number; readonly w: number; readonly h: number; readonly middle: number; readonly top: number; readonly bottom: number };
 
-/** In which order it is drawn. What is no later than `saving` has a helper that nothing else can keep busy. */
-export const RANK = { now: 0, saving: 0.5, first: 0.9, small: 1, rail: 1.2, moving: 1.5, later: 4 } as const;
+/** In which order it is drawn. What is no later than `saving` has a helper that nothing else can keep busy. `draft`: small and quick, for something to move by at once. */
+export const RANK = { now: 0, draft: 0.4, saving: 0.5, first: 0.9, small: 1, rail: 1.2, moving: 1.5, later: 4 } as const;
 /** `rank`: the lowest first (`RANK`). `group`: what is dropped together. */
 export type Asked = { readonly rank?: number; readonly group?: string };
 /** `dropped`: nobody waits for it any more. `failed`: it could not be drawn, and a second time neither. */
